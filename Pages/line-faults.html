@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equipment Faults & Photos — Packhouse Operations</title>
+  <link rel="icon" type="image/png" href="../images/logonman.png">
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/maintenance-records.js" defer></script>
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+  <style>
+    /* CSS Variables for design system consistency */
+    :root {
+      --bg: #0b0f19;
+      --card: #121e2d;
+      --border: #334155;
+      --border-dark: #1a2d42;
+      --cyan: #00f2ff;
+      --blue: #0088ff;
+      --muted: #64748b;
+      --text: #e0f2fe;
+      --accent-light: #38bdf8;
+      --accent-navy: #1e293b;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --color-border-secondary: #475569;
+      --color-border-primary: #38bdf8;
+      --border-radius-md: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text-light);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation (Matching index.html) */
+    .sidebar {
+      width: 238px;
+      flex: 0 0 238px;
+      background: #0d1928;
+      border-right: 1px solid var(--border-dark);
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border-dark);
+      margin-bottom: 18px;
+    }
+
+    .brand img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .brand strong {
+      display: block;
+      color: #fff;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: var(--cyan);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nav-title {
+      color: var(--muted);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 12px 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #9fb0c4;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(0, 242, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    .nav-dropdown {
+      margin-bottom: 4px;
+    }
+
+    .nav-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: none;
+      border: 0;
+      color: #9fb0c4;
+      cursor: pointer;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-dropdown-toggle:hover, .nav-dropdown-toggle.active {
+      background: rgba(0, 242, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    .nav-dropdown-toggle .caret {
+      font-size: 0.7rem;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.open .nav-dropdown-toggle .caret {
+      transform: rotate(90deg);
+    }
+
+    .nav-submenu {
+      display: none;
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0 14px;
+    }
+
+    .nav-dropdown.open .nav-submenu {
+      display: block;
+    }
+
+    .nav-sub-link {
+      display: block;
+      color: #a9bbcf;
+      text-decoration: none;
+      padding: 8px 10px 8px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-sub-link:hover, .nav-sub-link.active {
+      background: rgba(0, 242, 255, 0.08);
+      color: var(--cyan);
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-dark);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      gap: 20px;
+    }
+
+    .title h1 {
+      font-size: 1.45rem;
+      margin: 0;
+      color: #fff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      padding: 7px 12px;
+      border: 1px solid var(--cyan);
+      border-radius: 20px;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .menu-button {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border-dark);
+      color: var(--cyan);
+      border-radius: 6px;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+
+    .faults-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+
+    .nav-tabs-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: #1e293b;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      border-color: var(--accent-light);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-light);
+      color: var(--accent-light);
+    }
+
+    /* Report Form Card */
+    .report-card {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .table-input, .dropdown {
+      width: 100%;
+      padding: 0.6rem;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .table-input:focus, .dropdown:focus, textarea:focus {
+      border-color: var(--accent-light);
+    }
+
+    textarea.table-input {
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    /* Upload & Interaction Styles */
+    .drop-zone {
+      border: 2px dashed var(--color-border-secondary);
+      padding: 1.5rem;
+      text-align: center;
+      border-radius: 8px;
+      margin-top: 0.75rem;
+      cursor: pointer;
+      background: rgba(30, 41, 59, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--color-border-primary);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .preview-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .preview-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--border-radius-md);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: block;
+      transition: transform 0.15s ease;
+    }
+
+    .preview-thumb:hover {
+      transform: scale(1.05);
+      border-color: var(--accent-light);
+    }
+
+    .remove-thumb-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #25334a;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-camera {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .btn-camera:hover {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .filter-item {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .faults-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .fault-card {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      transition: border-color 0.15s;
+    }
+
+    .fault-card:hover {
+      border-color: var(--accent-light);
+    }
+
+    .fault-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .fault-card h3 {
+      margin: 0;
+      color: var(--accent-light);
+      font-size: 1.05rem;
+    }
+
+    .fault-meta {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-top: 0.25rem;
+    }
+
+    .badge-sev {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+    }
+
+    .badge-sev.warn {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+
+    .badge-sev.low {
+      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.08);
+      color: var(--accent-light);
+    }
+
+    .fault-photos-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .card-photo-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .note {
+      margin-top: 0.75rem;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .fault-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+      padding-top: 0.6rem;
+    }
+
+    .btn-chip {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+
+    .btn-chip:hover {
+      border-color: var(--accent-light);
+      color: #fff;
+    }
+
+    .btn-chip.delete:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 1rem;
+      background: rgba(30, 41, 59, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th {
+      padding: 0.85rem 1rem;
+      color: var(--accent-light);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      border-bottom: 2px solid var(--border);
+      text-align: left;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-light);
+      font-size: 0.88rem;
+    }
+
+    tr:hover {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    /* Lightbox Styles */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 90%;
+      max-height: 82%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      font-size: 2.2rem;
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        z-index: 10;
+        inset: 0 auto 0 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 8px 0 24px #0008;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .content {
+        padding: 18px;
+      }
+      .menu-button {
+        display: inline-block;
+      }
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <img src="../images/logonman.png" alt="Citrus superhero logo">
+        <strong>PACKHOUSE OPS</strong>
+        <span>Live Packhouse Data</span>
+      </div>
+      <div class="nav-title">Navigation</div>
+      <a class="nav-link" href="index.html">🏛<span>Dashboard</span></a>
+      <a class="nav-link" href="qc.html">🚨<span>QC Uploads & Results</span></a>
+      <a class="nav-link" href="packing-instruction.html">📋<span>Packing Instructions</span></a>
+      <a class="nav-link" href="system.html">📲<span>Half Pallet Setup</span></a>
+      <a class="nav-link" href="../PackerDashboard/packer-dashboard.html">🍊<span>Fruit Intelligence</span></a>
+      <a class="nav-link" href="degreening.html">🌿<span>Degreening</span></a>
+
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+          <span>🧹 Farmers</span><span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="farmerdashboard.html">• Farmer Dashboard</a></li>
+          <li><a class="nav-sub-link" href="reports.html">• Communications</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-dropdown open" id="navMaintenanceDropdown">
+        <button class="nav-dropdown-toggle active" type="button" aria-expanded="true">
+          <span>🚧 Maintenance</span>
+          <span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="maf-rhoda-sizer-greenline.html">• Greenline Sizer</a></li>
+          <li><a class="nav-sub-link" href="greenline-infeed.html">• Greenline Infeed</a></li>
+          <li><a class="nav-sub-link" href="blueline-infeed.html">• Blueline Infeed</a></li>
+          <li><a class="nav-sub-link" href="blueline-sizer.html">• Blueline Sizer</a></li>
+          <li><a class="nav-sub-link" href="line-checks.html">• Line Checks</a></li>
+          <li><a class="nav-sub-link active" href="line-faults.html">• Line Faults & Photos</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+          <span>📦 Packing Material</span>
+          <span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="packing-material.html">• Stock Dashboard</a></li>
+          <li><a class="nav-sub-link" href="carton-waste.html">• Carton Waste Dashboard</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+          <span>⛽ Fuel</span>
+          <span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="diesel-dashboard.html">• Diesel Dashboard</a></li>
+        </ul>
+      </div>
+
+      <a class="nav-link" href="history.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">
+          <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/>
+          <path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/>
+          <path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/>
+        </svg>
+        <span>History</span>
+      </a>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <div class="content">
+      <header>
+        <button id="menuButton" class="menu-button" aria-label="Open navigation">☰</button>
+        <div class="title">
+          <h1>Equipment Faults & Photos</h1>
+          <p>Camera capture, fault reporting, and equipment maintenance tracking</p>
+        </div>
+        <div class="controls">
+          <span class="status">FAULTS LOG</span>
+        </div>
+      </header>
+
+      <div class="faults-wrap">
+        <!-- Navigation Hub linking Line Checks -->
+        <div class="nav-tabs-bar">
+          <a href="line-checks.html" class="tab-btn">📋 Line Checklist & Sign-off</a>
+          <a href="line-faults.html" class="tab-btn active">📷 Equipment Faults & Photo Upload</a>
+          <a href="maintenance-history.html" class="tab-btn">🕒 Maintenance History</a>
+        </div>
+
+        <div class="header-row">
+          <div>
+            <h2 style="margin:0 0 .3rem;color:#fff;font-size:1.15rem;">Report New Equipment Fault</h2>
+            <div class="fault-meta">Attach photos using your device camera or gallery, then submit to the operational log.</div>
+          </div>
+          <div style="display:flex;gap:.75rem;align-items:center;">
+            <button class="btn-chip" type="button" onclick="loadSample()">⟳ Refresh Feed</button>
+            <span class="fault-meta" id="last-refresh">Last refresh: --</span>
+          </div>
+        </div>
+
+        <!-- Fault Report & Camera Submission Card -->
+        <div class="report-card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="faultEquipment">Equipment / Component</label>
+              <input type="text" id="faultEquipment" class="table-input" placeholder="e.g. Conveyor Belt A, Pump 2" list="equipmentList">
+              <datalist id="equipmentList">
+                <option value="Conveyor Belt (Top)">
+                <option value="Conveyor Belt (Middle)">
+                <option value="Conveyor Belt (Bottom)">
+                <option value="Pump Station 1">
+                <option value="Pump Station 2">
+                <option value="Flume Tank">
+                <option value="Dosing Roller">
+                <option value="Elevator Infeed">
+                <option value="Hypercide Sprayer">
+                <option value="Flooder Curtains">
+                <option value="Dosing Screen">
+                <option value="Chemical Dosing Cylinders">
+                <option value="Camera Box Sizer">
+                <option value="Bin Filler A">
+                <option value="Bin Filler B">
+                <option value="Bin Filler C">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="faultLine">Production Line</label>
+              <select id="faultLine" class="dropdown">
+                <option value="Greenline">Greenline</option>
+                <option value="Blueline 1">Blueline 1</option>
+                <option value="Blueline 2">Blueline 2</option>
+                <option value="General Packhouse">General Packhouse</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="faultSeverity">Severity</label>
+              <select id="faultSeverity" class="dropdown">
+                <option value="High">⛔ High (Immediate Stoppage / Safety)</option>
+                <option value="Medium" selected>⚠️ Medium (Degraded / Urgent)</option>
+                <option value="Low">ℹ️ Low (Monitor / Minor)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="faultOperator">Reported By</label>
+              <input type="text" id="faultOperator" class="table-input" placeholder="Operator Name">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label for="faultDescription">Fault Description & Action Needed</label>
+            <textarea id="faultDescription" class="table-input" placeholder="Describe the fault observed (e.g. Slipping belt, abnormal bearing noise, leaking chemical seal, sensor misalignment)..."></textarea>
+          </div>
+
+          <!-- Drag and Drop & Camera Photo Upload Section -->
+          <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="doDragOver(event)" ondragleave="doDragLeave(event)" ondrop="doDrop(event)">
+            <strong style="color:#fff;display:block;margin-bottom:4px;">📷 Attach Fault Photos</strong>
+            <span style="color:var(--text-muted);font-size:0.85rem;">Drag & drop images here, click to browse, or tap "Take Photo" below</span>
+          </div>
+
+          <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="handleFiles(this.files)">
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFiles(this.files)">
+
+          <div style="display:flex;gap:.6rem;margin-top:.75rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-camera" onclick="document.getElementById('cameraInput').click()">📸 Take Photo (Camera)</button>
+            <button type="button" class="btn" onclick="document.getElementById('fileInput').click()">📁 Browse Files</button>
+            <button type="button" class="btn" style="border-color:#475569;color:#94a3b8;" onclick="clearPhotos()">Clear Photos</button>
+          </div>
+
+          <div class="preview-row" id="reportPreviews"></div>
+          <p class="note" id="photoCount" style="margin: 0.5rem 0 0; font-size: 0.8rem;"></p>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1.2rem;border-top:1px solid var(--border);padding-top:1rem;">
+            <button type="button" class="btn" onclick="clearReportForm()">Clear Form</button>
+            <button type="button" class="btn btn-primary" onclick="submitFaultReport()">✓ Submit Fault Report</button>
+          </div>
+        </div>
+
+        <!-- Search Filtering Tools -->
+        <div class="filter-bar">
+          <div class="filter-item">
+            <input type="text" id="searchEquip" class="table-input" placeholder="Search equipment or fault..." oninput="filterTable()">
+          </div>
+          <div class="filter-item">
+            <select id="filterSeverity" class="dropdown" onchange="filterTable()">
+              <option value="all" selected>All severities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <input type="date" id="filterDate" class="table-input" onchange="filterTable()">
+          </div>
+          <button type="button" class="btn" style="padding:0.5rem 0.9rem;" onclick="clearFilters()">Reset Filter</button>
+        </div>
+
+        <!-- Generated View Components -->
+        <h2 style="margin: 1.5rem 0 0.8rem; font-size: 1.15rem; color: #fff;">Active Faults Board (<span id="activeCount">0</span>)</h2>
+        <div id="faultCards" class="faults-grid" aria-label="Fault cards"></div>
+
+        <div class="section" style="margin-top:1.5rem;">
+          <h2 style="margin-bottom:0.6rem;font-size:1.15rem;color:#fff;">Recent Faults Log</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Equipment</th>
+                  <th>Line</th>
+                  <th>Fault Description</th>
+                  <th>Severity</th>
+                  <th>Photos</th>
+                  <th>Reported By</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="faultTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image zoom viewport overlay -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+    <img id="lightboxImg" src="" alt="Fault photo full size">
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'unipack_fault_reports';
+    const SUPABASE_STATE_KEY = 'line_fault_reports';
+
+    let currentFaults = [];
+    let uploadedImages = [];
+    let faultHistoryLoaded = false;
+
+    window.onload = async function() {
+      // Pre-fill operator if session exists
+      try {
+        const session = JSON.parse(localStorage.getItem('packhouseSession') || '{}');
+        const operatorInput = document.getElementById('faultOperator');
+        if (operatorInput && !operatorInput.value && (session.username || session.name || session.email)) {
+          operatorInput.value = session.username || session.name || session.email;
+        }
+      } catch (e) {}
+
+      await loadFaults();
+    };
+
+    async function loadFaults() {
+      const refreshEl = document.getElementById('last-refresh');
+      if (refreshEl) refreshEl.innerText = 'Loading history from Supabase…';
+      try {
+        const result = await window.maintenanceRecords.load(SUPABASE_STATE_KEY, STORAGE_KEY);
+        currentFaults = result.records;
+        faultHistoryLoaded = true;
+        if (refreshEl) {
+          refreshEl.innerText = result.warning || `Supabase history loaded: ${new Date().toLocaleTimeString()}`;
+        }
+        filterTable();
+      } catch (error) {
+        console.error('Could not load line-fault history from Supabase:', error);
+        if (refreshEl) refreshEl.innerText = `Supabase history unavailable: ${error.message}`;
+      }
+    }
+
+    async function saveFaults(records = currentFaults) {
+      await window.maintenanceRecords.save(SUPABASE_STATE_KEY, STORAGE_KEY, records);
+    }
+
+    function sevClass(sev) {
+      if (sev === 'High') return 'badge-sev';
+      if (sev === 'Medium') return 'badge-sev warn';
+      return 'badge-sev low';
+    }
+
+    function badgeText(sev) {
+      const icon = sev === 'High' ? '⛔' : sev === 'Medium' ? '⚠️' : 'ℹ️';
+      return `${icon} ${sev}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function render(cards) {
+      const cardsContainer = document.getElementById('faultCards');
+      const tableContainer = document.getElementById('faultTableBody');
+      const countEl = document.getElementById('activeCount');
+
+      if (countEl) countEl.textContent = cards.length;
+
+      if (!cards || cards.length === 0) {
+        cardsContainer.innerHTML = '<div style="color: var(--text-muted); padding: 1.5rem; grid-column: 1/-1; text-align: center;">No matching equipment faults found.</div>';
+        tableContainer.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1.5rem;">No faults matching current search criteria.</td></tr>';
+        return;
+      }
+
+      cardsContainer.innerHTML = cards.map((f, idx) => {
+        const hasPhotos = Array.isArray(f.photos) && f.photos.length > 0;
+        return `
+          <div class="fault-card">
+            <div class="fault-top">
+              <div>
+                <h3>🧰 ${escapeHtml(f.equipment)}</h3>
+                <div class="fault-meta">
+                  <strong>${escapeHtml(f.line || 'General')}</strong> · ${escapeHtml(f.date)}
+                  ${f.operator ? ` · Logged by: <em>${escapeHtml(f.operator)}</em>` : ''}
+                </div>
+              </div>
+              <div class="${sevClass(f.severity)}">${badgeText(f.severity)}</div>
+            </div>
+            <div class="note"><b>Fault:</b> ${escapeHtml(f.fault)}</div>
+
+            ${hasPhotos ? `
+              <div class="fault-photos-row">
+                ${f.photos.map(p => `
+                  <img src="${p}" class="card-photo-thumb" onclick="openLightboxSrc('${p}')" alt="Fault photo">
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="fault-actions">
+              <button class="btn-chip" type="button" onclick="alert('Viewing detail for ${escapeHtml(f.equipment)}')">Detail</button>
+              <button class="btn-chip delete" type="button" onclick="deleteFault('${escapeHtml(f.id || '')}', ${idx})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tableContainer.innerHTML = cards.map((f, idx) => {
+        const hasPhotos = Array.isArray(f.photos) && f.photos.length > 0;
+        return `
+          <tr>
+            <td><b>${escapeHtml(f.equipment)}</b></td>
+            <td>${escapeHtml(f.line || 'General')}</td>
+            <td>${escapeHtml(f.fault)}</td>
+            <td><span class="${sevClass(f.severity)}">${badgeText(f.severity)}</span></td>
+            <td>
+              ${hasPhotos ? `
+                <div style="display:flex;gap:4px;">
+                  ${f.photos.map(p => `
+                    <img src="${p}" style="width:32px;height:32px;border-radius:4px;object-fit:cover;cursor:pointer;" onclick="openLightboxSrc('${p}')" alt="Photo">
+                  `).join('')}
+                </div>
+              ` : '<span style="color:var(--text-muted);font-size:0.8rem;">None</span>'}
+            </td>
+            <td>${escapeHtml(f.operator || '—')}</td>
+            <td>${escapeHtml(f.date)}</td>
+            <td>
+              <button class="btn-chip delete" style="padding:0.25rem 0.6rem;font-size:0.75rem;" onclick="deleteFault('${escapeHtml(f.id || '')}', ${idx})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTable() {
+      const searchVal = (document.getElementById('searchEquip').value || '').toLowerCase();
+      const severityVal = document.getElementById('filterSeverity').value;
+      const dateVal = document.getElementById('filterDate').value;
+
+      const filtered = currentFaults.filter(f => {
+        const matchesSearch = (f.equipment || '').toLowerCase().includes(searchVal) ||
+                              (f.fault || '').toLowerCase().includes(searchVal) ||
+                              (f.line || '').toLowerCase().includes(searchVal);
+        const matchesSeverity = severityVal === 'all' || f.severity === severityVal;
+        const matchesDate = !dateVal || f.date === dateVal;
+        return matchesSearch && matchesSeverity && matchesDate;
+      });
+
+      render(filtered);
+    }
+
+    function clearFilters() {
+      document.getElementById('searchEquip').value = '';
+      document.getElementById('filterSeverity').value = 'all';
+      document.getElementById('filterDate').value = '';
+      filterTable();
+    }
+
+    function loadSample() {
+      loadFaults();
+    }
+
+    // Photo Handling Pipeline
+    function doDragOver(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.add('dragover');
+    }
+
+    function doDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.remove('dragover');
+    }
+
+    function doDrop(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    }
+
+    function handleFiles(files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            uploadedImages.push(e.target.result);
+            updatePreviews();
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    }
+
+    function updatePreviews() {
+      const container = document.getElementById('reportPreviews');
+      container.innerHTML = uploadedImages.map((src, index) => `
+        <div class="thumb-wrap">
+          <img src="${src}" class="preview-thumb" onclick="openLightbox(${index})" alt="Uploaded photo ${index + 1}">
+          <button type="button" class="remove-thumb-btn" onclick="removePhoto(${index})" title="Remove">×</button>
+        </div>
+      `).join('');
+      const countEl = document.getElementById('photoCount');
+      if (countEl) {
+        countEl.innerText = uploadedImages.length ? `${uploadedImages.length} photo(s) attached.` : '';
+      }
+    }
+
+    function removePhoto(index) {
+      uploadedImages.splice(index, 1);
+      updatePreviews();
+    }
+
+    function clearPhotos() {
+      uploadedImages = [];
+      updatePreviews();
+    }
+
+    function openLightbox(index) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightboxImg');
+      img.src = uploadedImages[index];
+      lightbox.classList.add('active');
+    }
+
+    function openLightboxSrc(src) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightboxImg');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    function clearReportForm() {
+      document.getElementById('faultEquipment').value = '';
+      document.getElementById('faultDescription').value = '';
+      clearPhotos();
+    }
+
+    async function submitFaultReport() {
+      if (!faultHistoryLoaded) {
+        alert('Fault history has not loaded from Supabase. Refresh the page before submitting a report.');
+        return;
+      }
+
+      const equipment = (document.getElementById('faultEquipment').value || '').trim();
+      const line = document.getElementById('faultLine').value;
+      const severity = document.getElementById('faultSeverity').value;
+      const fault = (document.getElementById('faultDescription').value || '').trim();
+      const operator = (document.getElementById('faultOperator').value || '').trim() || 'Anonymous';
+      const date = new Date().toISOString().split('T')[0];
+
+      if (!equipment) {
+        alert('Please enter or select the equipment name.');
+        document.getElementById('faultEquipment').focus();
+        return;
+      }
+
+      if (!fault) {
+        alert('Please describe the fault observed.');
+        document.getElementById('faultDescription').focus();
+        return;
+      }
+
+      const newRecord = {
+        id: 'fault_' + Date.now(),
+        equipment,
+        line,
+        fault,
+        severity,
+        operator,
+        date,
+        photos: [...uploadedImages]
+      };
+
+      const updatedFaults = [newRecord, ...currentFaults];
+      try {
+        await saveFaults(updatedFaults);
+      } catch (error) {
+        console.error('Could not save fault report to Supabase:', error);
+        alert(`Fault report was not saved: ${error.message}`);
+        return;
+      }
+
+      currentFaults = updatedFaults;
+      clearReportForm();
+      filterTable();
+
+      const refreshEl = document.getElementById('last-refresh');
+      if (refreshEl) refreshEl.innerText = `Saved to Supabase: ${new Date().toLocaleTimeString()}`;
+      alert(`✓ Fault report for "${equipment}" submitted successfully with ${newRecord.photos.length} photo(s)!`);
+    }
+
+    async function deleteFault(id, index) {
+      if (!confirm('Are you sure you want to delete this fault record?')) return;
+      if (!faultHistoryLoaded) {
+        alert('Fault history has not loaded from Supabase. Refresh the page before deleting a report.');
+        return;
+      }
+      const previousFaults = currentFaults;
+      const updatedFaults = id
+        ? currentFaults.filter(faultRecord => faultRecord.id !== id)
+        : currentFaults.filter((_, recordIndex) => recordIndex !== index);
+      try {
+        await saveFaults(updatedFaults);
+      } catch (error) {
+        console.error('Could not delete fault report from Supabase:', error);
+        alert(`Fault report was not deleted: ${error.message}`);
+        currentFaults = previousFaults;
+        return;
+      }
+
+      currentFaults = updatedFaults;
+      filterTable();
+      const refreshEl = document.getElementById('last-refresh');
+      if (refreshEl) refreshEl.innerText = `Deleted from Supabase: ${new Date().toLocaleTimeString()}`;
+    }
+
+    // Dropdown toggles in sidebar
+    document.querySelectorAll('.nav-dropdown').forEach((dropdown) => {
+      const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', () => {
+        dropdown.classList.toggle('open');
+        const isOpen = dropdown.classList.contains('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+  </script>
+</body>
+</html>

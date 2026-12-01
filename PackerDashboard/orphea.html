@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packhouse OPS · Orphea monitoring</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard-theme.css">
+  <link rel="stylesheet" href="css/brand-theme.css">
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+</head>
+<body data-page="orphea">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="packer-dashboard.html"><span class="brand-mark">PO</span><span><strong>PACKHOUSE OPS</strong><small>FRUIT INTELLIGENCE</small></span></a>
+      <div class="sidebar-label">Workspace</div>
+      <nav class="nav" aria-label="Fruit Intelligence navigation">
+        <a href="packer-dashboard.html"><span>⌂</span>Overview</a>
+        <a href="runs.html"><span>◫</span>Pack runs</a>
+        <a href="packers.html"><span>♙</span>Packers</a>
+        <a class="active" href="orphea.html" aria-current="page"><span>◉</span>Orphea</a>
+        <a href="reports.html"><span>▤</span>Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="season-card"><span class="status-dot"></span><div><b>Season 2026</b><small>Operations live</small></div></div>
+        <div class="user-card"><div class="avatar" data-auth-avatar>--</div><div><b data-auth-name>Loading user…</b><small data-auth-email></small></div></div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Packhouse OPS</span><b>/</b><strong>Orphea monitoring</strong></div>
+        <div class="top-actions"><span class="live-label"><i></i> Live data</span><a class="back" href="../Pages/index.html">Main dashboard</a></div>
+      </header>
+      <section class="page-head">
+        <div><p class="eyebrow">CONNECTED SIZER</p><h1>Orphea monitoring</h1><p class="muted">Live telemetry from your Orphea sizer and current production run.</p></div>
+        <div class="orphea-controls">
+          <label for="orpheaLine">Production line</label>
+          <select id="orpheaLine"><option value="greenline">Greenline</option><option value="blueline1">Blueline 1</option><option value="blueline2">Blueline 2</option></select>
+          <button class="button secondary" id="refreshSensors" type="button">↻ Refresh now</button>
+        </div>
+      </section>
+      <section class="sensor-grid" id="sensorGrid" aria-live="polite"></section>
+      <section class="content-grid orphea-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Cup fill trend</h2><p id="trendCaption">Orphea telemetry · Last 24 hours</p></div><span class="health-score" id="utilizationValue">—</span></div>
+          <div class="line-chart">
+            <div class="line-y"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+            <svg id="orpheaChart" viewBox="0 0 700 220" preserveAspectRatio="none" role="img" aria-label="Orphea cup fill trend">
+              <path class="target-line" d="M0 66 L700 66"></path>
+              <path id="orpheaArea" class="data-area" d="M0 170 L700 170 L700 220 L0 220Z"></path>
+              <path id="orpheaLinePath" class="data-line" d="M0 170 L700 170"></path>
+            </svg>
+            <div class="chart-x" id="chartLabels"><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Current run</h2><p>Latest production summary from Orphea</p></div><span class="health-score" id="lineStatus">Connecting</span></div>
+          <div class="health-row"><span>Run ID</span><b id="runId">—</b></div>
+          <div class="health-row"><span>Lot</span><b id="lotId">—</b></div>
+          <div class="health-row"><span>Fruit processed</span><b id="fruitCount">—</b></div>
+          <div class="health-row"><span>Bins received</span><b id="binCount">—</b></div>
+          <div class="system-note"><span>✓</span> Credentials remain server-side; this view reads the authenticated backend route.</div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script src="js/app-shell.js"></script>
+  <script src="js/orphea.js"></script>
+</body>
+</html>

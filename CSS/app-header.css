@@ -1,0 +1,133 @@
+:root {
+  --app-header-bg: var(--bg, #0b131e);
+  --app-header-border: var(--border, #1a2d42);
+  --app-header-text: var(--text, #e0f2fe);
+  --app-header-muted: var(--muted, #94a3b8);
+  --app-header-accent: var(--cyan, #00f2ff);
+}
+
+.app > .content > header,
+.app > .content > .page-header,
+.app > .content > .topbar,
+.app > .main-content > header,
+.app > .main-content > .topbar,
+.page-shell > .topbar,
+.page-shell > .page-header,
+body > .top,
+body > .topbar,
+body > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-height: 68px;
+  margin-bottom: 20px;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--app-header-border);
+  background: var(--app-header-bg);
+}
+
+body > header {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.app > .content > header h1,
+.app > .content > .page-header h1,
+.app > .content > .topbar h1,
+.app > .main-content > header h1,
+.app > .main-content > .topbar h1,
+.page-shell > .topbar h1,
+.page-shell > .page-header h1,
+body > .top > h1,
+body > .top > div > h1,
+body > .topbar h1,
+body > header h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.app > .content > header p,
+.app > .content > .page-header p,
+.app > .content > .topbar p,
+.app > .main-content > header p,
+.app > .main-content > .topbar p,
+.page-shell > .topbar p,
+.page-shell > .page-header p,
+body > .top .sub,
+body > .topbar p,
+body > header p {
+  margin: 5px 0 0;
+  color: var(--app-header-muted);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.app > .content > header .header-actions,
+.app > .content > .topbar .top-actions,
+.app > .main-content > .topbar .top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.app > .content > header a,
+.app > .content > .page-header a,
+.app > .content > .topbar a,
+.app > .main-content > header a,
+.app > .main-content > .topbar a,
+.page-shell > .topbar a,
+.page-shell > .page-header a,
+body > .top a,
+body > .topbar a {
+  color: var(--app-header-accent);
+  text-decoration: none;
+}
+
+.app > .content > header a:hover,
+.app > .content > .page-header a:hover,
+.app > .content > .topbar a:hover,
+.app > .main-content > header a:hover,
+.app > .main-content > .topbar a:hover,
+.page-shell > .topbar a:hover,
+.page-shell > .page-header a:hover,
+body > .top a:hover,
+body > .topbar a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .app > .content > header,
+  .app > .content > .page-header,
+  .app > .content > .topbar,
+  .app > .main-content > header,
+  .app > .main-content > .topbar,
+  .page-shell > .topbar,
+  .page-shell > .page-header,
+  body > .top,
+  body > .topbar,
+  body > header {
+    align-items: flex-start;
+    gap: 10px 12px;
+    padding: 10px 0 12px;
+  }
+
+  .app > .content > header .header-actions,
+  .app > .content > .topbar .top-actions,
+  .app > .main-content > .topbar .top-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAF Rhoda Sizer Blueline — Maintenance</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/supabase-auth.js"></script>
+  <script src="../JavaScript/maintenance-sync.js"></script>
+  <script src="../JavaScript/maintenance-history-table.js"></script>
+  <style>
+    :root{--bg:#0b131e;--panel:#121e2d;--border:#1a2d42;--text:#e0f2fe;--muted:#64748b;--cyan:#00f2ff;--blue:#0088ff;--green:#22c55e;--red:#ef476f;--belt:#17445a;--bin:#075985}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px;line-height:1.4}header{text-align:center;border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:18px}h1{color:#fff;font-size:clamp(1.25rem,3vw,1.8rem);letter-spacing:1px;text-transform:uppercase}header p{color:var(--muted);font-size:.85rem;margin-top:5px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.back{color:var(--cyan);text-decoration:none;font-size:.85rem}.status{border:1px solid var(--cyan);border-radius:20px;color:var(--cyan);padding:6px 12px;font-size:.75rem}
+    .stats{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:18px}.stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 20px;min-width:125px;text-align:center}.stat label{display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:1px}.stat strong{display:block;font-size:1.5rem;margin-top:2px}.stat.total strong{color:var(--blue)}.stat.operational strong{color:var(--green)}.stat.maintenance strong{color:var(--red)}.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px}.controls button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:6px;cursor:pointer}.controls button:hover{border-color:var(--cyan)}.controls .primary{background:#075985;border-color:var(--blue)}.controls .danger{background:#7f1d35;border-color:var(--red)}
+    .layout-wrapper{overflow-x:auto;padding-bottom:12px}.layout{display:grid;grid-template-columns:1fr auto;gap:12px;min-width:920px;max-width:1100px;margin:auto;background:#09111d;border:1px solid var(--border);border-radius:10px;padding:20px}.sizer-area{display:flex;flex-direction:column}.table-row{display:flex;flex-wrap:nowrap;gap:3px}.table,.bin{display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;user-select:none;transition:transform .12s,background .2s;border:2px solid transparent}.table{width:42px;height:36px;font-size:.8rem;border-radius:4px}.table:hover,.bin:hover{transform:scale(1.08);z-index:2}.operational{background:var(--green);color:#052e16;border-color:#15803d}.maintenance{background:var(--red)!important;color:#fff!important;border-color:#9f1239!important}.conveyor{background:var(--belt);color:#bcefff;text-align:center;font-size:.7rem;font-weight:700;letter-spacing:1px;padding:6px 8px;border-radius:3px;cursor:pointer;border:2px solid transparent}.conveyor:hover{filter:brightness(1.2)}.conveyor.top{margin-top:2px}.conveyor.middle{margin:2px 0}.conveyor.bottom{margin-bottom:2px}.sizer-band{background:#0e7490;color:#dffbff;text-align:center;font-size:clamp(1rem,2.5vw,1.35rem);font-weight:800;letter-spacing:1px;padding:18px 12px;border-radius:4px;cursor:pointer;border:3px solid #06b6d4;margin:2px 0}.sizer-band.operational{background:var(--green);color:#052e16;border-color:#15803d}.sizer-band.maintenance{background:var(--red);color:#fff;border-color:#9f1239}.bottom-section{display:flex;flex-direction:column;gap:2px}.empty-row{height:28px}.right-side{display:flex;flex-direction:column;gap:10px;min-width:140px}.bin-group{display:flex;flex-direction:column;gap:4px}.bin-label{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:1px;text-align:center}.bins{display:flex;gap:3px}.bin{width:36px;height:36px;font-size:.85rem;border-radius:4px}.bin.operational{background:var(--bin);color:#e0f2fe;border-color:#0284c7}.bin.maintenance{background:var(--red);color:#fff;border-color:#9f1239}.camera-box{background:#1e3a5f;color:#dffbff;writing-mode:vertical-rl;text-orientation:mixed;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;letter-spacing:2px;padding:16px 10px;border-radius:6px;cursor:pointer;min-height:140px;border:3px solid #2563a8}.camera-box.operational{background:var(--green);color:#052e16;border-color:#15803d}.camera-box.maintenance{background:var(--red);color:#fff;border-color:#9f1239}
+    .legend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:22px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem}.legend span{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}.legend .op{background:var(--green)}.legend .maint{background:var(--red)}footer{text-align:center;margin-top:18px;color:var(--muted);font-size:.72rem}.tooltip{position:fixed;background:var(--panel);border:1px solid var(--cyan);color:#fff;padding:6px 10px;border-radius:5px;font-size:.75rem;pointer-events:none;z-index:2;opacity:0}.tooltip.visible{opacity:1}
+    .modal-overlay{position:fixed;inset:0;background:rgba(5,12,22,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}.modal-overlay.visible{display:flex}.modal{width:min(100%,470px);background:#121e2d;border:1px solid #245077;border-radius:10px;box-shadow:0 20px 50px #000b;overflow:hidden}.modal-header{display:flex;align-items:center;justify-content:space-between;background:#102a46;padding:18px 22px}.modal-header h2{margin:0;color:#fff;font-size:1.1rem}.modal-close{background:none;border:0;color:#94a3b8;font-size:1.5rem;cursor:pointer}.modal-body{padding:22px}.modal-body p{text-align:center;color:#94a3b8;margin:0 0 20px}.modal-body label{display:block;text-align:center;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;font-size:.76rem;margin-bottom:8px}.modal-body textarea{width:100%;min-height:112px;resize:vertical;background:#0b131e;border:1px solid #00f2ff;border-radius:7px;color:#e0f2fe;padding:11px;font:inherit}.maintenance-info{display:none;margin-top:14px;background:rgba(127,29,53,.22);border:1px solid #9f1239;color:#ffb3bf;padding:10px;border-radius:6px;font-size:.8rem}.maintenance-info.visible{display:block}.modal-footer{display:flex;gap:10px;padding:0 22px 20px}.modal-button{flex:1;border-radius:7px;padding:10px;cursor:pointer;font:inherit}.modal-button.secondary{background:#121e2d;border:1px solid #245077;color:#c6d6e6}.modal-button.primary{background:#ef3340;border:1px solid #ff647c;color:#fff}@media(max-width:980px){.table{width:36px;height:32px;font-size:.72rem}.bin{width:32px;height:32px}.layout{min-width:820px}}@media(max-width:600px){body{padding:16px}.topbar{align-items:flex-start;flex-direction:column;gap:10px}}
+    .stats .stat { background: #fff; border-color: #cbd5e1; }
+    .stats .stat label,
+    .stats .stat strong { color: #000; }
+  </style>
+  <link rel="stylesheet" href="../CSS/maintenance-controls.css">
+  <link rel="stylesheet" href="../CSS/modal-theme.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <style>
+    .stat.stopped strong { color: #b45309; }
+    .stat.lot-end-stat strong { color: #0284c7; }
+    .full-stop-timer { align-self: center; padding: 8px 12px; border: 1px solid #d97706; border-radius: 6px; background: #451a03; color: #fbbf24; font-size: .82rem; font-variant-numeric: tabular-nums; }
+    .lot-end-timer { align-self: center; padding: 8px 12px; border: 1px solid #0ea5e9; border-radius: 6px; background: #082f49; color: #7dd3fc; font-size: .82rem; font-variant-numeric: tabular-nums; }
+    .table.stopped, .bin.stopped, .conveyor.stopped, .sizer-band.stopped, .camera-box.stopped { background: #f59e0b !important; color: #1f2937 !important; border-color: #d97706 !important; }
+    .table.lot-end { background: #38bdf8 !important; color: #082f49 !important; border-color: #0284c7 !important; }
+    .legend .stopped-swatch { background: #f59e0b; }
+    .legend .lot-end-swatch { background: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div><a class="back" href="index.html">← Back to live dashboard</a> <a class="back" href="blueline-infeed.html">· Open Blueline Infeed</a> <a class="back" href="maintenance-history.html">· Maintenance History</a></div><span class="status">MAINTENANCE</span></div>
+  <header><h1>MAF Rhoda Sizer Blueline</h1><p>Interactive Maintenance Status Board · Click any component to toggle status</p></header>
+  <section class="stats"><div class="stat total"><label>Total Items</label><strong id="totalCount">0</strong></div><div class="stat operational"><label>Operational</label><strong id="opCount">0</strong></div><div class="stat maintenance"><label>Under Maintenance</label><strong id="maintCount">0</strong></div><div class="stat stopped"><label>Stopped</label><strong id="stoppedCount">0</strong></div><div class="stat lot-end-stat"><label>Lot End</label><strong id="lotEndCount">0</strong></div></section>
+  <div class="controls maintenance-bulk-controls"><button class="primary maintenance-bulk-button maintenance-bulk-button--operational" onclick="setAll('operational')">Mark All Operational</button><button id="fullTablesButton" class="danger maintenance-bulk-button maintenance-bulk-button--stopped" onclick="stopFullTables()">Stopped for Full Tables</button><button id="lotEndButton" class="maintenance-bulk-button maintenance-bulk-button--lot-end" onclick="markLotEnd()">Lot End</button><button class="danger maintenance-bulk-button maintenance-bulk-button--maintenance" onclick="setAll('maintenance')">Mark All Under Maintenance</button><button class="maintenance-bulk-button maintenance-bulk-button--reset" onclick="resetLayout()">Reset to Default</button><span class="full-stop-timer" id="fullStopTimer" role="status" aria-live="off">Full tables running</span><span class="lot-end-timer" id="lotEndTimer" role="status" aria-live="off">Lot End not started</span></div>
+  <div class="layout-wrapper"><div class="layout"><div class="sizer-area"><div class="table-row" id="topTables"></div><div class="conveyor top operational" data-id="conveyor-top" data-name="Carton Conveyor (Top)" onclick="toggle(this)">CARTON CONVEYOR</div><div class="sizer-band operational" data-id="sizer-blueline2" data-name="MAF Rhoda Sizer Blueline 2" onclick="toggle(this)">MAF RHODA SIZER BLUELINE 2</div><div class="conveyor middle operational" data-id="conveyor-middle" data-name="Carton Conveyor (Middle)" onclick="toggle(this)">CARTON CONVEYOR</div><div class="sizer-band operational" data-id="sizer-blueline1" data-name="MAF Rhoda Sizer Blueline 1" onclick="toggle(this)">MAF RHODA SIZER BLUELINE 1</div><div class="table-row" id="bottomTables"></div><div class="bottom-section"><div class="empty-row"></div><div class="conveyor bottom operational" data-id="conveyor-bottom" data-name="Carton Conveyor (Bottom)" onclick="toggle(this)">CARTON CONVEYOR</div></div></div><div class="right-side"><div class="bin-group"><div class="bin-label">Bin Fillers</div><div class="bins" id="binFillers"></div></div><div class="camera-box operational" data-id="camera-box" data-name="Camera Box" onclick="toggle(this)">CAMERA BOX</div></div></div></div>
+  <div class="legend"><div><span class="op"></span>Operational (click to report a fault)</div><div><span class="maint"></span>Under Maintenance (click to complete maintenance)</div><div><span class="stopped-swatch"></span>Stopped for full tables</div><div><span class="lot-end-swatch"></span>Lot End</div></div><footer>Status is stored in this browser session only · Click any table, bin, conveyor or camera box to toggle</footer><div class="tooltip" id="tooltip"></div>
+  <div class="modal-overlay" id="maintenancePanel"><div class="modal"><div class="modal-header"><h2 id="modalTitle">Report Fault</h2><button id="modalClose" class="modal-close" type="button">×</button></div><div class="modal-body"><p id="modalComponent">MAF Rhoda Sizer Blueline</p><label for="faultText">What is wrong with this component?</label><textarea id="faultText" rows="4" placeholder="e.g. Motor overheating, belt misalignment, sensor fault..."></textarea><div id="maintenanceInfo" class="maintenance-info"></div></div><div class="modal-footer"><button id="modalCancel" class="modal-button secondary" type="button">Cancel</button><button id="modalAction" class="modal-button primary" type="button">Start Maintenance</button></div></div></div>
+  <script>
+    const TOP_TABLES=[54,53,50,49,46,45,42,41,38,37,34,33,30,29,26,25,22,21,18,17,14,13,10,9],BOTTOM_TABLES=[52,51,48,47,44,43,40,39,36,35,32,31,28,27,24,23,20,19,16,15,12,11,8,7],BIN_FILLERS=['A','B','ROPE','C'];
+    function createTables(id,numbers){const host=document.getElementById(id);numbers.forEach(num=>{const el=document.createElement('div');el.className='table operational';el.textContent=num;el.dataset.id=`table-${num}`;el.dataset.name=`Sizer Table ${num}`;el.onclick=()=>toggle(el);host.append(el)})}function createBins(){const host=document.getElementById('binFillers');BIN_FILLERS.forEach(num=>{const el=document.createElement('div');el.className='bin operational';el.textContent=num;el.dataset.id=`bin-${num}`;el.dataset.name=`Bin Filler ${num}`;el.onclick=()=>toggle(el);host.append(el)})}createTables('topTables',TOP_TABLES);createTables('bottomTables',BOTTOM_TABLES);createBins();
+    const STORAGE_KEY='bluelineSizerMaintenance';let activeId=null;const panel=document.getElementById('maintenancePanel'),modalTitle=document.getElementById('modalTitle'),modalComponent=document.getElementById('modalComponent'),faultText=document.getElementById('faultText'),maintenanceInfo=document.getElementById('maintenanceInfo'),modalAction=document.getElementById('modalAction');function readMaintenance(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{return {}}}function formatDate(value){return value?new Date(value).toLocaleString():'—'}function formatDuration(ms){const minutes=Math.max(0,Math.floor(ms/60000));return `${Math.floor(minutes/60)}h ${String(minutes%60).padStart(2,'0')}m`}function nameFor(id){const element=[...document.querySelectorAll(`[data-id="${id}"]`)].find(el=>el.dataset.name||el.textContent.trim());return element?.dataset.name||element?.textContent.trim()||id.replaceAll('-',' ')}function applyState(id,data){if(!data)return;document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{el.classList.toggle('maintenance',data.status==='maintenance');if(data.status==='maintenance')el.classList.remove('operational');else if(el.classList.contains('table')||el.classList.contains('conveyor')||el.classList.contains('sizer-band')||el.classList.contains('camera-box'))el.classList.add('operational')})}function openMaintenance(el){activeId=el.dataset.id;const data=readMaintenance()[activeId]||{},under=data.status==='maintenance';modalTitle.textContent=under?'Complete Maintenance':'Report Fault';modalComponent.textContent=nameFor(activeId);faultText.value=data.fault||'';faultText.readOnly=under;faultText.placeholder=under?'Fault recorded for this maintenance task.':'e.g. Motor overheating, belt misalignment, sensor fault...';modalAction.textContent=under?'Complete Maintenance':'Start Maintenance';if(under){maintenanceInfo.textContent=`Started: ${formatDate(data.startedAt)} · Time so far: ${formatDuration(Date.now()-new Date(data.startedAt).getTime())}`;maintenanceInfo.classList.add('visible')}else maintenanceInfo.classList.remove('visible');panel.classList.add('visible')}function closeMaintenance(){panel.classList.remove('visible')}function toggle(el){openMaintenance(el)}
+    function setAll(status){const saved=readMaintenance(),now=new Date().toISOString();document.querySelectorAll('[data-id]').forEach(el=>{const id=el.dataset.id,current=saved[id]||{};if(status==='maintenance'){saved[id]={...current,status:'maintenance',fault:current.fault||'',startedAt:current.startedAt||now,completedAt:'',durationMs:0}}else if(current.status==='maintenance'){saved[id]={...current,status:'operational',completedAt:current.completedAt||now,durationMs:current.startedAt?Date.now()-new Date(current.startedAt).getTime():0}}else if(current.status){saved[id]={...current,status:'operational'}}else{delete saved[id]}applyState(id,saved[id])});localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));updateStats();window.dispatchEvent(new CustomEvent('packhouseMaintenanceUpdated',{detail:{key:STORAGE_KEY,value:JSON.stringify(saved)}}))}window.setAll=setAll;function resetLayout(){setAll('operational')}window.resetLayout=resetLayout;function updateStats(){const items=document.querySelectorAll('[data-id]'),op=document.querySelectorAll('[data-id].operational').length;document.getElementById('totalCount').textContent=items.length;document.getElementById('opCount').textContent=op;document.getElementById('maintCount').textContent=items.length-op}
+    document.getElementById('modalClose').addEventListener('click',closeMaintenance);document.getElementById('modalCancel').addEventListener('click',closeMaintenance);panel.addEventListener('click',e=>{if(e.target===panel)closeMaintenance()});modalAction.addEventListener('click',()=>{if(!activeId)return;const saved=readMaintenance(),current=saved[activeId]||{};if(current.status==='maintenance')saved[activeId]={...current,status:'operational',completedAt:new Date().toISOString(),durationMs:current.startedAt?Date.now()-new Date(current.startedAt).getTime():0};else saved[activeId]={status:'maintenance',fault:faultText.value.trim(),startedAt:new Date().toISOString(),completedAt:'',durationMs:0};localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));applyState(activeId,saved[activeId]);updateStats();closeMaintenance()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMaintenance()});Object.entries(readMaintenance()).forEach(([id,data])=>applyState(id,data));const tooltip=document.getElementById('tooltip');document.addEventListener('mouseover',e=>{const target=e.target.closest('[data-name]');if(target){tooltip.textContent=`${target.dataset.name} · ${target.classList.contains('maintenance')?'Under Maintenance':'Operational'}`;tooltip.classList.add('visible')}});document.addEventListener('mousemove',e=>{tooltip.style.left=`${e.clientX+14}px`;tooltip.style.top=`${e.clientY+14}px`});document.addEventListener('mouseout',e=>{if(e.target.closest('[data-name]'))tooltip.classList.remove('visible')});updateStats();
+  </script>
+  <script>
+    const STOPPED_FAULT = 'Full tables stopped';
+    const LOT_END_FAULT = 'Lot End';
+    const originalApplyState = window.applyState;
+    window.applyState = function(id, data) {
+      originalApplyState(id, data);
+      document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(element => {
+        const stopped = data.status === 'maintenance' && data.fault === STOPPED_FAULT;
+        const lotEnd = data.status === 'maintenance' && data.fault === LOT_END_FAULT;
+        const equipmentClass = ['table', 'bin', 'conveyor', 'sizer-band', 'camera-box'].some(className => element.classList.contains(className));
+        element.classList.toggle('stopped', stopped);
+        element.classList.toggle('lot-end', lotEnd);
+        if (data.status === 'maintenance') element.classList.remove('operational');
+        else if (equipmentClass) element.classList.add('operational');
+      });
+    };
+    const originalSetAll = window.setAll;
+    window.setAll = function(status) {
+      if (status === 'maintenance') {
+        const saved = readMaintenance();
+        let changed = false;
+        Object.values(saved).forEach(item => {
+          if (item.status === 'maintenance' && [STOPPED_FAULT, LOT_END_FAULT].includes(item.fault)) {
+            item.fault = '';
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      }
+      originalSetAll(status);
+      renderFullStopTimer();
+    };
+    const originalUpdateStats = window.updateStats;
+    window.updateStats = function() {
+      originalUpdateStats();
+      const total = document.querySelectorAll('[data-id]').length;
+      const operational = document.querySelectorAll('[data-id].operational').length;
+      const stopped = document.querySelectorAll('[data-id].stopped').length;
+      const lotEnd = document.querySelectorAll('[data-id].lot-end').length;
+      document.getElementById('maintCount').textContent = total - operational - stopped - lotEnd;
+      document.getElementById('stoppedCount').textContent = stopped;
+      document.getElementById('lotEndCount').textContent = lotEnd;
+    };
+    function completePackingTables(fault, saved, tableIds) {
+      const now = new Date().toISOString();
+      const startedAt = Math.min(...tableIds
+        .map(id => saved[id])
+        .filter(item => item?.status === 'maintenance' && item.fault === fault && item.startedAt)
+        .map(item => new Date(item.startedAt).getTime()), Date.now());
+      const durationMs = Math.max(0, Date.now() - startedAt);
+      tableIds.forEach(id => {
+        const current = saved[id];
+        if (!current || current.status !== 'maintenance' || current.fault !== fault) return;
+        saved[id] = { ...current, status: 'operational', completedAt: now, durationMs };
+        window.applyState(id, saved[id]);
+      });
+    }
+    function togglePackingTables(fault) {
+      const saved = readMaintenance();
+      const now = new Date().toISOString();
+      const tableIds = [...document.querySelectorAll('.table[data-id]')].map(element => element.dataset.id);
+      const isActive = tableIds.some(id => saved[id]?.status === 'maintenance' && saved[id].fault === fault);
+      if (isActive) {
+        completePackingTables(fault, saved, tableIds);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        renderStopTimers();
+        window.updateStats();
+        return;
+      }
+      document.querySelectorAll('[data-id]').forEach(element => {
+        const current = saved[element.dataset.id];
+        if (current?.status === 'maintenance' && current.fault !== fault && [STOPPED_FAULT, LOT_END_FAULT].includes(current.fault)) {
+          saved[element.dataset.id] = {
+            ...current,
+            status: 'operational',
+            completedAt: now,
+            durationMs: current.startedAt ? Date.now() - new Date(current.startedAt).getTime() : 0
+          };
+          window.applyState(element.dataset.id, saved[element.dataset.id]);
+        }
+      });
+      document.querySelectorAll('.table[data-id]').forEach(element => {
+        const id = element.dataset.id;
+        const current = saved[id] || {};
+        saved[id] = {
+          ...current,
+          status: 'maintenance',
+          name: element.dataset.name || id,
+          fault,
+          startedAt: current.status === 'maintenance' && current.fault === fault ? current.startedAt : now,
+          completedAt: '',
+          durationMs: 0
+        };
+        window.applyState(id, saved[id]);
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      renderStopTimers();
+      window.updateStats();
+    }
+    window.stopFullTables = function() { togglePackingTables(STOPPED_FAULT); };
+    window.markLotEnd = function() { togglePackingTables(LOT_END_FAULT); };
+    function renderStopTimers() {
+      const saved = readMaintenance();
+      Object.entries(saved).forEach(([id, data]) => window.applyState(id, data));
+      const tableIds = new Set([...document.querySelectorAll('.table[data-id]')].map(element => element.dataset.id));
+      const renderTimer = (fault, timerId, idleText, runningText) => {
+        const starts = Object.entries(saved)
+          .filter(([id, item]) => tableIds.has(id) && item.status === 'maintenance' && item.fault === fault)
+          .map(([, item]) => Date.parse(item.startedAt))
+          .filter(Number.isFinite);
+        const timer = document.getElementById(timerId);
+        if (!starts.length) {
+          timer.textContent = idleText;
+          return;
+        }
+        const elapsed = Math.max(0, Math.floor((Date.now() - Math.min(...starts)) / 1000));
+        const hours = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+        const minutes = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+        const seconds = String(elapsed % 60).padStart(2, '0');
+        timer.textContent = `${runningText} · ${hours}:${minutes}:${seconds}`;
+      };
+      const fullTablesButton = document.getElementById('fullTablesButton');
+      const lotEndButton = document.getElementById('lotEndButton');
+      if (fullTablesButton) fullTablesButton.textContent = Object.values(saved).some(item => item.status === 'maintenance' && item.fault === STOPPED_FAULT) ? 'Tables Cleared' : 'Stopped for Full Tables';
+      if (lotEndButton) lotEndButton.textContent = Object.values(saved).some(item => item.status === 'maintenance' && item.fault === LOT_END_FAULT) ? 'Lot End Over' : 'Lot End';
+      renderTimer(STOPPED_FAULT, 'fullStopTimer', 'Full tables running', 'Stopped');
+      renderTimer(LOT_END_FAULT, 'lotEndTimer', 'Lot End not started', 'Lot End');
+    }
+    const renderFullStopTimer = renderStopTimers;
+    window.updateStats();
+    renderStopTimers();
+    window.setInterval(renderStopTimers, 1000);
+  </script>
+</body>
+</html>
+
+
+
+

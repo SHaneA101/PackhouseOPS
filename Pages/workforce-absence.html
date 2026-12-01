@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staffing &amp; Absenteeism — Packhouse Operations</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/supabase-auth.js"></script>
+  <script src="../JavaScript/maintenance-cost.js"></script>
+  <style>
+    :root{--bg:#0b131e;--panel:#121e2d;--panel2:#0d1928;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--green:#20c997;--red:#ff647c;--muted:#94a3b8;--text:#e0f2fe}
+    *{box-sizing:border-box;font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
+    .page{max-width:1400px;margin:auto;padding:26px}
+    header,.heading,.week-controls,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    header{padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:24px}
+    h1,h2,p{margin-top:0}
+    h1{margin-bottom:5px;color:#fff;font-size:1.5rem}
+    .muted{color:var(--muted);font-size:.85rem}
+    a{color:var(--cyan);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .links{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:0 8px 24px #0005}
+    .heading{align-items:flex-start;margin-bottom:18px}
+    .heading h2{margin-bottom:5px;color:#fff;font-size:1.2rem}
+    .week-controls{justify-content:flex-start;flex-wrap:wrap;margin-bottom:16px}
+    .week-controls label{font-size:.78rem;color:var(--muted)}
+    input[type=date],input[type=number],select{background:var(--panel2);border:1px solid #31506c;border-radius:6px;color:#fff;padding:10px}
+    input[type=date]{color-scheme:dark}
+    input[type=number]{width:100%;min-width:90px}
+    input:focus{outline:2px solid #00f2ff55;border-color:var(--cyan)}
+    button{border:1px solid #31506c;border-radius:6px;background:#12334b;color:#fff;padding:10px 13px;cursor:pointer}
+    button:hover{border-color:var(--cyan);color:var(--cyan)}
+    button.primary{background:#075985;border-color:var(--blue)}
+    button:disabled{cursor:wait;opacity:.65}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;min-width:760px;border-collapse:collapse}
+    th{text-align:left;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-size:.7rem;padding:11px 9px;background:var(--panel2)}
+    td{padding:9px;border-bottom:1px solid var(--border);font-size:.84rem}
+    td:first-child{white-space:nowrap;color:#fff;font-weight:600}
+    .day-name{display:block;color:var(--muted);font-size:.72rem;font-weight:400;margin-top:3px}
+    .hint{margin:14px 0 0;color:var(--muted);font-size:.78rem}
+    .actions{margin-top:18px}
+    .tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+    .tab-button[aria-selected="true"]{background:#075985;border-color:var(--blue)}
+    [hidden]{display:none!important}
+    .wage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:760px}
+    .wage-grid label{display:grid;gap:7px;color:var(--muted);font-size:.85rem}
+    .wage-total{margin-top:20px;padding:18px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;max-width:760px}
+    .wage-total strong{display:block;color:var(--green);font-size:1.6rem;margin-top:6px}
+    #wageStatus{min-height:1.3em;color:var(--muted);font-size:.82rem;margin-top:12px}
+    .manager-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+    .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+    .metric{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:14px}
+    .metric span{display:block;color:var(--muted);font-size:.76rem}
+    .metric strong{display:block;color:#fff;font-size:1.25rem;margin-top:6px}
+    .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+    .chart-card{min-width:0;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:16px}
+    .chart-card h3{font-size:.95rem;margin:0 0 12px;color:#fff}
+    .chart-box{height:280px;position:relative}
+    .calculator{margin-top:18px;padding:16px;background:var(--panel2);border:1px solid var(--border);border-radius:8px}
+    .calculator h3{margin:0 0 8px;color:#fff;font-size:1rem}
+    .assumption{color:var(--muted);font-size:.78rem;line-height:1.5}
+    dialog{width:min(420px,calc(100% - 32px));background:var(--panel);color:var(--text);border:1px solid #31506c;border-radius:10px;padding:22px;box-shadow:0 12px 40px #0009}
+    dialog::backdrop{background:#0009}
+    dialog label{display:grid;gap:7px;color:var(--muted);font-size:.85rem}
+    input[type=password]{background:var(--panel2);border:1px solid #31506c;border-radius:6px;color:#fff;padding:10px;width:100%;margin-top:7px}
+    #saveStatus{min-height:1.3em;color:var(--muted);font-size:.82rem}
+    #saveStatus.error{color:var(--red)}
+    #saveStatus.success{color:var(--green)}
+    @media(max-width:650px){.page{padding:16px}.panel{padding:14px}header,.heading{align-items:flex-start;flex-direction:column}.actions{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>Staffing &amp; Absenteeism</h1>
+        <div class="muted">Enter daily attendance for the selected Monday–Sunday week.</div>
+      </div>
+      <nav class="links" aria-label="Staffing navigation">
+        <a href="index.html">Operations dashboard</a>
+        <a href="history.html">History</a>
+      </nav>
+    </header>
+
+    <nav class="tabs" aria-label="Staffing sections">
+      <button id="attendanceTab" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="attendancePanel">Attendance</button>
+      <button id="wagesTab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="wagesPanel">Wages (manager)</button>
+    </nav>
+    <main id="attendancePanel" class="panel" role="tabpanel" aria-labelledby="attendanceTab">
+      <div class="heading">
+        <div>
+          <h2>Weekly attendance update</h2>
+          <p class="muted">Record actual people present and absences separately. Total headcount is present + absent.</p>
+        </div>
+      </div>
+      <div class="week-controls">
+        <button id="previousWeek" type="button" aria-label="Previous week">← Previous week</button>
+        <label for="weekStart">Week starting Monday</label>
+        <input id="weekStart" type="date">
+        <button id="nextWeek" type="button" aria-label="Next week">Next week →</button>
+        <button id="currentWeek" type="button">This week</button>
+      </div>
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Work date</th>
+                <th scope="col">Workers present (actual)</th>
+                <th scope="col">Workers absent</th>
+                <th scope="col">Packers present (actual)</th>
+                <th scope="col">Packers absent</th>
+                <th scope="col">Save</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceRows"></tbody>
+          </table>
+        </div>
+        <p class="hint">Enter the four counts for a day and select Save day on that row. You can save days individually; the rest of the week can stay blank.</p>
+        <div class="actions">
+          <span id="saveStatus" role="status" aria-live="polite">Connecting to Supabase…</span>
+        </div>
+      </div>
+    </main>
+    <section id="wagesPanel" class="panel" role="tabpanel" aria-labelledby="wagesTab" hidden>
+      <div class="heading"><div><h2>Production staffing &amp; wage analysis</h2><p class="muted">Set the average wage basis to estimate labor cost per minute. Attendance trends and estimates below use saved daily counts.</p></div></div>
+      <div class="wage-grid">
+        <label for="averageWage">Average wage amount per worker (R)<input id="averageWage" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter average wage"></label>
+        <label for="wagePeriod">Wage period<select id="wagePeriod"><option value="hourly" selected>Per hour</option><option value="daily">Per workday</option><option value="weekly">Per week</option><option value="monthly">Per month</option></select></label>
+        <label for="paidDays">Paid workdays in week or month<input id="paidDays" type="number" min="1" max="31" step="1" value="26" inputmode="numeric"></label>
+        <label for="paidHours">Paid hours per workday<input id="paidHours" type="number" min="0.1" max="24" step="0.1" value="8" inputmode="decimal"></label>
+        <label for="totalWorkers">Total workers<input id="totalWorkers" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 120"></label>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><span>Estimated wages per pay period</span><strong id="wageTotal">R 0.00</strong></div>
+        <div class="metric"><span>Estimated wage cost per worker / minute</span><strong id="wagePerMinute">R 0.00</strong></div>
+        <div class="metric"><span>Estimated cost per minute, all workers</span><strong id="workforcePerMinute">R 0.00</strong></div>
+      </div>
+      <div class="actions"><button id="saveWages" class="primary" type="button">Save wage settings</button></div>
+      <p id="wageStatus" role="status" aria-live="polite">Open this tab with a manager account password.</p>
+      <section class="manager-section" aria-labelledby="downtimeHeading">
+        <h2 id="downtimeHeading">Line stoppages from Maintenance</h2>
+        <p class="assumption">The timer starts when an operator selects Start Maintenance and stops when they complete it. They select Greenline, Blueline 1, or Blueline 2 on the maintenance board. Wage cost uses the full site workforce cost per minute.</p>
+        <div class="metric-grid">
+          <div class="metric"><span>Site workforce wage cost / minute</span><strong id="lineCostPerMinute">R 0.00</strong></div>
+          <div class="metric"><span>Active stoppages</span><strong id="activeStoppageCount">—</strong></div>
+          <div class="metric"><span>Estimated cost of active stoppages so far</span><strong id="stopCost">—</strong></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Line</th><th>Equipment</th><th>Component</th><th>Status</th><th>Started</th><th>Stoppage duration</th><th>Estimated wage cost</th></tr></thead><tbody id="maintenanceStoppageRows"><tr><td colspan="7">Open the manager tab to load maintenance stoppages.</td></tr></tbody></table></div>
+        <p id="stoppageStatus" class="assumption" role="status" aria-live="polite">Waiting for manager access.</p>
+      </section>
+      <section class="manager-section" aria-labelledby="attendanceAnalysisHeading">
+        <h2 id="attendanceAnalysisHeading">Production attendance &amp; absenteeism (last 28 days)</h2>
+        <p class="assumption">Absenteeism rate = absent people ÷ (present + absent). Estimated absent wage value uses the average wage converted to a workday.</p>
+        <div class="metric-grid">
+          <div class="metric"><span>Average workers absent / recorded day</span><strong id="avgWorkersAbsent">—</strong></div>
+          <div class="metric"><span>Average packers absent / recorded day</span><strong id="avgPackersAbsent">—</strong></div>
+          <div class="metric"><span>Worker absenteeism rate</span><strong id="workersAbsenceRate">—</strong></div>
+          <div class="metric"><span>Packer absenteeism rate</span><strong id="packersAbsenceRate">—</strong></div>
+          <div class="metric"><span>Estimated absent wages / recorded day</span><strong id="absentWageEstimate">—</strong></div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card"><h3>People present and absent by day</h3><div class="chart-box"><canvas id="attendanceChart" aria-label="Workers and packers present and absent by day"></canvas></div></div>
+          <div class="chart-card"><h3>Daily absenteeism rate</h3><div class="chart-box"><canvas id="absenceRateChart" aria-label="Daily absenteeism percentage for workers and packers"></canvas></div></div>
+        </div>
+        <p id="analysisStatus" class="assumption" role="status" aria-live="polite">Attendance analysis loads when the manager tab is unlocked.</p>
+      </section>
+    </section>
+    <dialog id="managerPasswordDialog">
+      <form id="managerPasswordForm" method="dialog">
+        <h2>Manager access</h2><p class="muted">Enter your manager account password to open wage settings.</p>
+        <label for="managerPassword">Password</label><input id="managerPassword" type="password" required autocomplete="current-password">
+        <p id="managerAccessError" class="muted" role="alert"></p>
+        <div class="actions"><button type="button" id="cancelManagerAccess">Cancel</button><button class="primary" type="submit">Unlock wages</button></div>
+      </form>
+    </dialog>
+  </div>
+  <script src="../JavaScript/workforce-absence.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="../images/logonman.png">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Packhouse Operations Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/supabase-auth.js"></script>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem('packhouseTheme') || 'dark';
+  </script>
+  
+  <style>
+    :root{--bg:#0b131e;--card:#121e2d;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--muted:#64748b;--text:#e0f2fe}*{box-sizing:border-box;font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}.app{display:flex;min-height:100vh}.sidebar{width:238px;flex:0 0 238px;background:#0d1928;border-right:1px solid var(--border);padding:24px 14px;display:flex;flex-direction:column}.brand{padding:0 12px 24px;border-bottom:1px solid var(--border);margin-bottom:18px}.brand strong{display:block;color:#fff;font-size:1rem;letter-spacing:1px}.brand span{color:var(--cyan);font-size:.7rem;text-transform:uppercase;letter-spacing:1px}.nav-title{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:1px;padding:0 12px 8px}.nav-link{display:flex;align-items:center;gap:10px;color:#9fb0c4;text-decoration:none;padding:11px 12px;border-radius:6px;font-size:.85rem;margin-bottom:4px}.nav-link:hover,.nav-link.active{background:rgba(0,242,255,.1);color:var(--cyan)}.nav-dropdown{margin-bottom:4px}.nav-dropdown-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:#9fb0c4;cursor:pointer;padding:11px 12px;border-radius:6px;font-size:.85rem;text-align:left}.nav-dropdown-toggle:hover,.nav-dropdown-toggle.active{background:rgba(0,242,255,.1);color:var(--cyan)}.nav-dropdown-toggle .caret{font-size:.7rem;transition:transform .2s ease}.nav-dropdown.open .nav-dropdown-toggle .caret{transform:rotate(90deg)}.nav-submenu{display:none;list-style:none;padding:0;margin:6px 0 0 14px}.nav-dropdown.open .nav-submenu{display:block}.nav-sub-link{display:block;color:#a9bbcf;text-decoration:none;padding:8px 10px 8px 14px;border-radius:6px;font-size:.82rem;margin-bottom:2px}.nav-sub-link:hover,.nav-sub-link.active{background:rgba(0,242,255,.08);color:var(--cyan)}.line-nav{margin-top:22px}.line-button{width:100%;text-align:left;background:none;border:0;color:#9fb0c4;cursor:pointer;padding:10px 12px;border-radius:6px;font-size:.82rem}.line-button:hover,.line-button.active{background:#172a40;color:#fff}.line-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:9px}.line-button:first-of-type .line-dot{background:var(--cyan)}.content{flex:1;padding:24px;min-width:0}.menu-button{display:none;background:var(--card);border:1px solid var(--border);color:var(--cyan);border-radius:6px;padding:8px 11px;cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:20px;gap:20px}.title h1{font-size:1.45rem;margin:0;color:#fff;letter-spacing:1px;text-transform:uppercase}.title p{margin:5px 0 0;color:var(--muted);font-size:.85rem}.controls{display:flex;align-items:center;gap:10px}.controls select{background:var(--card);border:1px solid var(--cyan);color:#fff;border-radius:6px;padding:9px}.status{font-size:.8rem;padding:7px 12px;border:1px solid var(--cyan);border-radius:20px;color:var(--cyan);white-space:nowrap}.status.error{border-color:#ff647c;color:#ff647c}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;box-shadow:0 8px 24px #0006}.wide{grid-column:span 8}.third{grid-column:span 4}.full{grid-column:span 12}.label{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}.chart{height:240px}.gauges{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap}.gauge{position:relative;width:145px;height:145px;text-align:center}.gauge canvas{width:100%!important;height:100%!important}.value{position:absolute;top:48px;left:0;right:0;font-size:1.2rem;font-weight:700;color:#fff}.lane{display:block;color:var(--muted);font-size:.7rem;margin-top:-12px}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:10px}@media(max-width:900px){.sidebar{position:fixed;z-index:10;inset:0 auto 0 0;transform:translateX(-100%);transition:transform .2s ease;box-shadow:8px 0 24px #0008}.sidebar.open{transform:translateX(0)}.content{padding:18px}.menu-button{display:inline-block}header{align-items:flex-start;flex-direction:column}.controls{width:100%}.controls select{flex:1}.wide,.third{grid-column:span 12}}
+    .bin-entry{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.bin-entry select,.bin-entry input{background:#0b131e;border:1px solid var(--border);border-radius:6px;color:#fff;padding:9px}.bin-entry input[type=time]{color-scheme:dark;accent-color:var(--cyan);border-color:var(--cyan);width:118px;font-weight:600;letter-spacing:.04em}.bin-entry input[type=time]:focus,.bin-entry input[type=number]:focus{outline:none;box-shadow:0 0 0 2px rgba(0,242,255,.18);border-color:var(--cyan)}.bin-entry input[type=number]{width:130px}.save-button{background:#075985;border:1px solid var(--blue);border-radius:6px;color:#fff;padding:9px 14px;cursor:pointer}.today-total{color:var(--muted);font-size:.8rem}.today-total strong{color:#fff;font-size:1.05rem}.history-link{color:var(--cyan);font-size:.8rem;text-decoration:none;margin-left:auto}
+    .logout-button{background:transparent;border:1px solid #ff647c;border-radius:6px;color:#ff8da0;padding:8px 11px;cursor:pointer;font-size:.8rem}.logout-button:hover{background:rgba(255,100,124,.12)}
+    .controls{flex-wrap:wrap}.stock-on-hand-button{background:#075985;border:1px solid var(--cyan);border-radius:6px;color:#fff;padding:8px 11px;cursor:pointer;font-size:.8rem;white-space:nowrap}.stock-on-hand-button:hover{background:#0e7490}.theme-toggle{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--cyan);border-radius:20px;color:var(--text);padding:7px 10px;cursor:pointer;font-size:.8rem;white-space:nowrap}.theme-toggle:hover{background:rgba(0,242,255,.1)}
+    .stock-dialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--card);border:1px solid var(--cyan);border-radius:10px;color:var(--text);padding:20px;box-shadow:0 20px 60px #000b}.stock-dialog::backdrop{background:rgba(2,8,16,.76)}.stock-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.stock-dialog-heading h2{margin:0;color:#fff;font-size:1.2rem}.stock-dialog-heading p,.stock-dialog-note{color:#a9bbcf;font-size:.82rem}.stock-dialog-close{background:transparent;border:1px solid var(--border);border-radius:6px;color:#fff;padding:6px 10px;cursor:pointer}.stock-filter{display:flex;align-items:center;gap:10px;margin-top:14px}.stock-filter label{color:#a9bbcf;font-size:.78rem}.stock-filter select{background:#0b131e;border:1px solid var(--cyan);border-radius:6px;color:#fff;padding:8px 10px}.stock-total{margin:18px 0;background:#0d2138;border:1px solid #245077;border-radius:8px;padding:16px;text-align:center}.stock-total span{display:block;color:#a9bbcf;font-size:.72rem;text-transform:uppercase;letter-spacing:.7px}.stock-total strong{display:block;color:var(--cyan);font-size:2rem;margin-top:4px}.stock-breakdown{width:100%;border-collapse:collapse}.stock-breakdown th,.stock-breakdown td{padding:9px;text-align:left;border-bottom:1px solid var(--border)}.stock-breakdown th:last-child,.stock-breakdown td:last-child{text-align:right}.stock-dialog-error{color:#ff8da0}
+    .clear-button{background:#7f1d35;border:1px solid #ff647c;border-radius:6px;color:#fff;padding:9px 14px;cursor:pointer}.clear-button:hover{background:#991b1b}.live-card{background:#102a46}.live-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.eyebrow{display:block;color:#a9bbcf;font-size:.68rem;text-transform:uppercase;letter-spacing:1px}.live-heading h2{margin:4px 0 0;color:#fff;font-size:1.5rem}.connection-badge{border:1px solid #0f766e;border-radius:20px;color:#10b981;background:rgba(16,185,129,.08);font-size:.68rem;font-weight:700;padding:8px 12px}.connection-badge.offline{border-color:#ff647c;color:#ff8da0;background:rgba(255,100,124,.08)}.live-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.live-summary>div,.live-metrics>div:not(.live-gauge){background:#0d2138;border:1px solid #245077;border-radius:8px;padding:10px;text-align:center;min-width:0}.live-summary span,.live-metrics span{display:block;color:#a9bbcf;font-size:.68rem;text-transform:uppercase;letter-spacing:.6px}.live-summary strong{display:block;color:#e5f5ff;font-size:1.05rem;margin-top:6px;overflow:hidden;text-overflow:ellipsis}.live-divider{height:1px;background:#285273;margin:18px 0}.live-metric-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.live-metric-heading h2{margin:0;color:#fff;font-size:1.1rem}.live-metric-heading span{color:#a9bbcf;font-size:.72rem}.live-metrics{display:grid;grid-template-columns:120px repeat(3,1fr);align-items:center;gap:10px;margin-top:14px}.live-metrics>div:not(.live-gauge){min-height:78px;display:flex;flex-direction:column;justify-content:center}.live-metrics strong{display:block;color:#e5f5ff;font-size:.98rem;margin-top:7px}.live-metrics small{color:#a9bbcf;font-size:.68rem}.live-gauge{position:relative;width:110px;height:110px}.live-gauge canvas{width:100%!important;height:100%!important}.live-gauge .value{top:50%;transform:translateY(-50%);text-align:center;font-size:1.05rem;line-height:1;width:100%}@media(max-width:600px){.live-summary{grid-template-columns:repeat(2,1fr)}.live-metrics{grid-template-columns:1fr 1fr}.live-gauge{grid-column:1/-1;justify-self:center}}
+    .efficiency-card{background:#102a46}.utilization-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.utilization-item{background:#0d2138;border:1px solid #245077;border-radius:8px;padding:14px;text-align:center;color:#a9bbcf;font-size:.75rem;text-transform:uppercase;letter-spacing:.7px}.utilization-gauge{position:relative;width:150px;height:150px;margin:10px auto 0}.utilization-gauge canvas{width:100%!important;height:100%!important}.utilization-gauge strong{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.1rem;letter-spacing:0;text-transform:none}@media(max-width:600px){.utilization-grid{grid-template-columns:1fr}}
+    .print-button{background:#12334b;border:1px solid var(--cyan);border-radius:6px;color:#fff;padding:8px 11px;cursor:pointer;font-size:.8rem}.print-button:hover{background:#164766}
+    :root[data-theme="light"]{--bg:#edf4f8;--card:#fff;--border:#cbd8e4;--cyan:#007c91;--blue:#2563eb;--muted:#64748b;--text:#16324a}
+    :root[data-theme="light"] body{background:#edf4f8;color:#16324a}
+    :root[data-theme="light"] .sidebar{background:#f8fbfd;border-right-color:#cbd8e4}
+    :root[data-theme="light"] .brand strong,:root[data-theme="light"] .title h1,:root[data-theme="light"] .live-heading h2,:root[data-theme="light"] .live-metric-heading h2,:root[data-theme="light"] .stock-dialog-heading h2,:root[data-theme="light"] .today-total strong,:root[data-theme="light"] .live-summary strong,:root[data-theme="light"] .live-metrics strong,:root[data-theme="light"] .line-current strong,:root[data-theme="light"] .utilization-gauge strong{color:#16324a}
+    :root[data-theme="light"] .card,:root[data-theme="light"] .live-card,:root[data-theme="light"] .efficiency-card,:root[data-theme="light"] .line-current,:root[data-theme="light"] .utilization-item,:root[data-theme="light"] .live-summary>div,:root[data-theme="light"] .live-metrics>div:not(.live-gauge){background:#fff;border-color:#cbd8e4;box-shadow:0 8px 24px rgba(30,64,89,.08)}
+    :root[data-theme="light"] .stock-dialog,:root[data-theme="light"] .stock-total,:root[data-theme="light"] .stock-filter select,:root[data-theme="light"] .bin-entry select,:root[data-theme="light"] .bin-entry input{background:#fff;color:#16324a;border-color:#b8cad8}
+    :root[data-theme="light"] .stock-dialog::backdrop{background:rgba(31,52,66,.42)}
+    :root[data-theme="light"] .stock-breakdown th,:root[data-theme="light"] .stock-breakdown td{border-bottom-color:#dbe4ec}
+    :root[data-theme="light"] .stock-dialog-heading p,:root[data-theme="light"] .stock-dialog-note,:root[data-theme="light"] .stock-filter label,:root[data-theme="light"] .stock-total span,:root[data-theme="light"] .meta,:root[data-theme="light"] .label,:root[data-theme="light"] .title p,:root[data-theme="light"] .eyebrow,:root[data-theme="light"] .live-metrics small,:root[data-theme="light"] .today-total{color:#64748b}
+    :root[data-theme="light"] .nav-link,:root[data-theme="light"] .nav-dropdown-toggle,:root[data-theme="light"] .nav-sub-link,:root[data-theme="light"] .line-button{color:#52677a}
+    :root[data-theme="light"] .nav-link:hover,:root[data-theme="light"] .nav-link.active,:root[data-theme="light"] .nav-dropdown-toggle:hover,:root[data-theme="light"] .nav-dropdown-toggle.active,:root[data-theme="light"] .nav-sub-link:hover,:root[data-theme="light"] .nav-sub-link.active,:root[data-theme="light"] .line-button:hover,:root[data-theme="light"] .line-button.active{background:#e7f7fa;color:#007c91}
+    :root[data-theme="light"] .theme-toggle{background:#fff;color:#16324a}
+    @media print{body{background:#fff;color:#111}.sidebar,.menu-button,.logout-button,.print-button,.stock-on-hand-button,.stock-dialog,.controls select,.status,.line-nav{display:none!important}.content{padding:12mm}.app{display:block}.content header{border-bottom:1px solid #bbb}.card{background:#fff;border:1px solid #bbb;box-shadow:none;break-inside:avoid}.chart{height:80mm}.live-card,.efficiency-card{color:#111}.meta,.label,.title p{color:#333}}
+  </style>
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+  <link rel="stylesheet" href="../CSS/maintenance-alert.css">
+  <style>
+    .current-lines-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+    .line-current{min-width:0;padding:14px;background:#0d2138;border:1px solid #245077;border-radius:8px}
+    .line-current-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .line-current-heading h3{margin:0;color:#fff;font-size:1rem}
+    .line-current-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+    .line-current-data>div{min-width:0;padding:8px;background:#102a46;border:1px solid #245077;border-radius:6px}
+    .line-current-data span{display:block;color:#a9bbcf;font-size:.62rem;text-transform:uppercase;letter-spacing:.4px}
+    .line-current-data strong{display:block;margin-top:5px;color:#e5f5ff;font-size:.82rem;overflow-wrap:anywhere}
+    .line-current-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #285273}
+    .line-current-metrics span{display:block;color:#a9bbcf;font-size:.62rem}
+    .line-current-metrics strong{display:block;margin-top:4px;color:#fff;font-size:.82rem;overflow-wrap:anywhere}
+    @media(max-width:420px){.line-current-data{grid-template-columns:repeat(2,minmax(0,1fr))}.line-current-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:900px){.app>.content>header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:14px}.app>.content>header>.menu-button{grid-column:1;grid-row:1;align-self:start}.app>.content>header>.title{grid-column:2;grid-row:1;min-width:0}.app>.content>header>.title h1{font-size:clamp(1rem,4vw,1.3rem);line-height:1.25;overflow-wrap:anywhere}.app>.content>header>.controls{grid-column:1/-1;grid-row:2;width:100%;margin:0}}
+  </style>
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+</head>
+<body>
+  <div class="app"><aside id="sidebar" class="sidebar">
+    <div class="brand"><strong>PACKHOUSE OPS</strong><span>Live Packhouse Data</span>
+    </div>
+    <div class="nav-title">Workspaces</div>
+    <a class="nav-link active" href="#dashboard">🏛<span>Dashboard</span>
+    </a>
+    <a class="nav-link" href="qc.html">🚨<span>Quality Control</span></a>
+    <a class="nav-link" href="packing-instruction.html">📋<span>Packing Instructions</span></a>
+    <a class="nav-link" href="system.html">📲<span>Pallet Configuration</span></a>
+    <a class="nav-link" href="../PackerDashboard/packer-dashboard.html">🍊<span>Fruit &amp; Pack Analysis</span></a>
+    <a class="nav-link" href="degreening.html">🌿<span>Degreening</span></a>
+
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+        <span>🧹 Farmers</span><span class="caret">›</span>
+      </button>
+      <ul class="nav-submenu">
+        <li><a class="nav-sub-link" href="farmerdashboard.html">• Farmer Dashboard</a></li>
+        <li><a class="nav-sub-link" href="reports.html">• Communications</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-dropdown" id="navMaintenanceDropdown">
+      <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+        <span>🚧 Maintenance</span>
+        <span class="caret">›</span>
+      </button>
+      <ul class="nav-submenu">
+        <li><a class="nav-sub-link" href="maf-rhoda-sizer-greenline.html" data-maint-page="maf-rhoda-sizer-greenline.html">• Greenline Sizer</a></li>
+        <li><a class="nav-sub-link" href="greenline-infeed.html" data-maint-page="greenline-infeed.html">• Greenline Infeed</a></li>
+        <li><a class="nav-sub-link" href="blueline-infeed.html" data-maint-page="blueline-infeed.html">• Blueline Infeed</a></li>
+        <li><a class="nav-sub-link" href="blueline-sizer.html" data-maint-page="blueline-sizer.html">• Blueline Sizer</a></li>
+        <li><a class="nav-sub-link" href="line-checks.html">• Line Checks</a></li>
+        <li><a class="nav-sub-link" href="line-faults.html">• Line Faults & Photos</a></li>
+      </ul>
+    </div>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+        <span>📦 Packing Material</span>
+        <span class="caret">›</span>
+      </button>
+      <ul class="nav-submenu">
+        <li><a class="nav-sub-link" href="packing-material.html">• Stock Dashboard</a></li>
+        <li><a class="nav-sub-link" href="carton-waste.html">• Carton Waste Dashboard</a></li>
+      </ul>
+    </div>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+        <span>⛽ Fuel</span>
+        <span class="caret">›</span>
+      </button>
+      <ul class="nav-submenu">
+        <li><a class="nav-sub-link" href="diesel-dashboard.html">• Diesel Dashboard</a></li>
+      </ul>
+    </div>
+    <a class="nav-link" href="workforce-absence.html">👥 <span>Staffing &amp; Absenteeism</span></a>
+    <a class="nav-link" href="history.html"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">
+  <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/>
+  <path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/>
+  <path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/>
+          </svg> <span>History</span></a><div class="line-nav">
+        <div class="nav-title">Production lines</div>
+          <button class="line-button" data-line="greenline" data-href="greenline.html">
+          <span >🟢</span> Greenline</button>
+          <button class="line-button" data-line="blueline1" data-href="blueline-1.html">
+            <span >🔵</span>Blueline 1</button>
+            <button class="line-button" data-line="blueline2" data-href="blueline-2.html">
+              <span >🔵</span>Blueline 2</button>
+            </div>
+          </aside>
+          <div class="content"><header>
+            <button id="menuButton" class="menu-button" aria-label="Open navigation">☰</button>
+            <div class="title"><h1>Packhouse Operations</h1>
+              <p>Live production, quality and packhouse overview</p>
+            </div>
+      <div class="controls">
+        <span id="status" class="status">CONNECTING…</span><button id="showBinStock" class="stock-on-hand-button" type="button">Full bins on stock</button><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme"><span id="themeIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span id="themeLabel">Dark theme</span></button><button class="print-button" type="button" onclick="window.print()">Print / Save PDF</button><button id="logoutButton" class="logout-button" type="button">Log out</button>
+      </div>
+    </header>
+    <main class="grid">
+      <!-- Real-time Maintenance Alert System -->
+      <section id="maintenanceAlertSection" class="maintenance-alert-card hidden" aria-live="assertive"></section>
+
+      <section class="card full current-lines-card">
+        <div class="live-heading"><div><span class="eyebrow">Production overview</span><h2>Current lines</h2></div><span id="currentLinesUpdated" class="muted">Loading Orphea readings…</span></div>
+        <div class="current-lines-grid">
+          <article class="line-current" data-line-card="greenline"><div class="line-current-heading"><h3>Greenline</h3><span class="connection-badge" data-line-status>CONNECTING</span></div><div class="line-current-data"><div><span>PUC</span><strong data-field="puc">—</strong></div><div><span>Orchard</span><strong data-field="orchard">—</strong></div><div><span>Run</span><strong data-field="run_id">—</strong></div><div><span>Lot</span><strong data-field="lot">—</strong></div><div><span>Fruit</span><strong data-field="fruit">—</strong></div><div><span>Bins</span><strong data-field="bins">—</strong></div></div><div class="line-current-metrics"><div><span>Cup fill</span><strong data-field="cup_fill">—</strong></div><div><span>Speed</span><strong data-field="speed">—</strong></div><div><span>Avg weight</span><strong data-field="avg_weight">—</strong></div><div><span>Avg diameter</span><strong data-field="avg_diameter">—</strong></div></div></article>
+          <article class="line-current" data-line-card="blueline1"><div class="line-current-heading"><h3>Blueline 1</h3><span class="connection-badge" data-line-status>CONNECTING</span></div><div class="line-current-data"><div><span>PUC</span><strong data-field="puc">—</strong></div><div><span>Orchard</span><strong data-field="orchard">—</strong></div><div><span>Run</span><strong data-field="run_id">—</strong></div><div><span>Lot</span><strong data-field="lot">—</strong></div><div><span>Fruit</span><strong data-field="fruit">—</strong></div><div><span>Bins</span><strong data-field="bins">—</strong></div></div><div class="line-current-metrics"><div><span>Cup fill</span><strong data-field="cup_fill">—</strong></div><div><span>Speed</span><strong data-field="speed">—</strong></div><div><span>Avg weight</span><strong data-field="avg_weight">—</strong></div><div><span>Avg diameter</span><strong data-field="avg_diameter">—</strong></div></div></article>
+          <article class="line-current" data-line-card="blueline2"><div class="line-current-heading"><h3>Blueline 2</h3><span class="connection-badge" data-line-status>CONNECTING</span></div><div class="line-current-data"><div><span>PUC</span><strong data-field="puc">—</strong></div><div><span>Orchard</span><strong data-field="orchard">—</strong></div><div><span>Run</span><strong data-field="run_id">—</strong></div><div><span>Lot</span><strong data-field="lot">—</strong></div><div><span>Fruit</span><strong data-field="fruit">—</strong></div><div><span>Bins</span><strong data-field="bins">—</strong></div></div><div class="line-current-metrics"><div><span>Cup fill</span><strong data-field="cup_fill">—</strong></div><div><span>Speed</span><strong data-field="speed">—</strong></div><div><span>Avg weight</span><strong data-field="avg_weight">—</strong></div><div><span>Avg diameter</span><strong data-field="avg_diameter">—</strong></div></div></article>
+        </div>
+      </section>
+      <section class="card full"><div class="label">Cup-fill trend</div><div class="chart"><canvas id="trendChart"></canvas></div><div class="meta"><span>Last 24 hours · all lines · <span id="lastRead">Waiting for Orphea…</span></span><span id="updated">—</span></div></section>
+<section class="card full efficiency-card"><div class="label">Line utilization · last 24 hours</div><div id="utilizationCharts" class="utilization-grid"><div class="utilization-item"><span>Greenline</span><div class="utilization-gauge"><canvas id="util-greenline"></canvas><strong id="util-greenline-value">—</strong></div></div><div class="utilization-item"><span>Blueline 1</span><div class="utilization-gauge"><canvas id="util-blueline1"></canvas><strong id="util-blueline1-value">—</strong></div></div><div class="utilization-item"><span>Blueline 2</span><div class="utilization-gauge"><canvas id="util-blueline2"></canvas><strong id="util-blueline2-value">—</strong></div></div></div><div class="meta"><span>Production time ÷ observed production and downtime</span><span id="utilizationUpdated">Waiting for Orphea</span></div></section>
+<section class="card full">
+  <div class="label">Bins tipped hourly · <span id="binsDate">Today</span></div>
+  <div class="bin-entry"><input id="binHour" type="time" value="06:00" step="3600" aria-label="Hour"><input id="binsInput" type="number" min="0" step="1" placeholder="Bins tipped" aria-label="Bins tipped"><button id="saveBins" class="save-button">Save hour</button><button id="clearBins" class="clear-button" type="button">Clear today</button><span class="today-total">Today: <strong id="todayBins">0</strong> bins</span><a class="history-link" href="history.html">View history →</a></div>
+  <div class="chart"><canvas id="binsChart"></canvas></div>
+  <div class="meta"><span>Manual planning input</span><span id="binsSaved">Saved in this browser</span></div>
+</section>
+</main>
+<footer style="display:flex;justify-content:center;gap:18px;padding:18px;color:var(--muted);font-size:.78rem"><a href="privacy.html" style="color:var(--cyan)">Privacy Policy</a><a href="terms.html" style="color:var(--cyan)">Terms and Conditions</a></footer>
+</div></div>
+<dialog id="binStockDialog" class="stock-dialog" aria-labelledby="binStockTitle">
+  <div class="stock-dialog-heading">
+    <div><h2 id="binStockTitle">Full bins on stock</h2><p id="binStockUpdated">Loading live Paltrack stock…</p></div>
+    <button id="closeBinStock" class="stock-dialog-close" type="button" aria-label="Close stock on hand dialog">Close</button>
+  </div>
+  <div class="stock-filter">
+    <label for="binStockGrade">Grade</label>
+    <select id="binStockGrade" aria-label="Filter full bins by grade">
+      <option value="ALL">All grades</option>
+      <option value="GRADE:OG" selected>OG</option>
+    </select>
+  </div>
+  <div class="stock-total" aria-live="polite"><span id="binStockTotalLabel">Total full bins currently on hand</span><strong id="binStockTotal">—</strong></div>
+  <p id="binStockError" class="stock-dialog-error" role="alert" hidden></p>
+  <table class="stock-breakdown">
+    <thead><tr><th>Fruit</th><th>Farm</th><th>Variety</th><th>Grade</th><th>Bins</th></tr></thead>
+    <tbody id="binStockBreakdown"></tbody>
+  </table>
+  <p class="stock-dialog-note">Live count from the Paltrack bin register for fruit bins with no outbound date. Paltrack's IS_FULL flag is blank on current entries.</p>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.getElementById('binStockDialog');
+    const openButton = document.getElementById('showBinStock');
+    const closeButton = document.getElementById('closeBinStock');
+    const total = document.getElementById('binStockTotal');
+    const updated = document.getElementById('binStockUpdated');
+    const errorMessage = document.getElementById('binStockError');
+    const breakdown = document.getElementById('binStockBreakdown');
+    const gradeSelect = document.getElementById('binStockGrade');
+    const totalLabel = document.getElementById('binStockTotalLabel');
+    let stockBins = [];
+
+    function updateGradeOptions() {
+      const selectedGrade = gradeSelect.value;
+      const grades = [...new Set(stockBins.map(bin => String(bin.grade ?? '')))]
+        .sort((left, right) => left.localeCompare(right));
+      gradeSelect.replaceChildren(new Option('All grades', 'ALL'));
+      for (const grade of grades) {
+        gradeSelect.add(new Option(grade || 'No grade', `GRADE:${grade}`));
+      }
+      if ([...gradeSelect.options].some(option => option.value === selectedGrade)) {
+        gradeSelect.value = selectedGrade;
+      } else {
+        gradeSelect.value = grades.includes('OG') ? 'GRADE:OG' : 'ALL';
+      }
+    }
+
+    function renderBinStock() {
+      const selectedGrade = gradeSelect.value;
+      const filteredBins = stockBins.filter(bin => {
+        if (selectedGrade === 'ALL') return true;
+        return bin.grade === selectedGrade.slice('GRADE:'.length);
+      });
+      const filteredTotal = filteredBins.reduce((sum, bin) => sum + Number(bin.binCount), 0);
+
+      total.textContent = filteredTotal.toLocaleString();
+      totalLabel.textContent = selectedGrade === 'ALL'
+        ? 'Total full bins currently on hand'
+        : `Total full bins for ${selectedGrade.slice('GRADE:'.length) || 'no grade'}`;
+
+      if (!filteredBins.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 5;
+        cell.textContent = 'No full bins match the selected grade.';
+        row.append(cell);
+        breakdown.replaceChildren(row);
+        return;
+      }
+
+      breakdown.replaceChildren(...filteredBins.map(bin => {
+        const row = document.createElement('tr');
+        for (const value of [bin.commodity, bin.farm || '—', bin.variety || '—', bin.grade || '—', Number(bin.binCount).toLocaleString()]) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.append(cell);
+        }
+        return row;
+      }));
+    }
+
+    async function loadBinStock() {
+      total.textContent = '…';
+      updated.textContent = 'Loading live Paltrack stock…';
+      errorMessage.hidden = true;
+      breakdown.replaceChildren();
+      stockBins = [];
+      try {
+        const response = await fetch('/api/paltrack/bins/stock-on-hand', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Unable to load Paltrack stock on hand.');
+        if (!Number.isFinite(Number(data.totalFullBins)) || !Array.isArray(data.bins)) {
+          throw new Error('Paltrack returned incomplete stock-on-hand data.');
+        }
+        if (!data.bins.every(bin => Object.prototype.hasOwnProperty.call(bin, 'grade'))) {
+          throw new Error('The stock API response does not include grades. Restart or redeploy the app server to load the updated Paltrack stock endpoint.');
+        }
+
+        stockBins = data.bins;
+        updateGradeOptions();
+        updated.textContent = `Updated ${new Date(data.fetchedAt).toLocaleString()}`;
+        if (!stockBins.length) {
+          total.textContent = '0';
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 5;
+          cell.textContent = 'No full bins currently on stock.';
+          row.append(cell);
+          breakdown.append(row);
+          return;
+        }
+
+        renderBinStock();
+      } catch (error) {
+        total.textContent = '—';
+        updated.textContent = 'Stock count unavailable';
+        errorMessage.textContent = error.message || 'Unable to load Paltrack stock on hand.';
+        errorMessage.hidden = false;
+        console.error('Paltrack bin stock-on-hand request failed:', error);
+      }
+    }
+
+    gradeSelect.addEventListener('change', renderBinStock);
+
+    openButton.addEventListener('click', () => {
+      dialog.showModal();
+      loadBinStock();
+    });
+    closeButton.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
+<script>
+  (() => {
+    const toggle = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem('packhouseTheme', theme);
+      const isLight = theme === 'light';
+      icon.innerHTML = isLight
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+      label.textContent = isLight ? 'Dark theme' : 'Light theme';
+      toggle.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} theme`);
+
+      if (window.Chart) {
+        Chart.defaults.color = isLight ? '#64748b' : '#64748b';
+        Chart.defaults.borderColor = isLight ? '#dbe4ec' : '#1a2d42';
+        document.querySelectorAll('canvas').forEach(canvas => {
+          const chart = Chart.getChart(canvas);
+          if (chart) chart.update();
+        });
+      }
+    }
+
+    applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    toggle.addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    });
+  })();
+</script>
+<script>
+  window.PACKHOUSE_AUTO_REFRESH_ENABLED = true;
+  if(!localStorage.getItem('packhouseSession')){window.location.replace('login.html')}document.getElementById('logoutButton').addEventListener('click',async()=>{try{const supabase=await window.packhouseSupabaseReady;await supabase.auth.signOut()}finally{localStorage.removeItem('packhouseSession');window.location.replace('login.html')}});const gridColor=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#dce3d8',cyan='#4f7839',blue='#527a9a';Chart.defaults.color='#65736a';Chart.defaults.borderColor=gridColor;Chart.defaults.plugins.legend.display=false;let trendChart;const status=document.getElementById('status');const percent=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,n<=1?n*100:n)):0};
+  let binsChart;
+  function dateKey(){const date=new Date();return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
+  function readBinsStore(){try{return JSON.parse(localStorage.getItem('binsTippedHistory')||'{}')}catch{return {}}}
+  function getBins(){const store=readBinsStore(),today=store[dateKey()];if(today&&typeof today==='object')return today;return Object.keys(store).some(key=>/^\d{2}:\d{2}$/.test(key))?store:{}}
+  function renderBins(){const saved=getBins(),labels=Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`),data=labels.map(hour=>Number(saved[hour]||0)),date=new Date();document.getElementById('binsDate').textContent=date.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});document.getElementById('todayBins').textContent=data.reduce((total,value)=>total+value,0);if(binsChart)binsChart.destroy();binsChart=new Chart(document.getElementById('binsChart'),{type:'bar',data:{labels,datasets:[{data,backgroundColor:blue,borderColor:cyan,borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+  document.getElementById('saveBins').addEventListener('click',()=>{const hour=document.getElementById('binHour').value,value=Number(document.getElementById('binsInput').value);if(!Number.isFinite(value)||value<0)return;const store=readBinsStore(),legacy=Object.keys(store).some(key=>/^\d{2}:\d{2}$/.test(key)),saved=legacy?store:(store[dateKey()]||{});if(legacy){localStorage.setItem('binsTippedHistory',JSON.stringify({[dateKey()]:{...saved,[hour]:Math.floor(value)}}))}else{saved[hour]=Math.floor(value);store[dateKey()]=saved;localStorage.setItem('binsTippedHistory',JSON.stringify(store))}document.getElementById('binsInput').value='';document.getElementById('binsSaved').textContent=`Saved ${hour} update`;renderBins()});
+    document.getElementById('clearBins')
+    .addEventListener('click',()=>{if(!confirm('Clear all bins tipped for today?'))return;const store=readBinsStore();delete store[dateKey()];Object.keys(store).filter(key=>/^\d{2}:\d{2}$/.test(key)).forEach(key=>delete store[key]);localStorage.setItem('binsTippedHistory',JSON.stringify(store));document.getElementById('binsSaved').textContent='Today cleared';renderBins()});
+    const lineNames={greenline:'Greenline',blueline1:'Blueline 1',blueline2:'Blueline 2'};function formatMetric(value,decimals=1){const n=Number(value);return value==null||value===''||!Number.isFinite(n)?'—':n.toFixed(decimals)}
+    async function loadCurrentLines(){
+      const cards=[...document.querySelectorAll('[data-line-card]')],trends={};
+      let failures=0;
+      await Promise.all(cards.map(async card=>{
+        const line=card.dataset.lineCard,state=card.querySelector('[data-line-status]');
+        const setValue=(field,value)=>{const element=card.querySelector(`[data-field="${field}"]`);if(element)element.textContent=value??'—'};
+        try{
+          const response=await fetch(`/api/cupfill?line=${encodeURIComponent(line)}`,{cache:'no-store'});
+          const data=await response.json();
+          if(!response.ok)throw new Error(data.error||'Orphea unavailable');
+          const latest=data.latest||{},summary=data.summary||{};
+          trends[line]=data.trend||[];
+          for(const field of ['puc','orchard','run_id','lot','fruit','bins'])setValue(field,summary[field]);
+          setValue('cup_fill',latest.cup_fill==null?'—':`${percent(latest.cup_fill).toFixed(1)}%`);
+          setValue('speed',latest.speed==null?'—':`${formatMetric(latest.speed)} cps`);
+          setValue('avg_weight',latest.avg_weight==null?'—':`${formatMetric(latest.avg_weight)} g`);
+          setValue('avg_diameter',latest.avg_diameter==null?'—':`${formatMetric(latest.avg_diameter)} mm`);
+          state.textContent=data.latest?'LIVE':'NO READING';
+          state.className=`connection-badge${data.latest?'':' offline'}`;
+        }catch(error){
+          failures+=1;
+          trends[line]=[];
+          for(const field of ['puc','orchard','run_id','lot','fruit','bins','cup_fill','speed','avg_weight','avg_diameter'])setValue(field,'—');
+          state.textContent='OFFLINE';
+          state.className='connection-badge offline';
+          state.title=error.message;
+        }
+      }));
+      renderTrend(trends);
+      status.textContent=failures===0?'LIVE':failures===cards.length?'OFFLINE':'PARTIAL';
+      status.className=failures===0?'status success':failures===cards.length?'status error':'status warning';
+      document.getElementById('currentLinesUpdated').textContent=`Updated ${new Date().toLocaleTimeString()}`;
+      document.getElementById('lastRead').textContent=Object.values(trends).some(rows=>rows.length)?'Cupfill readings from all lines':'No cupfill readings returned';
+      document.getElementById('updated').textContent=`Fetched ${new Date().toLocaleTimeString()}`;
+    }
+    function renderTrend(lineTrends){
+      const lines=Object.keys(lineNames);
+      const timestamps=[...new Set(lines.flatMap(line=>(lineTrends[line]||[]).map(row=>new Date(row.horodatage).getTime()).filter(Number.isFinite)))].sort((a,b)=>a-b);
+      const labels=timestamps.map(time=>new Date(time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+      const colors={greenline:'#4f7839',blueline1:'#527a9a',blueline2:'#bd7928'};
+      const datasets=lines.map(line=>{
+        const values=new Map((lineTrends[line]||[]).map(row=>[new Date(row.horodatage).getTime(),row.cup_fill==null?null:percent(row.cup_fill)]));
+        return{label:lineNames[line],data:timestamps.map(time=>values.get(time)??null),borderColor:colors[line],backgroundColor:colors[line],fill:false,tension:.25,pointRadius:0,spanGaps:true};
+      });
+      if(trendChart)trendChart.destroy();
+      trendChart=new Chart(document.getElementById('trendChart'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true}},scales:{y:{min:0,max:100,ticks:{callback:value=>value+'%'}}}}});
+    }
+
+    document.querySelectorAll('.line-button').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.href)window.location.href=button.dataset.href}));
+  const utilizationCharts={};function renderUtilization(lines){Object.entries(lines).forEach(([line,entry])=>{const value=Number(entry.value),valid=Number.isFinite(value),safe=valid?Math.max(0,Math.min(100,value)):0;if(utilizationCharts[line])utilizationCharts[line].destroy();utilizationCharts[line]=new Chart(document.getElementById(`util-${line}`),{type:'doughnut',data:{datasets:[{data:[safe,100-safe],backgroundColor:[cyan,gridColor],borderWidth:0}]},options:{cutout:'78%',responsive:true,maintainAspectRatio:false,plugins:{tooltip:{enabled:false}}}});document.getElementById(`util-${line}-value`).textContent=valid?`${safe.toFixed(1)}%`:'—'})}async function loadUtilization(){try{const response=await fetch('/api/utilization',{cache:'no-store'}),data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to load utilization');renderUtilization(data.lines||{});document.getElementById('utilizationUpdated').textContent=`Updated ${new Date(data.fetchedAt).toLocaleTimeString()}`}catch(error){document.getElementById('utilizationUpdated').textContent='Unavailable';console.error(error)}}loadCurrentLines();loadUtilization();if(window.PACKHOUSE_AUTO_REFRESH_ENABLED){setInterval(loadUtilization,60000);setInterval(loadCurrentLines,60000)}
+  </script>
+  <script>
+    document.querySelectorAll('.nav-dropdown').forEach((dropdown) => {
+      const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+      if (!toggle) return;
+
+      toggle.addEventListener('click', () => {
+        dropdown.classList.toggle('open');
+        const isOpen = dropdown.classList.contains('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+
+    document.querySelectorAll('.nav-sub-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-sub-link').forEach((item) => item.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+  </script>
+  <script>
+    (() => {
+      const dateKey = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+      const labels = Array.from({ length: 24 }, (_, index) => `${String(index).padStart(2, '0')}:00`);
+      let serverBinsChart;
+      const saveButton = document.getElementById('saveBins');
+      const clearButton = document.getElementById('clearBins');
+
+      async function renderSharedBins() {
+        try {
+          const date = dateKey();
+          const supabase = await window.packhouseSupabaseReady;
+          const { data, error } = await supabase.from('bins_tipped_hourly').select('hour,bins_tipped').eq('record_date', date);
+          if (error) throw error;
+          const bins = Object.fromEntries((data || []).map(row => [row.hour, row.bins_tipped]));
+          const values = labels.map(hour => Number(bins[hour] || 0));
+          document.getElementById('binsDate').textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+          document.getElementById('todayBins').textContent = values.reduce((total, value) => total + value, 0);
+          document.getElementById('binsSaved').textContent = 'Shared with dashboard users';
+          const canvas = document.getElementById('binsChart');
+          const existingChart = Chart.getChart(canvas);
+          if (existingChart) existingChart.destroy();
+          serverBinsChart = new Chart(canvas, {
+            type: 'bar',
+            data: { labels, datasets: [{ data: values, backgroundColor: blue, borderColor: cyan, borderWidth: 1, borderRadius: 3 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        } catch (error) {
+          document.getElementById('binsSaved').textContent = `Shared bins unavailable: ${error.message || 'check Supabase setup'}`;
+          console.error(error);
+        }
+      }
+
+      saveButton.replaceWith(saveButton.cloneNode(true));
+      clearButton.replaceWith(clearButton.cloneNode(true));
+      document.getElementById('saveBins').addEventListener('click', async () => {
+        const hour = document.getElementById('binHour').value;
+        const value = Number(document.getElementById('binsInput').value);
+        if (!hour || !Number.isFinite(value) || value < 0) return;
+        const supabase = await window.packhouseSupabaseReady;
+        const { data: { user } } = await supabase.auth.getUser();
+        const { error } = await supabase.from('bins_tipped_hourly').upsert({ record_date: dateKey(), hour, bins_tipped: Math.floor(value), updated_by: user.id }, { onConflict: 'record_date,hour' });
+        if (error) { alert(error.message); return; }
+        document.getElementById('binsInput').value = '';
+        renderSharedBins();
+      });
+      document.getElementById('clearBins').addEventListener('click', async () => {
+        if (!confirm('Clear all bins tipped for today?')) return;
+        const supabase = await window.packhouseSupabaseReady;
+        const { error } = await supabase.from('bins_tipped_hourly').delete().eq('record_date', dateKey());
+        if (error) { alert(error.message); return; }
+        document.getElementById('binsSaved').textContent = 'Today cleared for everyone';
+        renderSharedBins();
+      });
+      renderSharedBins();
+      if (window.PACKHOUSE_AUTO_REFRESH_ENABLED) setInterval(renderSharedBins, 60000);
+    })();
+  </script>
+  <script src="../JavaScript/staffing-dashboard.js"></script>
+  <script src="../JavaScript/maintenance-alert.js"></script>
+<script>document.querySelectorAll('.brand').forEach(brand=>{if(!brand.querySelector('img')){const img=document.createElement('img');img.src='../images/logonman.png';img.alt='Citrus superhero logo';img.style.cssText='width:52px;height:52px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px';brand.prepend(img)}});</script>
+</body>
+</html>
+

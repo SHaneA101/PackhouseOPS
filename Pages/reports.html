@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Packhouse Ops - Communications</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="../JavaScript/supabase-config.js"></script>
+
+<script src="../JavaScript/supabase-auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
+  <style>
+    :root{--bg:#0b131e;--card:#121e2d;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--muted:#64748b;--text:#e0f2fe;--danger:#ff647c;--success:#22c55e;--button:#0ea5e9}
+    *{box-sizing:border-box;font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:238px;flex:0 0 238px;background:#0d1928;border-right:1px solid var(--border);padding:24px 14px;display:flex;flex-direction:column}
+    .brand{padding:0 12px 24px;border-bottom:1px solid var(--border);margin-bottom:18px}
+    .brand strong{display:block;color:#fff;font-size:1rem;letter-spacing:1px}
+    .brand span{color:var(--cyan);font-size:.7rem;text-transform:uppercase;letter-spacing:1px}
+    .nav-title{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:1px;padding:0 12px 8px}
+    .nav-link{display:flex;align-items:center;gap:10px;color:#9fb0c4;text-decoration:none;padding:11px 12px;border-radius:6px;font-size:.85rem;margin-bottom:4px}
+    .nav-link:hover,.nav-link.active{background:rgba(0,242,255,.1);color:var(--cyan)}
+    .nav-dropdown{margin-bottom:4px}
+    .nav-dropdown-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:#9fb0c4;cursor:pointer;padding:11px 12px;border-radius:6px;font:inherit;font-size:.85rem;text-align:left}
+    .nav-dropdown-toggle:hover,.nav-dropdown-toggle.active{background:rgba(0,242,255,.1);color:var(--cyan)}
+    .nav-dropdown-toggle .caret{font-size:.7rem;transition:transform .2s ease}
+    .nav-dropdown.open .nav-dropdown-toggle .caret{transform:rotate(90deg)}
+    .nav-submenu{display:none;list-style:none;padding:0;margin:6px 0 0 14px}
+    .nav-dropdown.open .nav-submenu{display:block}
+    .nav-sub-link{display:block;color:#a9bbcf;text-decoration:none;padding:8px 10px 8px 14px;border-radius:6px;font-size:.82rem;margin-bottom:2px}
+    .nav-sub-link:hover,.nav-sub-link.active{background:rgba(0,242,255,.08);color:var(--cyan)}
+    .content{flex:1;padding:24px;min-width:0}
+    .page-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:20px;gap:20px}
+    .page-header h1{margin:0;color:#fff;font-size:1.5rem;letter-spacing:1px;text-transform:uppercase}
+    .page-header p{margin:6px 0 0;color:var(--muted);font-size:.85rem}
+    .panel{max-width:980px;margin:0 auto;background:#0d2138;border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+    .top-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .status-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:8px 12px;background:rgba(14,165,233,.1);color:var(--cyan);border:1px solid rgba(0,242,255,.4);font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+    .btn{border:0;border-radius:8px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.15s ease}
+    .btn:hover{opacity:.96;transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0088ff);color:#fff}
+    .btn-secondary{background:#102a46;border:1px solid var(--border);color:#fff}
+    .btn-success{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}
+    .field{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+    .chat-shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;overflow:hidden;max-width:1200px}
+    .thread-panel{border-right:1px solid var(--border);background:#0d1928}
+    .thread-header{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--border);background:rgba(0,242,255,.04)}
+    .thread-header h2{margin:0;color:#fff;font-size:1rem;letter-spacing:.08em;text-transform:uppercase}
+    .thread-list{display:flex;flex-direction:column;gap:8px;padding:14px}
+    .thread-item{width:100%;text-align:left;background:#112131;border:1px solid var(--border);color:#dfeaf8;border-radius:10px;padding:12px 12px;cursor:pointer;font-weight:600;transition:.15s ease}
+    .thread-item:hover,.thread-item.active{background:rgba(0,242,255,.08);border-color:rgba(0,242,255,.4);color:var(--cyan)}
+    .conversation-panel{display:flex;flex-direction:column;min-height:620px}
+    .chat-panel{margin-top:24px;border:1px solid var(--border);border-radius:12px;background:rgba(11,19,30,.8);overflow:hidden}
+    .chat-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:rgba(0,242,255,.04)}
+    .chat-header h3{margin:0;font-size:1rem;color:#fff}
+    .chat-messages{max-height:420px;min-height:220px;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:rgba(10,16,26,.5)}
+    .chat-message{max-width:78%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#122438}
+    .chat-message.me{margin-left:auto;background:rgba(14,165,233,.12);border-color:rgba(0,242,255,.3)}
+    .chat-message-header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.72rem;color:var(--muted);margin-bottom:4px}
+    .chat-message .sender{font-weight:700;color:#d9f6ff}
+    .chat-message .role{font-size:.68rem;text-transform:uppercase;letter-spacing:.8px}
+    .chat-message .time{font-size:.68rem;color:#8ca3ba}
+    .chat-message .text{color:#edf8ff;line-height:1.5;white-space:pre-wrap}
+    .chat-compose{padding:14px 16px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 180px;gap:10px;background:#0d1928}
+    .chat-compose textarea{grid-column:1 / -1;min-height:80px;resize:vertical}
+    .chat-row{display:flex;gap:10px}
+    .chat-row .input{flex:1}
+    .chat-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+    .tiny-note{font-size:.75rem;color:var(--muted)}
+    .field label{font-size:.78rem;text-transform:uppercase;letter-spacing:.75px;color:#a9bbcf;font-weight:700}
+    .input,.select,.textarea{width:100%;background:#0b131e;border:1px solid var(--border);border-radius:8px;color:#fff;padding:12px 14px;font-size:.95rem}
+    .textarea{min-height:130px;resize:vertical}
+    .input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,242,255,.18)}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .grid-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .muted{color:var(--muted);font-size:.8rem}
+    .output-box{display:none;margin-top:18px}
+    .output-box.visible{display:block}
+    .status-message{margin-top:12px;color:#cfe9ff;font-size:.86rem;min-height:20px}
+    .status-message.error{color:#ff9fb0}
+    .status-message.success{color:#86efac}
+    @media(max-width:800px){.app{display:block}.sidebar{width:100%;border-right:0;border-bottom:1px solid var(--border)}.content{padding:16px}.panel{padding:18px}.grid-2,.grid-4{grid-template-columns:1fr}.top-actions{flex-direction:column;align-items:flex-start}.chat-shell{grid-template-columns:1fr}.thread-panel{border-right:0;border-bottom:1px solid var(--border)}.chat-compose{grid-template-columns:1fr}.chat-row{flex-direction:column}} 
+  </style>
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><strong>PACKHOUSE OPS</strong><span>communications</span></div>
+      <div class="nav-title">Navigation</div>
+      <a class="nav-link" href="index.html">▦ <span>Dashboard</span></a>
+      <div class="nav-dropdown open">
+        <button class="nav-dropdown-toggle active" type="button"><span>♧ Farmers</span><span>›</span></button>
+        <ul class="nav-submenu"><li><a class="nav-sub-link" href="farmerdashboard.html">• Farmer Dashboard</a></li><li><a class="nav-sub-link active" href="reports.html">• Communications</a></li></ul>
+      </div>
+      <a class="nav-link" href="history.html">▤ <span>History</span></a>
+    </aside>
+
+    <main class="content">
+      <header class="page-header">
+        <div>
+          <h1>Farm Chat</h1>
+          <p>Private farmer conversations</p>
+        </div>
+        <div class="status-badge">Local app</div>
+      </header>
+
+      <div class="panel chat-shell">
+        <aside class="thread-panel">
+          <div class="thread-header">
+            <h2>Contacts</h2>
+            <button id="refreshThreads" class="btn btn-secondary" type="button" style="padding:8px 10px;font-size:.72rem;">Refresh</button>
+          </div>
+          <div id="threadList" class="thread-list"></div>
+        </aside>
+
+        <section class="conversation-panel">
+          <div class="chat-header">
+            <h3 id="activeThreadLabel">Packhouse Manager</h3>
+            <span class="status-badge">Private</span>
+          </div>
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+          <div class="chat-compose">
+            <div class="chat-row">
+              <input id="chatThread" class="input" type="text" value="Packhouse Manager" readonly aria-label="Contact" />
+              <input id="chatName" class="input" type="text" placeholder="Your name" readonly aria-label="Signed-in user" />
+              <input id="chatRole" class="input" type="text" value="Packhouse User" readonly aria-label="Your role" />
+            </div>
+            <textarea id="chatInput" class="textarea" placeholder="Type your message here..."></textarea>
+            <div class="chat-actions">
+              <span class="tiny-note">Stored only on this local app server.</span>
+              <button onclick="sendChatMessage()" class="btn btn-primary" type="button">Send message</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function formatChatTime(value) {
+      if (!value) return '';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      return new Intl.DateTimeFormat('en-ZA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: 'short'
+      }).format(date);
+    }
+
+    function getCurrentThread() {
+      return (document.getElementById('chatThread')?.value || 'general').trim() || 'general';
+    }
+
+    function renderChatMessages(messages) {
+      const wrap = document.getElementById('chatMessages');
+      if (!wrap) return;
+      const currentUser = document.getElementById('chatName')?.value?.trim() || '';
+      wrap.innerHTML = (messages || []).map(item => {
+        const mine = item.name === currentUser;
+        return `
+          <div class="chat-message ${mine ? 'me' : ''}">
+            <div class="chat-message-header">
+              <span class="sender">${item.name}</span>
+              <span class="role">${item.role}</span>
+              <span class="time">${formatChatTime(item.createdAt)}</span>
+            </div>
+            <div class="text">${(item.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+          </div>
+        `;
+      }).join('') || '<div class="tiny-note">No messages yet. Start the conversation.</div>';
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function setActiveThreadLabel(threadName) {
+      const label = document.getElementById('activeThreadLabel');
+      if (label) label.textContent = threadName || 'General';
+    }
+
+    function renderThreads(threads) {
+      const list = document.getElementById('threadList');
+      if (!list) return;
+      const currentThread = getCurrentThread();
+      list.innerHTML = (threads || []).map(thread => `
+        <button class="thread-item ${thread.id === currentThread ? 'active' : ''}" type="button" data-thread="${thread.id}">
+          ${thread.label}
+        </button>
+      `).join('');
+      list.querySelectorAll('.thread-item').forEach(button => {
+        button.addEventListener('click', () => {
+          const thread = button.dataset.thread;
+          document.getElementById('chatThread').value = thread;
+          setActiveThreadLabel(thread);
+          loadChatMessages();
+          connectChatStream();
+        });
+      });
+    }
+
+    async function loadThreadList() {
+      renderThreads([{ id: 'Packhouse Manager', label: 'Packhouse Manager' }]);
+    }
+
+    async function loadChatMessages() {
+      const threadName = getCurrentThread();
+      setActiveThreadLabel(threadName);
+      try {
+        const response = await fetch(`/api/chat/messages?thread=${encodeURIComponent(threadName)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Unable to load chat');
+        renderChatMessages(data.messages || []);
+        window.packhouseMarkChatSeen?.(data.messages || []);
+      } catch (error) {
+        const wrap = document.getElementById('chatMessages');
+        if (wrap) wrap.innerHTML = '<div class="tiny-note">Unable to load this conversation right now.</div>';
+      }
+    }
+
+    async function sendChatMessage() {
+      const thread = getCurrentThread();
+      const name = document.getElementById('chatName').value.trim() || 'Packhouse User';
+      const role = document.getElementById('chatRole').value || 'Packhouse User';
+      const text = document.getElementById('chatInput').value.trim();
+      if (!text) return;
+
+      try {
+        const response = await fetch('/api/chat/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ thread, name, role, text })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Chat send failed');
+        document.getElementById('chatInput').value = '';
+        await loadThreadList();
+        await loadChatMessages();
+      } catch (error) {
+        alert('Chat error: ' + error.message);
+      }
+    }
+
+    let chatStream = null;
+    function connectChatStream() {
+      const thread = getCurrentThread();
+      if (chatStream) {
+        chatStream.close();
+        chatStream = null;
+      }
+      if (!window.EventSource) return;
+      chatStream = new EventSource(`/api/chat/stream?thread=${encodeURIComponent(thread)}`);
+      chatStream.addEventListener('message', () => {
+        loadThreadList();
+        loadChatMessages();
+      });
+    }
+
+    document.getElementById('chatThread')?.addEventListener('change', () => {
+      connectChatStream();
+      loadChatMessages();
+      loadThreadList();
+    });
+
+    document.getElementById('refreshThreads')?.addEventListener('click', () => {
+      loadThreadList();
+      loadChatMessages();
+    });
+
+    async function loadSignedInUser() {
+      try {
+        const supabase = await window.packhouseSupabaseReady;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const metadata = user.user_metadata || {};
+        const fullName = [metadata.first_name, metadata.last_name].filter(Boolean).join(' ').trim();
+        document.getElementById('chatName').value = fullName || user.email || 'Packhouse User';
+      } catch (error) {
+        console.error('Could not load the signed-in user for chat.', error);
+      }
+    }
+
+    document.querySelectorAll('.nav-dropdown-toggle').forEach(toggle => toggle.addEventListener('click', () => {
+      const dropdown = toggle.closest('.nav-dropdown');
+      const open = dropdown.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    }));
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadSignedInUser();
+      setActiveThreadLabel('Packhouse Manager');
+      loadThreadList();
+      loadChatMessages();
+      connectChatStream();
+    });
+  </script>
+</body>
+</html>
+

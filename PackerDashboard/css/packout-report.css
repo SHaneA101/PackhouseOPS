@@ -1,0 +1,300 @@
+body[data-page="run-report"] {
+  min-height: 100vh;
+  background: var(--page-bg);
+}
+
+.run-report-page {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 18px 24px 36px;
+}
+
+.report-toolbar {
+  min-height: 58px;
+  margin-bottom: 18px;
+}
+
+.report-toolbar .top-actions {
+  flex-wrap: wrap;
+}
+
+.report-toolbar .button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.packout-report {
+  padding: 28px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(22 39 27 / 4%), 0 12px 28px rgb(22 39 27 / 3%);
+}
+
+.report-title {
+  padding: 0 0 20px;
+  text-align: center;
+  border-bottom: 2px solid var(--line);
+}
+
+.report-kicker {
+  margin: 0 0 4px;
+  color: var(--brand-strong);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.report-title h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 800 1.55rem Manrope, "Segoe UI", sans-serif;
+}
+
+.report-title > p:last-child {
+  margin: 6px 0 0;
+  color: var(--muted-ink);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.run-identity {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+  padding: 14px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.run-identity > div {
+  min-width: 0;
+}
+
+.run-identity span,
+.run-identity strong,
+.run-identity small {
+  display: block;
+}
+
+.run-identity span {
+  color: var(--muted-ink);
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.run-identity strong {
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.run-identity small {
+  margin-top: 3px;
+  color: var(--muted-ink);
+  font-size: .7rem;
+}
+
+.report-section {
+  margin-top: 22px;
+}
+
+.report-section h2 {
+  margin: 0 0 10px;
+  padding-bottom: 7px;
+  color: var(--brand-strong);
+  border-bottom: 1px solid var(--line);
+  font: 800 .9rem Manrope, "Segoe UI", sans-serif;
+  letter-spacing: .02em;
+}
+
+.summary-pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin: 0 0 10px;
+  color: var(--muted-ink);
+  font-size: .75rem;
+}
+
+.summary-pair b {
+  color: var(--ink);
+}
+
+.report-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.report-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  color: var(--ink);
+}
+
+.report-table th,
+.report-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .7rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.report-table thead th {
+  color: var(--muted-ink);
+  background: var(--surface-raised);
+  font-size: .62rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.report-table .numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table .total-row th,
+.report-table .total-row td {
+  color: var(--ink);
+  background: var(--surface-raised);
+  border-top: 1px solid var(--line);
+  font-weight: 800;
+}
+
+.summary-table {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.summary-table td:first-child {
+  color: var(--muted-ink);
+}
+
+.report-note,
+.report-footer {
+  color: var(--muted-ink);
+  font-size: .68rem;
+}
+
+.report-note {
+  margin: 10px 0 0;
+  text-align: right;
+}
+
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.report-placeholder,
+.report-error {
+  margin: 0;
+  padding: 26px;
+  color: var(--muted-ink);
+  text-align: center;
+}
+
+.report-error {
+  color: var(--danger);
+}
+
+@media (max-width: 700px) {
+  .run-report-page {
+    padding: 10px 12px 22px;
+  }
+
+  .report-toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .report-toolbar .top-actions {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .packout-report {
+    padding: 16px;
+  }
+
+  .run-identity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-footer {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body[data-page="run-report"],
+  body[data-page="run-report"] .run-report-page {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .report-toolbar {
+    display: none !important;
+  }
+
+  .packout-report {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #17251f;
+    background: #fff;
+  }
+
+  .report-title,
+  .report-section,
+  .run-identity {
+    break-inside: avoid;
+  }
+
+  .report-table {
+    font-size: 8pt;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 5px 6px;
+    color: #17251f;
+    border-color: #cbd5cf;
+  }
+
+  .report-table thead th,
+  .report-table .total-row th,
+  .report-table .total-row td,
+  .run-identity {
+    background: #f3f5ef !important;
+    print-color-adjust: exact;
+  }
+
+  .report-table-wrap {
+    overflow: visible;
+  }
+}

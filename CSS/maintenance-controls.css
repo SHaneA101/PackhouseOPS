@@ -1,0 +1,169 @@
+.maintenance-bulk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 20px;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--border, #1a2d42);
+  border-radius: 6px;
+  background: #121e2d;
+  color: #e0f2fe;
+  font: 600 .8rem/1.2 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition: filter .15s ease, box-shadow .15s ease;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button--operational {
+  border-color: #22c55e;
+  background: #166534;
+  color: #fff;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button--maintenance {
+  border-color: #ef476f;
+  background: #7f1d35;
+  color: #fff;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button--stopped {
+  border-color: #f59e0b;
+  background: #92400e;
+  color: #fff;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button--lot-end {
+  border-color: #0ea5e9;
+  background: #075985;
+  color: #fff;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button--reset {
+  border-color: #334155;
+  background: #121e2d;
+  color: #cbd5e1;
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button:hover {
+  filter: brightness(1.12);
+}
+
+.maintenance-bulk-controls .maintenance-bulk-button:focus-visible {
+  outline: 2px solid #00f2ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .maintenance-bulk-controls .maintenance-bulk-button {
+    flex: 1 1 180px;
+  }
+}
+
+.maintenance-history-table {
+  width: min(1100px, 100%);
+  margin: 20px auto 0;
+  overflow: hidden;
+  background: #121e2d;
+  border: 1px solid #1a2d42;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px #0003;
+}
+
+.maintenance-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #1a2d42;
+}
+
+.maintenance-history-heading h2 {
+  color: #fff;
+  font-size: 1rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.maintenance-history-heading p {
+  margin-top: 4px;
+  color: #94a3b8;
+  font-size: .78rem;
+}
+
+.maintenance-history-status-label {
+  flex: 0 0 auto;
+  color: #7dd3fc;
+  font-size: .75rem;
+  white-space: nowrap;
+}
+
+.maintenance-history-scroll {
+  overflow-x: auto;
+}
+
+.maintenance-history-table table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  color: #e0f2fe;
+  font-size: .78rem;
+}
+
+.maintenance-history-table th,
+.maintenance-history-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #1a2d42;
+  text-align: left;
+  vertical-align: top;
+}
+
+.maintenance-history-table th {
+  color: #94a3b8;
+  background: #0d1928;
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.maintenance-history-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.maintenance-history-status {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.maintenance-history-status--maintenance {
+  background: #7f1d35;
+  color: #fecdd3;
+}
+
+.maintenance-history-status--operational {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+.maintenance-history-empty {
+  padding: 18px !important;
+  color: #94a3b8;
+  text-align: center !important;
+}
+
+@media (max-width: 600px) {
+  .maintenance-history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

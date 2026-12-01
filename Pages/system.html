@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packhouse Ops - Half Pallet Setup</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/supabase-auth.js"></script>
+  <script src="../JavaScript/state-sync.js"></script>
+  <style>
+    :root{--bg:#0b131e;--panel:#121e2d;
+      --panel2:#0d2138;
+      --border:#1a2d42;
+      --cyan:#00f2ff;
+      --blue:#0088ff;
+      --green:#22c55e;
+      --red:#ff647c;
+      --muted:#64748b;
+      --text:#e0f2fe}
+      *{box-sizing:border-box;
+        font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+        body{margin:0;
+          background:var(--bg);
+          color:var(--text);
+          min-height:100vh}
+          .app{display:flex;min-height:100vh}
+          .sidebar{width:238px;
+            flex:0 0 238px;
+            background:#0d1928;
+            border-right:1px solid var(--border);
+            padding:24px 14px;display:flex;
+            flex-direction:column}
+            .brand{padding:0 12px 24px;
+              border-bottom:1px solid var(--border);margin-bottom:18px}
+              .brand strong{display:block;color:#fff;font-size:1rem;letter-spacing:1px}
+              .brand span{color:var(--cyan);
+                font-size:.7rem;
+                text-transform:uppercase;
+                letter-spacing:1px}
+                .nav-title{color:var(--muted);
+                  font-size:.68rem;
+                  text-transform:uppercase;
+                  letter-spacing:1px;padding:0 12px 8px}
+                  .nav-link{display:flex;
+                    align-items:center;
+                    gap:10px;color:#9fb0c4;text-decoration:none;
+                    padding:11px 12px;
+                    border-radius:6px;
+                    font-size:.85rem;
+                    margin-bottom:4px}
+                    .nav-link:hover,.nav-link.active{background:rgba(0,242,255,.1);
+                      color:var(--cyan)}
+                      .content{flex:1;padding:24px;min-width:0}
+                      header{display:flex;
+                        justify-content:space-between;
+                        align-items:center;
+                        border-bottom:1px solid var(--border);
+                        padding-bottom:16px;
+                        margin-bottom:22px;
+                        gap:20px}.title h1{margin:0;
+                          color:#fff;
+                          font-size:1.45rem;
+                          letter-spacing:1px;
+                          text-transform:uppercase}
+                          .title p{margin:5px 0 0;
+                            color:var(--muted);font-size:.85rem}
+                            .header-actions{display:flex;align-items:center;gap:10px}.back{color:var(--cyan);text-decoration:none;font-size:.8rem}.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;box-shadow:0 8px 24px #0006}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.stat label{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}.stat strong{display:block;color:#fff;font-size:1.6rem;margin-top:6px}.stat small{color:var(--muted)}.dashboard{display:grid;grid-template-columns:minmax(360px,1fr) minmax(0,1.7fr);gap:16px}.panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.panel-title h2{margin:0;color:#fff;font-size:1rem;letter-spacing:.04em}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:#a9bbcf;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;background:#0b131e;border:1px solid #29435d;border-radius:6px;color:var(--text);padding:10px;font:inherit}.field input:focus,.field select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px #00f2ff22}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.button{border:1px solid #29435d;border-radius:6px;padding:9px 14px;color:var(--text);background:#16283b;cursor:pointer;font:inherit}.button:hover{border-color:var(--cyan)}.button-primary{background:#075985;border-color:var(--blue);color:#fff}.button-danger{background:#7f1d35;border-color:var(--red);color:#fff}.status{color:var(--muted);font-size:.78rem}.status.success{color:var(--green)}.status.error{color:var(--red)}.crop-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.crop-card{background:var(--panel2);border:1px solid #245077;border-radius:8px;padding:14px}.crop-card h3{margin:0 0 12px;color:#fff;font-size:.82rem}.crop-card dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}.crop-card dt{color:var(--muted);font-size:.68rem;text-transform:uppercase}.crop-card dd{margin:3px 0 0;color:#fff;font-size:1.2rem;font-weight:700}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;font-size:.78rem}th{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em}td{color:#cfe5f5}.empty{text-align:center;color:var(--muted);padding:25px}.delete{background:none;border:0;color:#fb7185;font-size:1.1rem;cursor:pointer}.hint{color:var(--muted);font-size:.76rem;margin-top:10px}.logout-button{background:transparent;border:1px solid #ff647c;border-radius:6px;color:#ff8da0;padding:8px 11px;cursor:pointer;font-size:.8rem}.logout-button:hover{background:rgba(255,100,124,.12)}@media(max-width:1050px){.dashboard{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.sidebar{position:fixed;z-index:10;inset:0 auto 0 0;transform:translateX(-100%);transition:transform .2s ease}.sidebar.open{transform:translateX(0)}.content{padding:16px}header{align-items:flex-start;flex-direction:column}.header-actions{width:100%;justify-content:space-between}.form-grid{grid-template-columns:1fr}.crop-cards{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+  </style>
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+</head>
+<body>
+  <div class="app"><aside class="sidebar"><div class="brand"><strong>PACKHOUSE OPS</strong><span>Half pallet control</span></div><div class="nav-title">Navigation</div><a class="nav-link" href="index.html">▦ <span>Dashboard</span></a><a class="nav-link" href="qc.html">🚨 <span>QC Uploads & Results</span></a><a class="nav-link active" href="system.html">📲 <span>Half Pallet Setup</span></a></aside>
+    <main class="content"><header><div class="title"><h1>Half Pallet Setup</h1><p>Configure and track half pallets by crop, orchard, run and consignee</p></div><div class="header-actions"><a class="back" href="index.html">← Dashboard</a></div></header>
+      <section class="stats"><div class="card stat"><label>Total half pallets</label><strong id="totalPallets">0</strong><small>Current setup records</small></div><div class="card stat"><label>Total cartons</label><strong id="totalCartons">0</strong><small>Across all half pallets</small></div><div class="card stat"><label>Active orchards</label><strong id="totalOrchards">0</strong><small>Unique orchard references</small></div><div class="card stat"><label>Consignees</label><strong id="totalConsignees">0</strong><small>Unique destinations</small></div></section>
+      <div class="crop-cards"><div class="crop-card"><h3>Stone Fruit</h3><dl><div><dt>Half pallets</dt><dd id="stonePallets">0</dd></div><div><dt>Cartons</dt><dd id="stoneCartons">0</dd></div></dl></div><div class="crop-card"><h3>Soft Citrus</h3><dl><div><dt>Half pallets</dt><dd id="softPallets">0</dd></div><div><dt>Cartons</dt><dd id="softCartons">0</dd></div></dl></div><div class="crop-card"><h3>Hard Citrus</h3><dl><div><dt>Half pallets</dt><dd id="hardPallets">0</dd></div><div><dt>Cartons</dt><dd id="hardCartons">0</dd></div></dl></div></div>
+      <div class="dashboard"><section class="card"><div class="panel-title"><h2>Add half pallet setup</h2><span class="status" id="formStatus">Ready</span></div><form id="palletForm"><div class="form-grid"><div class="field"><label for="crop">Crop</label><select id="crop" required><option>Stone Fruit</option><option>Soft Citrus</option><option>Hard Citrus</option></select></div><div class="field"><label for="halfPallets">Half pallet count / size</label><input id="halfPallets" type="text" list="halfPalletOptions" placeholder="e.g. 1X, AA, B, 1XX" required><datalist id="halfPalletOptions"><option value="1X"><option value="AA"><option value="B"><option value="1XX"></datalist></div><div class="field"><label for="puc">PUC</label><input id="puc" type="text" placeholder="PUC reference" required></div><div class="field"><label for="orchard">Orchard</label><input id="orchard" type="text" placeholder="Orchard name" required></div><div class="field"><label for="runNumber">Run number</label><input id="runNumber" type="text" placeholder="Run number" required></div><div class="field"><label for="dateCode">Date code</label><input id="dateCode" type="text" placeholder="e.g. 260918" required></div><div class="field"><label for="consignee">Consignee</label><input id="consignee" type="text" placeholder="Consignee" required></div><div class="field"><label for="cartons">Total cartons on pallet</label><input id="cartons" type="number" min="1" step="1" placeholder="Total cartons" required></div></div><div class="actions"><button class="button button-primary" type="submit">Add half pallet</button><button class="button" id="resetBtn" type="button">Reset</button></div><p class="hint">Use the half pallet count / size code used on the pallet, such as 1X, AA, B or 1XX.</p></form></section>
+        <section class="card"><div class="panel-title"><h2>Current half pallet setup</h2><span class="status" id="recordStatus">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Crop</th><th>Count / size</th><th>PUC</th><th>Orchard</th><th>Run</th><th>Date code</th><th>Consignee</th><th>Total cartons</th><th></th></tr></thead><tbody id="palletBody"><tr><td colspan="9" class="empty">No half pallets added yet.</td></tr></tbody></table></div><div class="actions"><button class="button button-danger" id="clearBtn" type="button">Clear all setups</button></div></section></div>
+    </main></div>
+  <script>
+    const STORAGE_KEY='packhouseHalfPalletSetups';const $=id=>document.getElementById(id);const readRows=()=>{try{const rows=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(rows)?rows:[]}catch{return []}};const writeRows=rows=>{localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));window.packhouseSyncNow?.()};const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
+    function render(){const rows=readRows();$('totalPallets').textContent=rows.length;$('totalCartons').textContent=rows.reduce((sum,row)=>sum+row.totalCartons,0);$('totalOrchards').textContent=new Set(rows.map(row=>row.orchard.toLowerCase())).size;$('totalConsignees').textContent=new Set(rows.map(row=>row.consignee.toLowerCase())).size;$('recordStatus').textContent=rows.length+' record'+(rows.length===1?'':'s');['Stone Fruit','Soft Citrus','Hard Citrus'].forEach((crop,index)=>{const key=['stone','soft','hard'][index];const filtered=rows.filter(row=>row.crop===crop);$(key+'Pallets').textContent=filtered.length;$(key+'Cartons').textContent=filtered.reduce((sum,row)=>sum+row.totalCartons,0)});$('palletBody').innerHTML=rows.length?rows.map(row=>'<tr><td>'+esc(row.crop)+'</td><td>'+esc(row.halfPallets)+'</td><td>'+esc(row.puc)+'</td><td>'+esc(row.orchard)+'</td><td>'+esc(row.runNumber)+'</td><td>'+esc(row.dateCode)+'</td><td>'+esc(row.consignee)+'</td><td>'+row.totalCartons+'</td><td><button class="delete" type="button" data-id="'+row.id+'" aria-label="Delete setup">×</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">No half pallets added yet.</td></tr>'}
+    function resetForm(){$('palletForm').reset()}$('palletForm').addEventListener('submit',event=>{event.preventDefault();const halfPallets=$('halfPallets').value.trim();const cartons=Number($('cartons').value);if(!halfPallets||!cartons){$('formStatus').textContent='Enter a count / size code and valid cartons';$('formStatus').className='status error';return}const row={id:Date.now().toString(36)+Math.random().toString(16).slice(2),crop:$('crop').value,halfPallets,puc:$('puc').value.trim(),orchard:$('orchard').value.trim(),runNumber:$('runNumber').value.trim(),dateCode:$('dateCode').value.trim(),consignee:$('consignee').value.trim(),cartons,totalCartons:cartons};writeRows(readRows().concat(row));render();resetForm();$('formStatus').textContent='Setup added';$('formStatus').className='status success'});$('resetBtn').addEventListener('click',resetForm);$('clearBtn').addEventListener('click',()=>{if(readRows().length&&confirm('Clear all half pallet setups?')){writeRows([]);render();$('formStatus').textContent='All setups cleared';$('formStatus').className='status success'}});$('palletBody').addEventListener('click',event=>{const button=event.target.closest('.delete');if(!button)return;writeRows(readRows().filter(row=>row.id!==button.dataset.id));render()});render();
+  </script>
+</body></html>
+

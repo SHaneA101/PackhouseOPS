@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equipment Faults Checklist — Packhouse Operations</title>
+  <link rel="icon" type="image/png" href="../images/logonman.png">
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/maintenance-records.js" defer></script>
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+  <style>
+    /* Explicitly mapping expected template CSS design variables */
+    :root {
+      --bg: #0b0f19;
+      --card: #121e2d;
+      --border: #334155;
+      --border-dark: #1a2d42;
+      --cyan: #00f2ff;
+      --blue: #0088ff;
+      --muted: #64748b;
+      --text: #e0f2fe;
+      --secondary-dark: #1e293b;
+      --accent-light: #38bdf8;
+      --success: #10b981;
+      --text-light: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text-light);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation (Matching index.html) */
+    .sidebar {
+      width: 238px;
+      flex: 0 0 238px;
+      background: #0d1928;
+      border-right: 1px solid var(--border-dark);
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border-dark);
+      margin-bottom: 18px;
+    }
+
+    .brand img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .brand strong {
+      display: block;
+      color: #fff;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: var(--cyan);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nav-title {
+      color: var(--muted);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 12px 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #9fb0c4;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(0, 242, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    .nav-dropdown {
+      margin-bottom: 4px;
+    }
+
+    .nav-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: none;
+      border: 0;
+      color: #9fb0c4;
+      cursor: pointer;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-dropdown-toggle:hover, .nav-dropdown-toggle.active {
+      background: rgba(0, 242, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    .nav-dropdown-toggle .caret {
+      font-size: 0.7rem;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.open .nav-dropdown-toggle .caret {
+      transform: rotate(90deg);
+    }
+
+    .nav-submenu {
+      display: none;
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0 14px;
+    }
+
+    .nav-dropdown.open .nav-submenu {
+      display: block;
+    }
+
+    .nav-sub-link {
+      display: block;
+      color: #a9bbcf;
+      text-decoration: none;
+      padding: 8px 10px 8px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-sub-link:hover, .nav-sub-link.active {
+      background: rgba(0, 242, 255, 0.08);
+      color: var(--cyan);
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-dark);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      gap: 20px;
+    }
+
+    .title h1 {
+      font-size: 1.45rem;
+      margin: 0;
+      color: #fff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      padding: 7px 12px;
+      border: 1px solid var(--cyan);
+      border-radius: 20px;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .menu-button {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border-dark);
+      color: var(--cyan);
+      border-radius: 6px;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+
+    /* Template Checklist Container & Components */
+    .checklist-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.5rem 0 2rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-item {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .table-input, .dropdown {
+      width: 100%;
+      padding: 0.6rem;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .table-input:focus, .dropdown:focus {
+      border-color: var(--accent-light);
+    }
+
+    .checklist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: center;
+      background: var(--secondary-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .checklist-row:hover {
+      border-color: var(--accent-light);
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .checklist-row input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--accent-light);
+      border-radius: 50%;
+      margin-right: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      background: transparent;
+    }
+
+    .checklist-row input[type="checkbox"]:checked {
+      background-color: var(--success);
+      border-color: var(--success);
+    }
+
+    .checklist-row input[type="checkbox"]:checked::after {
+      content: '✓';
+      color: white;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .checklist-text {
+      color: var(--text-light);
+      font-size: 1rem;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .section-title {
+      margin: 1.2rem 0 0.6rem;
+      color: var(--text-light);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+      color: var(--text-light);
+      padding: 0.75rem;
+      outline: none;
+      margin-top: 1rem;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .textarea:focus {
+      border-color: var(--accent-light);
+    }
+
+    /* Signature Line / Canvas Component */
+    .signature-box {
+      background: var(--secondary-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+      margin-top: 0.5rem;
+    }
+
+    .signature-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .signature-label {
+      color: var(--text-light);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-clear-sig {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear-sig:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .signature-canvas-wrap {
+      position: relative;
+      background: #090e17;
+      border: 2px dashed #334155;
+      border-radius: 6px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #signaturePad {
+      display: block;
+      width: 100%;
+      height: 140px;
+      cursor: crosshair;
+    }
+
+    .signature-baseline {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 25px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.4);
+      pointer-events: none;
+      color: rgba(148, 163, 184, 0.55);
+      font-size: 0.72rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Core action buttons framework */
+    .action-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: #25334a;
+    }
+
+    .btn-primary {
+      background: var(--success);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #0ea5e9;
+    }
+
+    /* Historical records block layout */
+    .history-section {
+      margin-top: 2.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+
+    .history-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .history-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-date-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-date-group label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .btn-pdf-day {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-pdf-day:hover {
+      background: #0369a1;
+    }
+
+    .btn-show-all {
+      background: transparent;
+      border-color: #475569;
+      color: #94a3b8;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-show-all:hover {
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .history-card {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      gap: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .history-card:hover {
+      border-color: var(--accent-light);
+    }
+
+    .history-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-header-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .pill-shift {
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+
+    .pill-score {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .score-full {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+    }
+
+    .score-partial {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+    }
+
+    .history-meta-line {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .history-notes-line {
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      margin-top: 5px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border-left: 2px solid var(--accent-light);
+    }
+
+    .history-sig-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+
+    .sig-tag {
+      font-size: 0.72rem;
+      color: var(--accent-light);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sig-thumb {
+      max-height: 28px;
+      max-width: 120px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 2px rgba(56, 189, 248, 0.4));
+    }
+
+    .history-no-sig {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-card-pdf {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      border-color: #0284c7;
+      color: #38bdf8;
+      background: rgba(2, 132, 199, 0.1);
+    }
+
+    .btn-card-pdf:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-card-del {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      border-color: #ef4444;
+      color: #ef4444;
+      background: transparent;
+    }
+
+    .btn-card-del:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .footer-note {
+      margin-top: 0.75rem;
+      color: #9CA3AF;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        z-index: 10;
+        inset: 0 auto 0 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 8px 0 24px #0008;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .content {
+        padding: 18px;
+      }
+      .menu-button {
+        display: inline-block;
+      }
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .history-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .history-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <img src="../images/logonman.png" alt="Citrus superhero logo">
+        <strong>PACKHOUSE OPS</strong>
+        <span>Live Packhouse Data</span>
+      </div>
+      <div class="nav-title">Navigation</div>
+      <a class="nav-link" href="index.html">🏛<span>Dashboard</span></a>
+      <a class="nav-link" href="qc.html">🚨<span>QC Uploads & Results</span></a>
+      <a class="nav-link" href="packing-instruction.html">📋<span>Packing Instructions</span></a>
+      <a class="nav-link" href="system.html">📲<span>Half Pallet Setup</span></a>
+      <a class="nav-link" href="../PackerDashboard/packer-dashboard.html">🍊<span>Fruit Intelligence</span></a>
+      <a class="nav-link" href="degreening.html">🌿<span>Degreening</span></a>
+
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+          <span>🧹 Farmers</span><span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="farmerdashboard.html">• Farmer Dashboard</a></li>
+          <li><a class="nav-sub-link" href="reports.html">• Communications</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-dropdown open" id="navMaintenanceDropdown">
+        <button class="nav-dropdown-toggle active" type="button" aria-expanded="true">
+          <span>🚧 Maintenance</span>
+          <span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="maf-rhoda-sizer-greenline.html">• Greenline Sizer</a></li>
+          <li><a class="nav-sub-link" href="greenline-infeed.html">• Greenline Infeed</a></li>
+          <li><a class="nav-sub-link" href="blueline-infeed.html">• Blueline Infeed</a></li>
+          <li><a class="nav-sub-link" href="blueline-sizer.html">• Blueline Sizer</a></li>
+          <li><a class="nav-sub-link active" href="line-checks.html">• Line Checks</a></li>
+          <li><a class="nav-sub-link" href="line-faults.html">• Line Faults & Photos</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+          <span>📦 Packing Material</span>
+          <span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="packing-material.html">• Stock Dashboard</a></li>
+          <li><a class="nav-sub-link" href="carton-waste.html">• Carton Waste Dashboard</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-expanded="false">
+          <span>⛽ Fuel</span>
+          <span class="caret">›</span>
+        </button>
+        <ul class="nav-submenu">
+          <li><a class="nav-sub-link" href="diesel-dashboard.html">• Diesel Dashboard</a></li>
+        </ul>
+      </div>
+
+      <a class="nav-link" href="history.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">
+          <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/>
+          <path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/>
+          <path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/>
+        </svg>
+        <span>History</span>
+      </a>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <div class="content">
+      <header>
+        <button id="menuButton" class="menu-button" aria-label="Open navigation">☰</button>
+        <div class="title">
+          <h1>Equipment Faults Checklist</h1>
+          <p>Daily pre-operational line inspection and safety checklist</p>
+        </div>
+        <div class="controls">
+          <span class="status">MAINTENANCE</span>
+        </div>
+      </header>
+
+      <!-- Navigation Hub linking Line Checks & Line Faults -->
+      <div style="display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <a href="line-checks.html" style="padding:0.55rem 1.1rem;border-radius:8px;text-decoration:none;font-size:0.85rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;border:1px solid #38bdf8;background:rgba(56,189,248,0.15);color:#38bdf8;">📋 Line Checklist & Sign-off</a>
+        <a href="line-faults.html" style="padding:0.55rem 1.1rem;border-radius:8px;text-decoration:none;font-size:0.85rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;border:1px solid #334155;background:#1e293b;color:#94a3b8;">📷 Equipment Faults & Photo Upload</a>
+      </div>
+
+      <div class="checklist-container">
+
+        <!-- Identified metadata elements with specific template ID references -->
+        <div class="filter-bar">
+          <div class="filter-item">
+            <input type="text" id="operatorName" class="table-input" placeholder="e.g. Maria S.">
+          </div>
+          <div class="filter-item">
+            <select id="lineSelect" class="dropdown">
+              <option value="Greenline" selected>Greenline</option>
+              <option value="Blueline">Blueline</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <select id="shiftSelect" class="dropdown">
+              <option value="Morning" selected>Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Night">Night</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <input type="date" id="checkDate" class="table-input" value="2026-06-10">
+          </div>
+        </div>
+
+        <form class="checklist-items" id="checklistForm" onsubmit="event.preventDefault();">
+
+          <h3 class="section-title">Line checks</h3>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="pump_filter_check">
+            <span class="checklist-text">Check pumps and filters (flow OK)</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="flume_level_check">
+            <span class="checklist-text">Is flume level correct?</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="chlorine_check">
+            <span class="checklist-text">Is the chlorine in the flume correct? (target p.p.m.)</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="dosing_roller_check">
+            <span class="checklist-text">Dosing roller: clean and turning</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="elevator_check">
+            <span class="checklist-text">Elevator: running and no abnormal noise</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="hypercide_check">
+            <span class="checklist-text">Hypercide: running and spraying correctly</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="flooder_curtains_check">
+            <span class="checklist-text">Flooder curtains: opening/closing and coverage</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="dosing_screen_check">
+            <span class="checklist-text">Dosing screen: operating (no blockage)</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="chemical_cylinders_check">
+            <span class="checklist-text">Chemical cylinders: correct product and sufficient level</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="fruit_movement_check">
+            <span class="checklist-text">Fruit movement: safe through the tunnels</span>
+          </label>
+
+          <h3 class="section-title">Faults & safety</h3>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="guards_interlocks_ok">
+            <span class="checklist-text">Guards & interlocks OK</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="alarms_ok">
+            <span class="checklist-text">No active alarms / E-stops</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="leaks_ok">
+            <span class="checklist-text">No leaks (water/chemical/oil)</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="rollers_belts_ok">
+            <span class="checklist-text">Belts/rollers OK (no slipping)</span>
+          </label>
+
+          <label class="checklist-row">
+            <input type="checkbox" name="sensors_ok">
+            <span class="checklist-text">Sensors OK (photoeyes/level sensors)</span>
+          </label>
+
+          <textarea id="checklistNotes" class="textarea" placeholder="Notes: faults found, actions taken, corrective maintenance, follow-up..."></textarea>
+
+          <!-- Signature Line Component -->
+          <h3 class="section-title">Operator Verification & Digital Signature</h3>
+          <div class="signature-box">
+            <div class="signature-header">
+              <span class="signature-label">✍️ Operator Signature (sign below using finger, stylus, or mouse):</span>
+              <button type="button" class="btn-clear-sig" onclick="clearSignature()">Clear Signature</button>
+            </div>
+            <div class="signature-canvas-wrap">
+              <canvas id="signaturePad" width="600" height="140"></canvas>
+              <div class="signature-baseline">Sign on line ✕</div>
+            </div>
+          </div>
+
+          <!-- Control triggers layout -->
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" onclick="saveChecklist()">✓ Save Checklist</button>
+            <button type="button" class="btn" onclick="resetForm()">Clear Form</button>
+          </div>
+
+          <div class="footer-note" id="storageStatus">Checklist history will load from Supabase.</div>
+
+        </form>
+
+        <!-- Operational Data History Grid View -->
+        <div class="history-section">
+          <div class="history-top-bar">
+            <h3 class="section-title" style="margin: 0;">Saved Historical Logs (<span id="historyCount">0</span>)</h3>
+            <div class="history-filter-row">
+              <div class="filter-date-group">
+                <label for="historyDayFilter">Filter Day:</label>
+                <input type="date" id="historyDayFilter" class="table-input" style="padding: 0.4rem 0.6rem; width: auto; font-size: 0.85rem;" onchange="renderHistory()">
+              </div>
+              <button type="button" class="btn btn-pdf-day" onclick="downloadDailyPDF()">📥 Download Day PDF</button>
+              <button type="button" class="btn btn-show-all" onclick="clearDayFilter()">Show All Days</button>
+            </div>
+          </div>
+          <div class="history-list" id="historyLogContainer"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'unipack_checklists';
+    const SUPABASE_STATE_KEY = 'line_checklists';
+    let checklistHistory = [];
+    let checklistHistoryLoaded = false;
+
+    const CHECKLIST_LABELS = {
+      pump_filter_check: 'Check pumps and filters (flow OK)',
+      flume_level_check: 'Is flume level correct?',
+      chlorine_check: 'Is the chlorine in the flume correct? (target p.p.m.)',
+      dosing_roller_check: 'Dosing roller: clean and turning',
+      elevator_check: 'Elevator: running and no abnormal noise',
+      hypercide_check: 'Hypercide: running and spraying correctly',
+      flooder_curtains_check: 'Flooder curtains: opening/closing and coverage',
+      dosing_screen_check: 'Dosing screen: operating (no blockage)',
+      chemical_cylinders_check: 'Chemical cylinders: correct product and sufficient level',
+      fruit_movement_check: 'Fruit movement: safe through the tunnels',
+      guards_interlocks_ok: 'Guards & interlocks OK',
+      alarms_ok: 'No active alarms / E-stops',
+      leaks_ok: 'No leaks (water/chemical/oil)',
+      rollers_belts_ok: 'Belts/rollers OK (no slipping)',
+      sensors_ok: 'Sensors OK (photoeyes/level sensors)'
+    };
+
+    // Signature Pad State
+    let isDrawing = false;
+    let hasSignature = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signaturePad');
+      if (!canvas) return;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        let clientX, clientY;
+        if (e.touches && e.touches.length > 0) {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        } else {
+          clientX = e.clientX;
+          clientY = e.clientY;
+        }
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function startDrawing(e) {
+        if (e.cancelable) e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+      }
+
+      function draw(e) {
+        if (!isDrawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#38bdf8'; // vibrant ink cyan/blue
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+
+        lastX = pos.x;
+        lastY = pos.y;
+        hasSignature = true;
+      }
+
+      function stopDrawing() {
+        isDrawing = false;
+      }
+
+      canvas.addEventListener('mousedown', startDrawing);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDrawing);
+      canvas.addEventListener('mouseleave', stopDrawing);
+
+      canvas.addEventListener('touchstart', startDrawing, { passive: false });
+      canvas.addEventListener('touchmove', draw, { passive: false });
+      canvas.addEventListener('touchend', stopDrawing);
+      canvas.addEventListener('touchcancel', stopDrawing);
+    }
+
+    function clearSignature() {
+      const canvas = document.getElementById('signaturePad');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+    }
+
+    // System execution pipeline initialization
+    window.onload = async function() {
+      const today = new Date().toISOString().split('T')[0];
+
+      // Set inspection date to today if empty or default
+      const dateEl = document.getElementById('checkDate');
+      if (dateEl && !dateEl.value) {
+        dateEl.value = today;
+      }
+
+      // Initialize Day filter for history
+      const filterEl = document.getElementById('historyDayFilter');
+      if (filterEl && !filterEl.value) {
+        filterEl.value = today;
+      }
+
+      // Pre-fill operator if logged in
+      try {
+        const session = JSON.parse(localStorage.getItem('packhouseSession') || '{}');
+        const operatorEl = document.getElementById('operatorName');
+        if (operatorEl && !operatorEl.value && (session.username || session.name || session.email)) {
+          operatorEl.value = session.username || session.name || session.email;
+        }
+      } catch (e) {}
+
+      initSignaturePad();
+      const container = document.getElementById('historyLogContainer');
+      if (container) container.innerHTML = '<div style="color: #9CA3AF; font-size: 0.9rem; padding: 1rem 0;">Loading checklist history from Supabase…</div>';
+      try {
+        const result = await window.maintenanceRecords.load(SUPABASE_STATE_KEY, STORAGE_KEY);
+        checklistHistory = result.records;
+        checklistHistoryLoaded = true;
+        if (result.warning) setChecklistStorageStatus(result.warning, '#f59e0b');
+        renderHistory();
+      } catch (error) {
+        console.error('Could not load checklist history from Supabase:', error);
+        setChecklistStorageStatus(`Could not load checklist history from Supabase: ${error.message}`, '#ef4444');
+        if (container) container.innerHTML = '<div style="color: #f87171; font-size: 0.9rem; padding: 1rem 0;">Checklist history could not be loaded from Supabase. Refresh and try again.</div>';
+      }
+    };
+
+    function setChecklistStorageStatus(message, color) {
+      const statusEl = document.getElementById('storageStatus');
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.style.color = color;
+    }
+
+    async function saveChecklist() {
+      if (!checklistHistoryLoaded) {
+        setChecklistStorageStatus('Checklist history has not loaded from Supabase; refresh before saving.', '#ef4444');
+        return;
+      }
+
+      const operator = document.getElementById('operatorName').value.trim() || 'Anonymous';
+      const line = document.getElementById('lineSelect').value;
+      const shift = document.getElementById('shiftSelect').value;
+      const date = document.getElementById('checkDate').value;
+      const notes = document.getElementById('checklistNotes').value;
+
+      // Extract all current template input nodes automatically
+      const checkboxes = document.querySelectorAll('#checklistForm input[type="checkbox"]');
+      let checklistState = {};
+      let totalChecked = 0;
+
+      checkboxes.forEach(cb => {
+        checklistState[cb.name] = cb.checked;
+        if (cb.checked) totalChecked++;
+      });
+
+      // Capture signature if drawn
+      let signatureData = null;
+      if (hasSignature) {
+        const canvas = document.getElementById('signaturePad');
+        if (canvas) {
+          signatureData = canvas.toDataURL('image/png');
+        }
+      }
+
+      const checklistRecord = {
+        id: 'chk_' + Date.now(),
+        timestamp: new Date().toLocaleString(),
+        meta: { operator, line, shift, date },
+        checks: checklistState,
+        completion: `${totalChecked}/${checkboxes.length}`,
+        passedCount: totalChecked,
+        totalCount: checkboxes.length,
+        notes: notes,
+        signature: signatureData
+      };
+
+      const updatedHistory = [checklistRecord, ...checklistHistory];
+      try {
+        await window.maintenanceRecords.save(SUPABASE_STATE_KEY, STORAGE_KEY, updatedHistory);
+        checklistHistory = updatedHistory;
+        setChecklistStorageStatus('✓ Checklist and signature saved to Supabase.', '#10b981');
+        setTimeout(() => {
+          setChecklistStorageStatus('Checklist history is synced with Supabase.', '#9CA3AF');
+        }, 3500);
+      } catch (error) {
+        console.error('Could not save checklist to Supabase:', error);
+        setChecklistStorageStatus(`Checklist was not saved: ${error.message}`, '#ef4444');
+        return;
+      }
+
+      clearSignature();
+      renderHistory();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function clearDayFilter() {
+      const filterEl = document.getElementById('historyDayFilter');
+      if (filterEl) filterEl.value = '';
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyLogContainer');
+      const counter = document.getElementById('historyCount');
+      const filterEl = document.getElementById('historyDayFilter');
+      if (!container) return;
+
+      const allHistory = checklistHistory;
+
+      const activeDateFilter = filterEl ? filterEl.value : '';
+      let displayHistory = allHistory;
+
+      if (activeDateFilter) {
+        displayHistory = allHistory.filter(item => item.meta && item.meta.date === activeDateFilter);
+      }
+
+      if (counter) {
+        if (activeDateFilter) {
+          counter.textContent = `${displayHistory.length} on ${activeDateFilter} (${allHistory.length} total)`;
+        } else {
+          counter.textContent = allHistory.length;
+        }
+      }
+
+      if (displayHistory.length === 0) {
+        if (activeDateFilter) {
+          container.innerHTML = `
+            <div style="color: #9CA3AF; font-size: 0.9rem; padding: 1.5rem 0; text-align: center;">
+              No saved checklist logs for <strong>${escapeHtml(activeDateFilter)}</strong>.
+              <br><button class="btn btn-show-all" style="margin-top: 8px;" onclick="clearDayFilter()">Show All Saved Dates</button>
+            </div>`;
+        } else {
+          container.innerHTML = '<div style="color: #9CA3AF; font-size: 0.9rem; padding: 1rem 0;">No saved checklist logs yet.</div>';
+        }
+        return;
+      }
+
+      container.innerHTML = displayHistory.map(item => {
+        const passed = item.passedCount ?? parseInt((item.completion || '').split('/')[0]) ?? 0;
+        const total = item.totalCount ?? parseInt((item.completion || '').split('/')[1]) ?? 15;
+        const isFull = passed === total && total > 0;
+        const scoreClass = isFull ? 'score-full' : 'score-partial';
+
+        return `
+          <div class="history-card"> 
+            <div class="history-main"> 
+              <div class="history-header-line">
+                <strong>${escapeHtml(item.meta.date)} — ${escapeHtml(item.meta.line)}</strong> 
+                <span class="pill-shift">(${escapeHtml(item.meta.shift)} Shift)</span> 
+                <span class="pill-score ${scoreClass}">Score: ${escapeHtml(item.completion)} Passed</span>
+              </div>
+              <div class="history-meta-line"> 
+                Operator: <strong style="color: #fff;">${escapeHtml(item.meta.operator)}</strong> · Logged: ${escapeHtml(item.timestamp || '—')}
+              </div> 
+              ${item.notes ? `
+                <div class="history-notes-line">
+                  <strong>Notes:</strong> ${escapeHtml(item.notes)}
+                </div>
+              ` : ''}
+              ${item.signature ? `
+                <div class="history-sig-preview">
+                  <span class="sig-tag">✍️ Signed:</span>
+                  <img src="${item.signature}" alt="Operator Signature" class="sig-thumb">
+                </div>
+              ` : '<div class="history-no-sig">No signature recorded</div>'}
+            </div> 
+            <div class="history-actions">
+              <button class="btn btn-card-pdf" type="button" onclick="downloadSinglePDF('${escapeHtml(item.id)}')">📄 PDF</button>
+              <button class="btn btn-card-del" type="button" onclick="deleteRecord('${escapeHtml(item.id)}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm("Are you sure you want to delete this log entry?")) return;
+      if (!checklistHistoryLoaded) {
+        setChecklistStorageStatus('Checklist history has not loaded from Supabase; refresh before deleting.', '#ef4444');
+        return;
+      }
+      const previousHistory = checklistHistory;
+      const updatedHistory = checklistHistory.filter(item => item.id !== id);
+      try {
+        await window.maintenanceRecords.save(SUPABASE_STATE_KEY, STORAGE_KEY, updatedHistory);
+        checklistHistory = updatedHistory;
+        renderHistory();
+      } catch (error) {
+        console.error('Could not delete checklist history record from Supabase:', error);
+        checklistHistory = previousHistory;
+        setChecklistStorageStatus(`Checklist record was not deleted: ${error.message}`, '#ef4444');
+      }
+    }
+
+    function resetForm() {
+      if (confirm("Clear all inputs? This cannot be undone.")) {
+        document.getElementById('checklistForm').reset();
+        const notes = document.getElementById('checklistNotes');
+        if (notes) notes.value = '';
+        clearSignature();
+      }
+    }
+
+    // PDF Print / Export Pipeline
+    function printHtmlDocument(title, bodyContent) {
+      let iframe = document.getElementById('printPdfIframe');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = 'printPdfIframe';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+      }
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>${title}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 12mm 14mm 14mm 14mm;
+            }
+            * { box-sizing: border-box; }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+              color: #0f172a;
+              background: #fff;
+              margin: 0;
+              padding: 0;
+              font-size: 9.5pt;
+              line-height: 1.35;
+            }
+            .pdf-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              border-bottom: 2px solid #0284c7;
+              padding-bottom: 10px;
+              margin-bottom: 14px;
+            }
+            .pdf-brand {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+            }
+            .pdf-logo {
+              width: 44px;
+              height: 44px;
+              object-fit: cover;
+              border-radius: 6px;
+            }
+            .pdf-brand-text h1 {
+              margin: 0;
+              font-size: 14pt;
+              color: #0f172a;
+              letter-spacing: 0.5px;
+              text-transform: uppercase;
+            }
+            .pdf-brand-text p {
+              margin: 2px 0 0;
+              color: #64748b;
+              font-size: 8pt;
+            }
+            .pdf-report-tag {
+              text-align: right;
+            }
+            .pdf-tag-title {
+              display: block;
+              font-weight: 700;
+              font-size: 9.5pt;
+              color: #0284c7;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            }
+            .pdf-tag-date {
+              font-size: 8pt;
+              color: #64748b;
+            }
+            .inspection-card {
+              border: 1px solid #cbd5e1;
+              border-radius: 6px;
+              padding: 12px;
+              margin-bottom: 16px;
+              page-break-inside: avoid;
+            }
+            .inspection-meta-bar {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              background: #f1f5f9;
+              padding: 6px 10px;
+              border-radius: 5px;
+              margin-bottom: 10px;
+              font-size: 9pt;
+            }
+            .meta-left {
+              display: flex;
+              gap: 12px;
+              align-items: center;
+            }
+            .pill-badge {
+              display: inline-block;
+              padding: 2px 8px;
+              border-radius: 999px;
+              font-weight: 700;
+              font-size: 8pt;
+            }
+            .badge-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+            .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+            .section-heading {
+              font-size: 8.5pt;
+              font-weight: 700;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              color: #475569;
+              margin: 8px 0 4px;
+              border-bottom: 1px solid #e2e8f0;
+              padding-bottom: 3px;
+            }
+            .items-grid {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 4px 10px;
+              margin-bottom: 8px;
+            }
+            .check-item {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              padding: 3px 6px;
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 4px;
+              font-size: 8pt;
+            }
+            .status-pass {
+              color: #16a34a;
+              font-weight: 700;
+              font-size: 7.5pt;
+            }
+            .status-fail {
+              color: #dc2626;
+              font-weight: 700;
+              font-size: 7.5pt;
+            }
+            .notes-box {
+              background: #fafafa;
+              border: 1px solid #e2e8f0;
+              border-left: 3px solid #0284c7;
+              padding: 6px 10px;
+              border-radius: 4px;
+              margin-top: 8px;
+              font-size: 8.5pt;
+            }
+            .signoff-box {
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-end;
+              margin-top: 10px;
+              padding-top: 8px;
+              border-top: 1px dashed #cbd5e1;
+            }
+            .sign-left {
+              font-size: 8pt;
+              color: #64748b;
+            }
+            .sign-right {
+              text-align: right;
+            }
+            .sign-image {
+              max-height: 48px;
+              max-width: 180px;
+              object-fit: contain;
+              border-bottom: 1px solid #0f172a;
+              padding-bottom: 2px;
+              background: #fff;
+            }
+            .sign-caption {
+              display: block;
+              font-size: 7.5pt;
+              color: #64748b;
+              margin-top: 2px;
+            }
+            .pdf-footer {
+              text-align: center;
+              font-size: 7.5pt;
+              color: #94a3b8;
+              border-top: 1px solid #e2e8f0;
+              padding-top: 8px;
+              margin-top: 18px;
+            }
+          </style>
+        </head>
+        <body>
+          ${bodyContent}
+        </body>
+        </html>
+      `);
+      doc.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 400);
+    }
+
+    function buildInspectionHtml(item, index) {
+      const lineChecksKeys = [
+        'pump_filter_check', 'flume_level_check', 'chlorine_check',
+        'dosing_roller_check', 'elevator_check', 'hypercide_check',
+        'flooder_curtains_check', 'dosing_screen_check', 'chemical_cylinders_check',
+        'fruit_movement_check'
+      ];
+
+      const faultsKeys = [
+        'guards_interlocks_ok', 'alarms_ok', 'leaks_ok',
+        'rollers_belts_ok', 'sensors_ok'
+      ];
+
+      const checks = item.checks || {};
+      const passed = item.passedCount ?? parseInt((item.completion || '').split('/')[0]) ?? 0;
+      const total = item.totalCount ?? parseInt((item.completion || '').split('/')[1]) ?? 15;
+      const badgeClass = passed === total ? 'badge-green' : 'badge-amber';
+
+      const renderGrid = (keys) => keys.map(key => {
+        const isChecked = !!checks[key];
+        const statusHtml = isChecked
+          ? '<span class="status-pass">✓ PASS</span>'
+          : '<span class="status-fail">✗ FAULT</span>';
+        const label = CHECKLIST_LABELS[key] || key;
+        return `
+          <div class="check-item">
+            <span>${escapeHtml(label)}</span>
+            ${statusHtml}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="inspection-card">
+          <div class="inspection-meta-bar">
+            <div class="meta-left">
+              <strong>#${index + 1} ${escapeHtml(item.meta.line)}</strong>
+              <span>Shift: <strong>${escapeHtml(item.meta.shift)}</strong></span>
+              <span>Operator: <strong>${escapeHtml(item.meta.operator)}</strong></span>
+            </div>
+            <div>
+              <span class="pill-badge ${badgeClass}">${escapeHtml(item.completion)} Passed</span>
+            </div>
+          </div>
+
+          <div class="section-heading">Line Checks (10 Items)</div>
+          <div class="items-grid">
+            ${renderGrid(lineChecksKeys)}
+          </div>
+
+          <div class="section-heading">Faults & Safety Verification (5 Items)</div>
+          <div class="items-grid">
+            ${renderGrid(faultsKeys)}
+          </div>
+
+          ${item.notes ? `
+            <div class="notes-box">
+              <strong>Notes / Corrective Maintenance:</strong> ${escapeHtml(item.notes)}
+            </div>
+          ` : ''}
+
+          <div class="signoff-box">
+            <div class="sign-left">
+              Logged: <strong>${escapeHtml(item.timestamp || '—')}</strong><br>
+              Inspection Record ID: <code>${escapeHtml(item.id)}</code>
+            </div>
+            <div class="sign-right">
+              ${item.signature ? `
+                <img src="${item.signature}" alt="Operator Signature" class="sign-image">
+                <span class="sign-caption">Verified & Signed by: ${escapeHtml(item.meta.operator)}</span>
+              ` : `
+                <div style="font-size: 8pt; color: #94a3b8; font-style: italic; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; min-width: 140px;">
+                  No Signature Recorded
+                </div>
+                <span class="sign-caption">Operator: ${escapeHtml(item.meta.operator)}</span>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadSinglePDF(id) {
+      let localHistory = [];
+      try {
+        localHistory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        localHistory = [];
+      }
+
+      const item = localHistory.find(i => i.id === id);
+      if (!item) {
+        alert('Checklist record not found.');
+        return;
+      }
+
+      const title = `Line-Check-${item.meta.date}-${item.meta.line}-${item.meta.shift}`;
+      const content = `
+        <div class="pdf-header">
+          <div class="pdf-brand">
+            <img src="../images/logonman.png" alt="Logo" class="pdf-logo">
+            <div class="pdf-brand-text">
+              <h1>Packhouse Operations</h1>
+              <p>Daily Pre-Operational Line Inspection & Equipment Safety Verification</p>
+            </div>
+          </div>
+          <div class="pdf-report-tag">
+            <span class="pdf-tag-title">Equipment Inspection Sheet</span>
+            <span class="pdf-tag-date">Date: ${escapeHtml(item.meta.date)}</span>
+          </div>
+        </div>
+
+        ${buildInspectionHtml(item, 0)}
+
+        <div class="pdf-footer">
+          Packhouse Operations Management System · Food Safety & Audit Compliance Record (BRCGS / HACCP) · Printed: ${new Date().toLocaleString()}
+        </div>
+      `;
+
+      printHtmlDocument(title, content);
+    }
+
+    function downloadDailyPDF() {
+      const filterEl = document.getElementById('historyDayFilter');
+      const checkDateEl = document.getElementById('checkDate');
+      const targetDate = (filterEl && filterEl.value) || (checkDateEl && checkDateEl.value) || new Date().toISOString().split('T')[0];
+
+      let localHistory = [];
+      try {
+        localHistory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        localHistory = [];
+      }
+
+      const dayRecords = localHistory.filter(i => i.meta && i.meta.date === targetDate);
+
+      if (dayRecords.length === 0) {
+        alert(`No checklist logs found for date: ${targetDate}.\nPlease select a date that has saved logs or save a checklist first.`);
+        return;
+      }
+
+      const totalPassed = dayRecords.reduce((acc, cur) => acc + (cur.passedCount || 0), 0);
+      const totalChecks = dayRecords.reduce((acc, cur) => acc + (cur.totalCount || 15), 0);
+      const rate = totalChecks > 0 ? Math.round((totalPassed / totalChecks) * 100) : 0;
+
+      const title = `Daily-Line-Checks-Report-${targetDate}`;
+      const content = `
+        <div class="pdf-header">
+          <div class="pdf-brand">
+            <img src="../images/logonman.png" alt="Logo" class="pdf-logo">
+            <div class="pdf-brand-text">
+              <h1>Packhouse Operations</h1>
+              <p>Consolidated Daily Line Inspection & Safety Audit Report</p>
+            </div>
+          </div>
+          <div class="pdf-report-tag">
+            <span class="pdf-tag-title">Daily Line Checks Report</span>
+            <span class="pdf-tag-date">Inspection Date: ${escapeHtml(targetDate)}</span>
+          </div>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; font-size: 8.5pt;">
+          <div>Inspection Date: <strong>${escapeHtml(targetDate)}</strong></div>
+          <div>Total Runs Inspected: <strong>${dayRecords.length}</strong></div>
+          <div>Total Points Passed: <strong>${totalPassed} / ${totalChecks} (${rate}%)</strong></div>
+        </div>
+
+        ${dayRecords.map((item, idx) => buildInspectionHtml(item, idx)).join('')}
+
+        <div class="pdf-footer">
+          Packhouse Operations Management System · Food Safety & Audit Compliance Record (BRCGS / HACCP) · Printed: ${new Date().toLocaleString()}
+        </div>
+      `;
+
+      printHtmlDocument(title, content);
+    }
+
+    // Dropdown toggles in sidebar
+    document.querySelectorAll('.nav-dropdown').forEach((dropdown) => {
+      const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', () => {
+        dropdown.classList.toggle('open');
+        const isOpen = dropdown.classList.contains('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Packhouse OPS · Degreening</title>
+  <link rel="stylesheet" href="../CSS/degreening.css">
+  <link rel="icon" type="image/png" href="../images/logonman.png">
+
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="navbar-container">
+      <div class="navbar-logo">
+        <img src="../images/logonman.png" alt="" class="logo-img">
+        <span>PACKHOUSE OPS</span>
+      </div>
+    <div class="navbar-menu">
+        <span class="username" data-auth-name>Loading user…</span>
+      <button class="btn-logout" onclick="location.href='index.html'">Main dashboard</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── LAYOUT ── -->
+<div class="dashboard-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-menu">
+      <button class="menu-item" onclick="location.href='index.html'"><span class="icon">📊</span> Dashboard</button>
+      <button class="menu-item active"><span class="icon">🌿</span> Degreening</button>
+
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>🌿 Degreening Management</h1>
+      <p>Monitor and manage all degreening rooms — ethylene levels, temperature, humidity and Bin status.</p>
+      <div class="header-actions">
+        <button class="btn-add" onclick="openModal()">＋ Load Room</button>
+        <button class="btn-secondary" onclick="refreshAll()">⟳ Refresh All</button>
+        <span id="last-refresh" style="font-size:0.78rem;color:var(--text-muted);">Last refreshed: just now</span>
+      </div>
+    </div>
+
+    <!-- KPI Summary -->
+    <div class="kpi-row" id="kpi-row"></div>
+
+    <!-- Room Cards -->
+    <div class="dg-grid" id="room-grid"></div>
+
+    <!-- Event Log -->
+    <div class="log-panel">
+      <h2>📋 Event Log</h2>
+      <ul class="log-list" id="event-log"></ul>
+    </div>
+
+    <!-- History Table -->
+    <div class="section">
+      <h2>📁 Completed Runs – Last 7 Days</h2>
+      <div class="table-container">
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Variety</th>
+              <th>Bins</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Duration (h)</th>
+              <th>Avg Eth (ppm)</th>
+              <th>Avg Temp (°C)</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── ADD / LOAD ROOM MODAL ── -->
+<div class="modal-backdrop" id="modal" onclick="handleBackdropClick(event)">
+  <div class="modal-box">
+    <h2>🌿 Load Degreening Room</h2>
+    <div class="modal-form-grid">
+      <div>
+        <label class="modal-label">Room</label>
+        <select class="dropdown" id="m-room">
+          <option>Room 1</option><option>Room 2</option>
+          <option>Room 3</option><option>Room 4</option>
+          <option>Room 5</option><option>Room 6</option>
+        </select>
+      </div>
+      <div>
+        <label class="modal-label">Variety</label>
+        <select class="dropdown" id="m-variety">
+          <option>Navel</option><option>Valencia</option>
+          <option>Lemon</option><option>Clementine</option>
+          <option>Grapefruit</option><option>Mandarin</option>
+        </select>
+      </div>
+      <div>
+        <label class="modal-label">No. of Bins</label>
+        <input class="table-input" id="m-bins" type="number" min="1" max="40" placeholder="e.g. 18" />
+      </div>
+      <div>
+        <label class="modal-label">Target Eth. (ppm)</label>
+        <input class="table-input" id="m-eth-target" type="number" placeholder="e.g. 5" />
+      </div>
+      <div>
+        <label class="modal-label">Target Temp (°C)</label>
+        <input class="table-input" id="m-temp-target" type="number" placeholder="e.g. 22" />
+      </div>
+      <div>
+        <label class="modal-label">Target RH (%)</label>
+        <input class="table-input" id="m-rh-target" type="number" placeholder="e.g. 92" />
+      </div>
+      <div>
+        <label class="modal-label">Planned Duration (h)</label>
+        <input class="table-input" id="m-duration" type="number" placeholder="e.g. 48" />
+      </div>
+      <div>
+        <label class="modal-label">Grower / PUC</label>
+        <input class="table-input" id="m-grower" type="text" placeholder="e.g. Smith Farms" />
+      </div>
+      <div class="full">
+        <label class="modal-label">Notes</label>
+        <input class="table-input" id="m-notes" type="text" placeholder="Optional notes..." />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:0.6rem 1.5rem;" onclick="loadRoom()">Start Degreening</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   DATA MODEL
+───────────────────────────────────────────── */
+const rooms = [];
+
+function makeRoom(name,variety,bins,ethTarget,tempTarget,rhTarget,duration,grower,startTime) {
+  return {
+    id: crypto.randomUUID(),
+    name, variety, bins, ethTarget, tempTarget, rhTarget, duration, grower,
+    startTime,
+    status: 'Running',  // Running | Idle | Warning | Complete
+    eth: null,
+    temp: null,
+    rh: null,
+    co2: null,
+    palletRows: []
+  };
+}
+
+/* ─────────────────────────────────────────────
+   RENDER
+───────────────────────────────────────────── */
+function render() {
+  renderKPIs();
+  renderRooms();
+  renderHistory();
+}
+
+function renderKPIs() {
+  const running  = rooms.filter(r=>r.status==='Running').length;
+  const warning  = rooms.filter(r=>r.status==='Warning').length;
+  const complete = rooms.filter(r=>r.status==='Complete').length;
+  const totalBins = rooms.reduce((s,r)=>s+r.bins,0);
+  const temperatureReadings = rooms.map(r=>r.temp).filter(Number.isFinite);
+  const humidityReadings = rooms.map(r=>r.rh).filter(Number.isFinite);
+  const average = readings => readings.length
+    ? (readings.reduce((sum, value) => sum + value, 0) / readings.length).toFixed(1)
+    : '—';
+
+  const kpis = [
+    { icon:'🌿', label:'Active Rooms',      value: running,       color:'good' },
+    { icon:'⚠️',  label:'Rooms with Alerts', value: warning,       color: warning>0?'warn':'good' },
+    { icon:'✅', label:'Completed Today',    value: complete,      color:'good' },
+    { icon:'📦', label:'Total Bins',      value: totalBins,  color:'good' },
+    { icon:'🌡️', label:'Avg Temp (°C)',       value: temperatureReadings.length ? `${average(temperatureReadings)}°` : '—', color:'good' },
+    { icon:'💧', label:'Avg RH (%)',          value: humidityReadings.length ? `${average(humidityReadings)}%` : '—', color:'good' },
+  ];
+
+  document.getElementById('kpi-row').innerHTML = kpis.map(k=>`
+    <div class="stat-card">
+      <div class="stat-icon">${k.icon}</div>
+      <div class="stat-content">
+        <h3>${k.label}</h3>
+        <div class="stat-value">${k.value}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderRooms() {
+  const grid = document.getElementById('room-grid');
+  if (!rooms.length) {
+    grid.innerHTML = `<div class="placeholder" style="grid-column:1/-1">No rooms loaded — click <strong>Load Room</strong> to start.</div>`;
+    return;
+  }
+  grid.innerHTML = rooms.map(r => roomCard(r)).join('');
+}
+
+function roomCard(r) {
+  const elapsed = elapsedHours(r.startTime);
+  const progress = Math.min(elapsed / r.duration * 100, 100);
+  const remaining = Math.max(r.duration - elapsed, 0);
+
+  // ethylene bar
+  const ethPct = Number.isFinite(r.eth) ? Math.min(r.eth / 10 * 100, 100) : 0;
+  const ethClass = Number.isFinite(r.eth)
+    ? r.eth < 9 ? 'eth-ok' : 'eth-crit'
+    : '';
+
+  // status
+  const dotClass = { Running:'dot-running', Idle:'dot-idle', Warning:'dot-warning', Complete:'dot-complete' }[r.status];
+
+  // temp color
+  const tempColor = Number.isFinite(r.temp)
+    ? (r.temp < 18 || r.temp > 25) ? 'danger' : (r.temp < 20 || r.temp > 24) ? 'warn' : 'good'
+    : '';
+  const rhColor = Number.isFinite(r.rh) ? (r.rh < 85 ? 'warn' : 'good') : '';
+
+  return `
+  <div class="room-card" id="rc-${r.id}">
+    <div class="room-header">
+      <div class="room-title">
+        <span class="status-dot ${dotClass}"></span>
+        <span class="room-icon">🏠</span>
+        ${r.name}
+        <span style="font-size:0.75rem;color:var(--text-muted);font-weight:500;">&nbsp;· ${r.variety}</span>
+      </div>
+      <div style="display:flex;gap:0.4rem;">
+        <button class="btn-sm btn-warn-sm"   onclick="toggleStatus(${JSON.stringify(r.id)},'Warning')">⚠</button>
+        <button class="btn-sm btn-success-sm" onclick="toggleStatus(${JSON.stringify(r.id)},'Complete')">✔</button>
+        <button class="btn-sm btn-danger-sm"  onclick="removeRoom(${JSON.stringify(r.id)})">✕</button>
+      </div>
+    </div>
+
+    <div class="room-body">
+      <!-- Key metrics -->
+      <div class="room-metrics">
+        <div class="rm-stat">
+          <div class="rm-stat-label">Temp °C</div>
+          <div class="rm-stat-value ${tempColor}">${Number.isFinite(r.temp) ? r.temp : '—'}</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label">Eth. ppm</div>
+          <div class="rm-stat-value">${Number.isFinite(r.eth) ? r.eth : '—'}</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label">RH %</div>
+          <div class="rm-stat-value ${rhColor}">${Number.isFinite(r.rh) ? r.rh : '—'}</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label">CO₂ ppm</div>
+          <div class="rm-stat-value">${Number.isFinite(r.co2) ? r.co2 : '—'}</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label">Bins</div>
+          <div class="rm-stat-value">${r.bins}</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label">Elapsed h</div>
+          <div class="rm-stat-value">${elapsed.toFixed(1)}</div>
+        </div>
+      </div>
+
+      <!-- Ethylene bar -->
+      <div class="eth-bar-wrap">
+        <div class="eth-bar-label">
+          <span>Ethylene Level</span>
+          <span>${Number.isFinite(r.eth) ? `${r.eth} / ${r.ethTarget} ppm target` : 'No sensor reading'}</span>
+        </div>
+        <div class="eth-bar-track">
+          <div class="eth-bar-fill ${ethClass}" style="width:${ethPct}%"></div>
+        </div>
+      </div>
+
+      <!-- Duration progress -->
+      <div class="eth-bar-wrap">
+        <div class="eth-bar-label">
+          <span>Cycle Progress</span>
+          <span>${elapsed.toFixed(1)}h / ${r.duration}h</span>
+        </div>
+        <div class="eth-bar-track">
+          <div class="eth-bar-fill eth-ok" style="width:${progress}%"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="room-footer">
+        <span class="badge ${r.status==='Running'?'badge-success':r.status==='Warning'?'badge-warning':r.status==='Complete'?'badge-warning':'badge-danger'}">${r.status}</span>
+        <span class="badge badge-warning">${r.variety}</span>
+        <span style="font-size:0.75rem;color:var(--text-muted);">👤 ${r.grower}</span>
+        <span class="timer-chip">⏱ <span>${remaining.toFixed(1)}h</span> remaining</span>
+      </div>
+
+      <!--Bins mini-table -->
+      <div class="pallet-table-wrap">
+        <div class="pallet-table-title">Bins in Room (showing up to 6)</div>
+        <table>
+          <thead><tr><th>ID</th><th>Variety</th><th>Bins</th><th>Intake</th><th>Status</th></tr></thead>
+          <tbody>
+            ${r.palletRows.length ? r.palletRows.map(p=>`
+              <tr>
+                <td>${p.id}</td>
+                <td>${p.variety}</td>
+                <td>${p.bins}</td>
+                <td>${p.intake}</td>
+                <td><span class="badge ${p.status==='Ready'?'badge-success':'badge-warning'}">${p.status}</span></td>
+              </tr>`).join('') : '<tr><td colspan="5">No bin details recorded.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHistory() {
+  const historyBody = document.getElementById('history-body');
+  if (!historyBody) return;
+  if (!completedRuns.length) {
+    historyBody.innerHTML = '<tr><td colspan="9" class="history-empty">No completed degreening runs recorded.</td></tr>';
+    return;
+  }
+
+  historyBody.innerHTML = completedRuns.map(h=>`
+    <tr>
+      <td>${h.room}</td>
+      <td>${h.variety}</td>
+      <td>${h.bins}</td>
+      <td>${h.start}</td>
+      <td>${h.end}</td>
+      <td>${h.duration}</td>
+      <td>${h.avgEth}</td>
+      <td>${h.avgTemp}</td>
+      <td><span class="badge ${h.result==='Pass'?'badge-success':'badge-warning'}">${h.result}</span></td>
+    </tr>`).join('');
+}
+
+const completedRuns = [];
+
+/* ─────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────── */
+function elapsedHours(startTime) {
+  return (Date.now() - startTime) / 3600000;
+}
+
+function arcPath(value, max) {
+  // SVG arc for gauge ring (simple, not used inline but kept for future use)
+  const pct = Math.min(value / max, 1);
+  const angle = pct * 270 - 135;
+  return angle;
+}
+
+/* ─────────────────────────────────────────────
+   ACTIONS
+───────────────────────────────────────────── */
+function loadRoom() {
+  const name     = document.getElementById('m-room').value;
+  const variety  = document.getElementById('m-variety').value;
+  const bins     = Number(document.getElementById('m-bins').value);
+  const ethTarget= Number(document.getElementById('m-eth-target').value);
+  const temp     = Number(document.getElementById('m-temp-target').value);
+  const rh       = Number(document.getElementById('m-rh-target').value);
+  const duration = Number(document.getElementById('m-duration').value);
+  const grower   = document.getElementById('m-grower').value.trim();
+
+  if (!Number.isInteger(bins) || bins < 1 || bins > 40 ||
+      !Number.isFinite(ethTarget) || ethTarget <= 0 ||
+      !Number.isFinite(temp) || temp <= 0 ||
+      !Number.isFinite(rh) || rh <= 0 || rh > 100 ||
+      !Number.isFinite(duration) || duration <= 0 || !grower) {
+    addLog('Enter valid bin count, targets, duration, and grower before loading a room.', 'warn');
+    return;
+  }
+
+  // check if already loaded
+  if (rooms.find(r=>r.name===name && r.status==='Running')) {
+    addLog(`${name} is already running.`, 'warn');
+    closeModal();
+    return;
+  }
+
+  const r = makeRoom(name, variety, bins, ethTarget, temp, rh, duration, grower, Date.now());
+  rooms.push(r);
+  addLog(`${name} loaded with ${bins} bins of ${variety} (${grower}).`, 'success');
+  closeModal();
+  render();
+}
+
+function removeRoom(id) {
+  const idx = rooms.findIndex(r=>r.id===id);
+  if (idx >= 0) {
+    addLog(`${rooms[idx].name} removed from degreening.`, 'info');
+    rooms.splice(idx, 1);
+    render();
+  }
+}
+
+function toggleStatus(id, status) {
+  const r = rooms.find(r=>r.id===id);
+  if (r) {
+    r.status = status;
+    const labels = { Warning:'⚠️ Alert raised', Complete:'✅ Marked complete' };
+    addLog(`${r.name}: ${labels[status] || status}`, status==='Warning'?'warn':'success');
+    render();
+  }
+}
+
+function refreshAll() {
+  addLog('Refresh requested. Live room sensor data is not connected.', 'warn');
+  document.getElementById('last-refresh').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString('en-ZA');
+  render();
+}
+
+/* ─────────────────────────────────────────────
+   EVENT LOG
+───────────────────────────────────────────── */
+function addLog(msg, type='info') {
+  const list = document.getElementById('event-log');
+  const time = new Date().toLocaleTimeString('en-ZA');
+  const li = document.createElement('li');
+  li.className = `log-entry log-${type}`;
+  li.innerHTML = `<span class="log-time">${time}</span><span class="log-msg">${msg}</span>`;
+  list.prepend(li);
+  // cap at 50
+  while (list.children.length > 50) list.removeChild(list.lastChild);
+}
+
+/* ─────────────────────────────────────────────
+   MODAL
+───────────────────────────────────────────── */
+function openModal()  { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function handleBackdropClick(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+/* ─────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────── */
+render();
+addLog('Degreening dashboard ready. No room data is loaded.', 'info');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../JavaScript/supabase-config.js"></script>
+<script src="../JavaScript/supabase-auth.js"></script>
+</body>
+</html>
+

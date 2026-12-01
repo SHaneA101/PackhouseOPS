@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packhouse Ops - Diesel & Paraffin</title>
+  <script src="../JavaScript/supabase-config.js"></script><script src="../JavaScript/supabase-auth.js"></script>
+  <style>
+    :root {
+      --bg: #0b131e;
+      --panel: #0d2138;
+      --card: #121e2d;
+      --border: #1a2d42;
+      --cyan: #00f2ff;
+      --blue: #0088ff;
+      --muted: #64748b;
+      --text: #e0f2fe;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --danger: #ef4444;
+      --shadow: rgba(0, 0, 0, .25);
+    }
+    * { box-sizing: border-box; font-family: Segoe UI, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: 238px; flex: 0 0 238px; background: #0d1928; border-right: 1px solid var(--border); padding: 24px 14px; }
+    .brand { padding: 0 12px 24px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .brand strong { display: block; color: #fff; font-size: 1rem; letter-spacing: 1px; }
+    .brand span, .nav-title { color: var(--cyan); font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; }
+    .nav-title { color: var(--muted); padding: 0 12px 8px; font-size: .68rem; }
+    .nav-link, .nav-sub-link { display: block; color: #a9bbcf; text-decoration: none; padding: 10px 12px; border-radius: 6px; font-size: .84rem; margin-bottom: 3px; }
+    .nav-link:hover, .nav-link.active, .nav-sub-link:hover, .nav-sub-link.active { background: rgba(0,242,255,.1); color: var(--cyan); }
+    .nav-dropdown { margin-bottom: 4px; }
+    .nav-dropdown-toggle { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; color: #9fb0c4; cursor: pointer; padding: 11px 12px; border-radius: 6px; font-size: .85rem; text-align: left; }
+    .nav-dropdown-toggle:hover { background: rgba(0,242,255,.1); color: var(--cyan); }
+    .nav-submenu { display: none; list-style: none; padding: 0; margin: 6px 0 0 14px; }
+    .nav-dropdown.open .nav-submenu { display: block; }
+    .content { flex: 1; min-width: 0; padding: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+    h1, h2, p { margin-top: 0; } h1 { margin-bottom: 6px; color: #fff; font-size: 1.45rem; letter-spacing: 1px; text-transform: uppercase; } h2 { margin-bottom: 0; color: #fff; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; } .subtitle { color: var(--muted); font-size: .85rem; margin-bottom: 0; }
+    .badge { display: inline-flex; border-radius: 999px; padding: 8px 12px; background: rgba(14,165,233,.1); color: var(--cyan); border: 1px solid rgba(0,242,255,.4); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card, .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 25px var(--shadow); }
+    .stat-card { padding: 18px 16px; } .stat-card .label { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; } .stat-card strong { display: block; margin-top: 8px; font-size: 1.65rem; color: #fff; } .trend { margin-top: 8px; color: var(--green); font-size: .75rem; }
+    .panel { overflow: hidden; margin-bottom: 18px; } .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: rgba(0,242,255,.04); }
+    .tank-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 18px; }
+    .tank-card { background: #0d2138; border: 1px solid #245077; border-radius: 10px; padding: 16px; text-align: center; }
+    .tank-card h3 { margin: 0 0 2px; color: #fff; font-size: .9rem; } .tank-card p { margin: 0 0 12px; color: var(--muted); font-size: .72rem; }
+    .cylinder { position: relative; width: 116px; height: 190px; margin: 8px auto 14px; border: 2px solid rgba(224,242,254,.55); border-radius: 50px / 18px; overflow: hidden; background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.04) 30%, rgba(255,255,255,.12) 70%, rgba(0,0,0,.16)); box-shadow: inset 8px 0 14px rgba(255,255,255,.12), inset -10px 0 18px rgba(0,0,0,.2); }
+    .cylinder::before { content: ''; position: absolute; inset: -2px -2px auto; height: 34px; border: 2px solid rgba(255,255,255,.48); border-radius: 50%; background: rgba(255,255,255,.16); z-index: 2; }
+    .fill { position: absolute; inset: auto 0 0; height: 50%; background: linear-gradient(90deg, var(--fuel), color-mix(in srgb, var(--fuel), white 22%), var(--fuel)); transition: height .35s ease; }
+    .fill::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--fuel), white 18%); }
+    .tank-value { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; color: #fff; font-weight: 800; font-size: 1.1rem; text-shadow: 0 2px 4px #0b131e; }
+    .tank-reading { color: #fff; font-weight: 700; font-size: .9rem; } .tank-reading small { color: var(--muted); font-weight: 400; }
+    .tank-reset { margin-top: 12px; padding: 7px 10px; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); color: #ff9baa; font-size: .72rem; }
+    .manager-only { display: none; }
+    .tank-reset:hover { background: rgba(239,68,68,.22); }
+    .tank-form, .transfer-form, .usage-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; } label { color: #a9bbcf; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; } input, select { width: 100%; background: #0b131e; border: 1px solid var(--border); border-radius: 7px; color: #fff; padding: 10px 11px; font-size: .9rem; } input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,242,255,.14); }
+    .btn-row { display: flex; justify-content: flex-end; gap: 10px; padding: 0 18px 18px; } button { border: 0; border-radius: 7px; padding: 10px 14px; font-weight: 700; cursor: pointer; } .primary { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #02131a; } .secondary { background: #102a46; border: 1px solid var(--border); color: #fff; }
+    .table-wrap { overflow-x: auto; padding: 18px; } table { width: 100%; border-collapse: collapse; font-size: .88rem; } th, td { padding: 11px 8px; border-bottom: 1px solid var(--border); text-align: left; } th { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; } td { color: #dfeaf8; } .delete-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; color: var(--danger); background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); font-size: 1rem; }
+    .empty { color: var(--muted); text-align: center; padding: 24px 12px; } .hidden { display: none; }
+    .modal-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(2, 8, 15, .78); z-index: 10; }
+    .modal-backdrop.hidden { display: none; }
+    .modal { width: min(100%, 420px); background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 50px #000b; padding: 22px; }
+    .modal h2 { margin: 0 0 8px; } .modal p { color: var(--muted); font-size: .84rem; margin: 0 0 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-error { min-height: 18px; margin-top: 10px; color: #ff9baa; font-size: .78rem; }
+    @media (max-width: 1100px) { .tank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tank-form, .transfer-form, .usage-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 800px) { .app { display: block; } .sidebar { width: 100%; padding: 16px 12px; border-right: 0; border-bottom: 1px solid var(--border); } .content { padding: 16px; } .tank-grid, .stats-grid, .tank-form, .transfer-form, .usage-form { grid-template-columns: 1fr; } .page-header { align-items: flex-start; flex-direction: column; } }
+  </style>
+  <link rel="stylesheet" href="../CSS/modal-theme.css">
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><strong>PACKHOUSE OPS</strong><span>Live Packhouse control</span></div>
+      <div class="nav-title">Navigation</div>
+      <a class="nav-link" href="index.html">▦ Dashboard</a>
+      <div class="nav-dropdown open">
+        <button class="nav-dropdown-toggle" type="button"><span>♧ Farmers</span><span>›</span></button>
+        <ul class="nav-submenu"><li><a class="nav-sub-link" href="farmerdashboard.html">• Farmer Dashboard</a></li><li><a class="nav-sub-link" href="reports.html">• Communications</a></li></ul>
+      </div>
+      <div class="nav-dropdown open">
+        <button class="nav-dropdown-toggle" type="button"><span>⚙ Maintenance</span><span>›</span></button>
+        <ul class="nav-submenu"><li><a class="nav-sub-link" href="maf-rhoda-sizer-greenline.html">• Greenline Sizer</a></li><li><a class="nav-sub-link" href="greenline-infeed.html">• Greenline Infeed</a></li><li><a class="nav-sub-link" href="blueline-infeed.html">• Blueline Infeed</a></li><li><a class="nav-sub-link" href="blueline-sizer.html">• Blueline Sizer</a></li></ul>
+      </div>
+      <div class="nav-dropdown open">
+        <button class="nav-dropdown-toggle" type="button"><span>📦 Packing Material</span><span>›</span></button>
+        <ul class="nav-submenu"><li><a class="nav-sub-link" href="packing-material.html">• Stock Dashboard</a></li></ul>
+      </div>
+      <div class="nav-dropdown open">
+        <button class="nav-dropdown-toggle active" type="button"><span>⛽ Fuel</span><span>›</span></button>
+        <ul class="nav-submenu"><li><a class="nav-sub-link active" href="diesel-dashboard.html">• Diesel Dashboard</a></li></ul>
+      </div>
+      <a class="nav-link" href="history.html">▤ History</a>
+    </aside>
+
+    <main class="content">
+      <header class="page-header"><div><h1>Diesel & Paraffin</h1><p class="subtitle">Fuel levels, subtanks, and daily production usage</p></div><span class="badge">Live fuel stock</span></header>
+      <section class="stats-grid">
+        <div class="stat-card"><div class="label">Diesel total</div><strong id="dieselTotal">0 L</strong><div class="trend" id="dieselTrend">Main tank + subtanks</div></div>
+        <div class="stat-card"><div class="label">Paraffin total</div><strong id="paraffinTotal">0 L</strong><div class="trend" id="paraffinTrend">Main tank + subtanks</div></div>
+        <div class="stat-card"><div class="label">Used today</div><strong id="usedToday">0 L</strong><div class="trend">Production usage</div></div>
+        <div class="stat-card"><div class="label">Usage this month</div><strong id="usedMonth">0 L</strong><div class="trend">Production usage</div></div>
+      </section>
+
+      <section class="panel"><div class="panel-header"><h2>Main tanks and subtanks</h2><div><span class="badge">Cylinder volume view</span><button id="resetAllTanks" class="tank-reset manager-only" type="button">Reset all fuel tanks</button></div></div><div class="tank-grid" id="tankGrid"></div></section>
+
+      <section class="panel"><div class="panel-header"><h2>Update main tank levels</h2><span class="badge">Diesel and paraffin only</span></div><div class="tank-form"><div class="field"><label for="tankSelect">Main tank</label><select id="tankSelect"></select></div><div class="field"><label for="tankCapacity">Capacity (L)</label><input id="tankCapacity" type="number" min="0" step="1" /></div><div class="field"><label for="tankLevel">Current level (L)</label><input id="tankLevel" type="number" min="0" step="1" /></div><div class="field"><label for="tankDate">Reading date</label><input id="tankDate" type="date" /></div></div><div class="btn-row"><button id="saveTank" class="primary" type="button">Save main tank reading</button></div></section>
+
+      <section class="panel"><div class="panel-header"><h2>Fill subtanks from main tanks</h2><span class="badge">Deducts and adds fuel</span></div><div class="transfer-form"><div class="field"><label for="transferFuel">Fuel</label><select id="transferFuel"><option value="Diesel">Diesel</option><option value="Paraffin">Paraffin</option></select></div><div class="field"><label for="transferSubtank">Subtank</label><select id="transferSubtank"></select></div><div class="field"><label for="transferQuantity">Quantity to transfer (L)</label><input id="transferQuantity" type="number" min="0.01" step="0.01" placeholder="Enter litres" /></div><div class="field"><label for="transferComment">Comment</label><input id="transferComment" type="text" maxlength="200" placeholder="Reason or reference" /></div></div><div class="btn-row"><button id="saveTransfer" class="primary" type="button">Transfer fuel</button></div></section>
+
+      <section class="panel"><div class="panel-header"><h2>Daily production fuel usage</h2><span class="badge">Deducts automatically</span></div><div class="usage-form"><div class="field"><label for="usageFuel">Fuel</label><select id="usageFuel"><option value="Diesel">Diesel</option><option value="Paraffin">Paraffin</option></select></div><div class="field"><label for="usageSubtank">Production subtank</label><select id="usageSubtank"></select></div><div class="field"><label for="usageQuantity">Quantity used (L)</label><input id="usageQuantity" type="number" min="0.01" step="0.01" placeholder="Enter litres used" /></div><div class="field"><label for="usageDate">Usage date</label><input id="usageDate" type="date" /></div></div><div class="btn-row"><button id="saveUsage" class="primary" type="button">Save production usage</button></div></section>
+
+      <section class="panel"><div class="panel-header"><h2>Usage history</h2><span class="badge">Production log</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Fuel</th><th>Subtank</th><th>Quantity</th><th>Delete</th></tr></thead><tbody id="usageRows"></tbody></table></div></section>
+
+      <section class="panel"><div class="panel-header"><h2>Subtank transfer history</h2><span class="badge">Fuel movement log</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Fuel</th><th>From</th><th>To</th><th>Quantity</th><th>Comment</th></tr></thead><tbody id="transferRows"></tbody></table></div></section>
+
+      <section class="panel"><div class="panel-header"><h2>Fuel reset log</h2><span class="badge">Audit history</span></div><div class="table-wrap"><table><thead><tr><th>Date and time</th><th>Action</th><th>Tank</th><th>Reset by</th></tr></thead><tbody id="resetRows"></tbody></table></div></section>
+    </main>
+  </div>
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <form id="resetForm" class="modal">
+      <h2 id="resetModalTitle">Authorise tank reset</h2>
+      <p id="resetModalMessage">Enter your account password to reset this tank to 0 litres.</p>
+      <div class="field"><label for="resetPassword">Account password</label><input id="resetPassword" type="password" autocomplete="current-password" required /></div>
+      <div id="resetError" class="modal-error" role="alert"></div>
+      <div class="modal-actions"><button id="cancelReset" class="secondary" type="button">Cancel</button><button class="primary" type="submit">Confirm reset</button></div>
+    </form>
+  </div>
+  <script>
+    const STORAGE_KEY = 'packhouseFuelDashboard';
+    const initialState = {
+      tanks: {
+        dieselMain: { label: 'Diesel Main Tank', fuel: 'Diesel', kind: 'Main tank', capacity: 100000, level: 0, color: '#f59e0b' },
+        dieselSub1: { label: 'Diesel Subtank 1', fuel: 'Diesel', kind: 'Subtank', capacity: 5000, level: 0, color: '#fbbf24' },
+        dieselSub2: { label: 'Diesel Subtank 2', fuel: 'Diesel', kind: 'Subtank', capacity: 5000, level: 0, color: '#fbbf24' },
+        paraffinMain: { label: 'Paraffin Main Tank', fuel: 'Paraffin', kind: 'Main tank', capacity: 100000, level: 0, color: '#38bdf8' },
+        paraffinSub1: { label: 'Paraffin Subtank 1', fuel: 'Paraffin', kind: 'Subtank', capacity: 5000, level: 0, color: '#67e8f9' },
+        paraffinSub2: { label: 'Paraffin Subtank 2', fuel: 'Paraffin', kind: 'Subtank', capacity: 5000, level: 0, color: '#67e8f9' }
+      },
+      usage: [],
+      resetLog: [],
+      transfers: []
+    };
+
+    function cloneInitial() { return JSON.parse(JSON.stringify(initialState)); }
+    function readState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved) return cloneInitial();
+        return { tanks: { ...cloneInitial().tanks, ...(saved.tanks || {}) }, usage: Array.isArray(saved.usage) ? saved.usage : [], resetLog: Array.isArray(saved.resetLog) ? saved.resetLog : [], transfers: Array.isArray(saved.transfers) ? saved.transfers : [] };
+      } catch { return cloneInitial(); }
+    }
+    let state = readState();
+    let canResetTanks = false;
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function formatLitres(value) { return `${Number(value || 0).toLocaleString('en-ZA', { maximumFractionDigits: 2 })} L`; }
+    function tanksForFuel(fuel) { return Object.entries(state.tanks).filter(([, tank]) => tank.fuel === fuel); }
+    function mainTankForFuel(fuel) { return tanksForFuel(fuel).find(([, tank]) => tank.kind === 'Main tank'); }
+    function subtanksForFuel(fuel) { return tanksForFuel(fuel).filter(([, tank]) => tank.kind === 'Subtank'); }
+
+    function renderTanks() {
+      const grid = document.getElementById('tankGrid');
+      grid.innerHTML = Object.entries(state.tanks).map(([id, tank]) => {
+        const capacity = Math.max(1, Number(tank.capacity || 1));
+        const level = Math.max(0, Math.min(capacity, Number(tank.level || 0)));
+        const percent = Math.round((level / capacity) * 100);
+        return `<article class="tank-card"><h3>${tank.label}</h3><p>${tank.kind} · ${tank.fuel}</p><div class="cylinder" style="--fuel:${tank.color}"><div class="fill" style="height:${percent}%"></div><div class="tank-value">${percent}%</div></div><div class="tank-reading">${formatLitres(level)} <small>/ ${formatLitres(capacity)}</small></div><button class="tank-reset manager-only" style="display:${canResetTanks ? '' : 'none'}" type="button" data-reset-tank="${id}">Reset tank</button></article>`;
+      }).join('');
+    }
+    function renderTankSelect() {
+      const select = document.getElementById('tankSelect');
+      const current = select.value;
+      select.innerHTML = Object.entries(state.tanks).filter(([, tank]) => tank.kind === 'Main tank').map(([id, tank]) => `<option value="${id}">${tank.label}</option>`).join('');
+      select.value = state.tanks[current] ? current : 'dieselMain';
+      syncTankForm();
+    }
+    function syncTankForm() {
+      const tank = state.tanks[document.getElementById('tankSelect').value];
+      if (!tank) return;
+      document.getElementById('tankCapacity').value = tank.capacity;
+      document.getElementById('tankLevel').value = tank.level;
+    }
+    function renderUsageSelect() {
+      const fuel = document.getElementById('usageFuel').value;
+      const select = document.getElementById('usageSubtank');
+      select.innerHTML = subtanksForFuel(fuel).map(([id, tank]) => `<option value="${id}">${tank.label}</option>`).join('');
+    }
+    function renderTransferSelect() {
+      const fuel = document.getElementById('transferFuel').value;
+      const select = document.getElementById('transferSubtank');
+      select.innerHTML = subtanksForFuel(fuel).map(([id, tank]) => `<option value="${id}">${tank.label}</option>`).join('');
+    }
+    function renderMetrics() {
+      const diesel = tanksForFuel('Diesel').reduce((sum, [, tank]) => sum + Number(tank.level || 0), 0);
+      const paraffin = tanksForFuel('Paraffin').reduce((sum, [, tank]) => sum + Number(tank.level || 0), 0);
+      const today = state.usage.filter((entry) => entry.date === todayKey()).reduce((sum, entry) => sum + Number(entry.quantity || 0), 0);
+      const month = todayKey().slice(0, 7);
+      const monthTotal = state.usage.filter((entry) => String(entry.date).startsWith(month)).reduce((sum, entry) => sum + Number(entry.quantity || 0), 0);
+      document.getElementById('dieselTotal').textContent = formatLitres(diesel);
+      document.getElementById('paraffinTotal').textContent = formatLitres(paraffin);
+      document.getElementById('usedToday').textContent = formatLitres(today);
+      document.getElementById('usedMonth').textContent = formatLitres(monthTotal);
+    }
+    function renderUsage() {
+      const rows = document.getElementById('usageRows');
+      if (!state.usage.length) { rows.innerHTML = '<tr><td class="empty" colspan="5">No production fuel usage recorded yet.</td></tr>'; return; }
+      rows.innerHTML = [...state.usage].reverse().map((entry) => `<tr><td>${entry.date}</td><td>${entry.fuel}</td><td>${entry.subtankLabel}</td><td>${formatLitres(entry.quantity)}</td><td><button class="delete-btn" type="button" data-id="${entry.id}" aria-label="Delete ${entry.fuel} usage">×</button></td></tr>`).join('');
+    }
+    function renderTransfers() {
+      const rows = document.getElementById('transferRows');
+      if (!state.transfers.length) { rows.innerHTML = '<tr><td class="empty" colspan="6">No subtank transfers recorded yet.</td></tr>'; return; }
+      rows.innerHTML = [...state.transfers].reverse().map((entry) => `<tr><td>${entry.date}</td><td>${entry.fuel}</td><td>${entry.mainLabel}</td><td>${entry.subtankLabel}</td><td>${formatLitres(entry.quantity)}</td><td>${entry.comment}</td></tr>`).join('');
+    }
+    function renderResetLog() {
+      const rows = document.getElementById('resetRows');
+      if (!state.resetLog.length) { rows.innerHTML = '<tr><td class="empty" colspan="4">No fuel tank resets recorded yet.</td></tr>'; return; }
+      rows.innerHTML = [...state.resetLog].reverse().map((entry) => `<tr><td>${new Date(entry.timestamp).toLocaleString()}</td><td>${entry.action}</td><td>${entry.tankLabel}</td><td>${entry.userName} (${entry.userEmail})</td></tr>`).join('');
+    }
+    function render() { renderTanks(); renderTankSelect(); renderUsageSelect(); renderTransferSelect(); renderMetrics(); renderUsage(); renderTransfers(); renderResetLog(); }
+
+    let pendingReset = null;
+    function getCurrentUser() {
+      let account = null;
+      let session = null;
+      try { account = JSON.parse(localStorage.getItem('packhouseAccount') || 'null'); } catch {}
+      try { session = JSON.parse(localStorage.getItem('packhouseSession') || 'null'); } catch {}
+      return { account, session };
+    }
+    function openResetModal(tankId) {
+      if (!canResetTanks) { alert('Only the Packhouse Manager can reset fuel tanks.'); return; }
+      pendingReset = tankId;
+      const isAll = tankId === 'all';
+      document.getElementById('resetModalTitle').textContent = isAll ? 'Authorise all-tank reset' : 'Authorise tank reset';
+      document.getElementById('resetModalMessage').textContent = isAll ? 'Enter your account password to reset all fuel tanks to 0 litres.' : `Enter your account password to reset ${state.tanks[tankId].label} to 0 litres.`;
+      document.getElementById('resetPassword').value = '';
+      document.getElementById('resetError').textContent = '';
+      document.getElementById('resetModal').classList.remove('hidden');
+      document.getElementById('resetPassword').focus();
+    }
+    function closeResetModal() { pendingReset = null; document.getElementById('resetModal').classList.add('hidden'); }
+    function recordReset(tankId, user) {
+      state.resetLog.push({ timestamp: new Date().toISOString(), action: tankId === 'all' ? 'Reset all tanks' : 'Reset tank', tankLabel: tankId === 'all' ? 'All fuel tanks' : state.tanks[tankId].label, userName: user.session?.name || user.account?.email || 'Unknown user', userEmail: user.session?.email || user.account?.email || 'Unknown email' });
+    }
+    function performReset(tankId) {
+      if (!canResetTanks) { closeResetModal(); alert('Only the Packhouse Manager can reset fuel tanks.'); return; }
+      if (tankId === 'all') Object.values(state.tanks).forEach((tank) => { tank.level = 0; });
+      else if (state.tanks[tankId]) state.tanks[tankId].level = 0;
+      recordReset(tankId, getCurrentUser());
+      saveState(); render(); closeResetModal();
+    }
+
+    document.getElementById('tankSelect').addEventListener('change', syncTankForm);
+    document.getElementById('usageFuel').addEventListener('change', renderUsageSelect);
+    document.getElementById('transferFuel').addEventListener('change', renderTransferSelect);
+    document.getElementById('tankDate').value = todayKey();
+    document.getElementById('usageDate').value = todayKey();
+    document.getElementById('saveTank').addEventListener('click', () => {
+      const id = document.getElementById('tankSelect').value;
+      const capacity = Number(document.getElementById('tankCapacity').value);
+      const level = Number(document.getElementById('tankLevel').value);
+      if (!Number.isFinite(capacity) || capacity <= 0 || !Number.isFinite(level) || level < 0 || level > capacity) { alert('Enter a valid tank capacity and a level between 0 and capacity.'); return; }
+      state.tanks[id].capacity = capacity; state.tanks[id].level = level; saveState(); render();
+    });
+    document.getElementById('saveTransfer').addEventListener('click', () => {
+      const fuel = document.getElementById('transferFuel').value;
+      const subtankId = document.getElementById('transferSubtank').value;
+      const quantity = Number(document.getElementById('transferQuantity').value);
+      const comment = document.getElementById('transferComment').value.trim();
+      const mainEntry = mainTankForFuel(fuel);
+      const subtank = state.tanks[subtankId];
+      if (!mainEntry || !subtank || !Number.isFinite(quantity) || quantity <= 0 || !comment) { alert('Select a fuel, enter a valid quantity, and add a comment.'); return; }
+      const mainTank = mainEntry[1];
+      if (quantity > Number(mainTank.level || 0)) { alert('The transfer cannot exceed the selected main tank level.'); return; }
+      if (quantity > Number(subtank.capacity || 0) - Number(subtank.level || 0)) { alert('The transfer cannot exceed the available subtank capacity.'); return; }
+      mainTank.level -= quantity;
+      subtank.level += quantity;
+      state.transfers.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, date: todayKey(), fuel, mainLabel: mainTank.label, subtankLabel: subtank.label, quantity, comment });
+      saveState(); document.getElementById('transferQuantity').value = ''; document.getElementById('transferComment').value = ''; render();
+    });
+    document.getElementById('saveUsage').addEventListener('click', () => {
+      const fuel = document.getElementById('usageFuel').value;
+      const subtankId = document.getElementById('usageSubtank').value;
+      const quantity = Number(document.getElementById('usageQuantity').value);
+      const date = document.getElementById('usageDate').value || todayKey();
+      const subtank = state.tanks[subtankId];
+      const mainEntry = mainTankForFuel(fuel);
+      if (!subtank || !mainEntry || !Number.isFinite(quantity) || quantity <= 0) { alert('Select a fuel and enter a valid usage quantity.'); return; }
+      const mainTank = mainEntry[1];
+      if (quantity > Number(subtank.level || 0)) { alert('Usage cannot exceed the selected subtank level.'); return; }
+      subtank.level -= quantity;
+      state.usage.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, fuel, subtankId, subtankLabel: subtank.label, quantity, date });
+      saveState(); document.getElementById('usageQuantity').value = ''; render();
+    });
+    document.getElementById('usageRows').addEventListener('click', (event) => {
+      const button = event.target.closest('.delete-btn'); if (!button) return;
+      const entry = state.usage.find((item) => item.id === button.dataset.id); if (!entry) return;
+      if (!confirm('Delete this fuel usage row and restore the litres to the subtank?')) return;
+      const subtank = state.tanks[entry.subtankId];
+      if (subtank) subtank.level = Math.min(Number(subtank.capacity || Infinity), Number(subtank.level || 0) + Number(entry.quantity || 0));
+      state.usage = state.usage.filter((item) => item.id !== entry.id); saveState(); render();
+    });
+    document.getElementById('tankGrid').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-reset-tank]');
+      if (button) openResetModal(button.dataset.resetTank);
+    });
+    document.getElementById('resetAllTanks').addEventListener('click', () => openResetModal('all'));
+    document.getElementById('cancelReset').addEventListener('click', closeResetModal);
+    document.getElementById('resetModal').addEventListener('click', (event) => { if (event.target.id === 'resetModal') closeResetModal(); });
+    document.getElementById('resetForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!canResetTanks) { closeResetModal(); alert('Only the Packhouse Manager can reset fuel tanks.'); return; }
+      const password = document.getElementById('resetPassword').value;
+      const { account } = getCurrentUser();
+      if (!account || password !== account.password) { document.getElementById('resetError').textContent = 'Incorrect account password. Reset was not applied.'; return; }
+      if (pendingReset === 'all' && !confirm('Reset all fuel tanks to 0 litres?')) return;
+      performReset(pendingReset);
+    });
+    document.querySelectorAll('.nav-dropdown-toggle').forEach((toggle) => toggle.addEventListener('click', () => toggle.parentElement.classList.toggle('open')));
+    render();
+    (async () => {
+      try {
+        const supabase = await window.packhouseSupabaseReady;
+        const { data, error } = await supabase.rpc('has_permission', { required_module: 'fuel', required_action: 'delete' });
+        canResetTanks = !error && data === true;
+        document.querySelectorAll('.manager-only').forEach((element) => { element.style.display = canResetTanks ? 'inline-block' : 'none'; });
+      } catch (error) {
+        console.warn('Fuel reset permission unavailable.', error);
+      }
+    })();
+  </script>
+</body>
+</html>
+

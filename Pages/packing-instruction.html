@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packing Instructions</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../JavaScript/supabase-config.js"></script>
+    <script src="../JavaScript/supabase-auth.js"></script>
+    <style>
+        :root {
+            color-scheme: light;
+            --page-bg: #edf2f3;
+            --surface: #ffffff;
+            --ink: #18342d;
+            --muted: #667873;
+            --line: #d4dfdb;
+            --green: #17664d;
+            --green-dark: #12382f;
+            --orange: #ed963e;
+            --red: #b93838;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .page-shell { min-height: 100vh; }
+        .page-header {
+            background: var(--green-dark);
+            border-bottom: 4px solid var(--orange);
+            color: #fff;
+        }
+        .page-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            max-width: 1560px;
+            min-height: 116px;
+            margin: 0 auto;
+            padding: 20px 28px;
+        }
+        .eyebrow {
+            display: block;
+            margin-bottom: 7px;
+            color: #9fd5bd;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .page-header h1 {
+            margin: 0;
+            color: #fff;
+            font-size: 1.65rem;
+            font-weight: 650;
+        }
+        .page-header p { margin: 5px 0 0; color: #c0d3cb; font-size: 0.88rem; }
+        .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn-primary, .btn-secondary, .btn-add {
+            min-height: 40px;
+            padding: 0 15px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            font: inherit;
+            font-size: 0.87rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+        }
+        .btn-primary { background: #e7a24f; color: #1d312a; }
+        .btn-primary:hover { background: #f0b366; }
+        .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+        .btn-secondary { border-color: #719286; background: transparent; color: #fff; }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+        .btn-add { border-color: #b9d8ca; background: #fff; color: var(--green); }
+        .btn-add:hover { border-color: var(--green); background: #f1f8f4; }
+        .sync-status { align-self: center; color: #c0d3cb; font-size: 0.76rem; }
+        button:focus-visible, input:focus-visible, [contenteditable="true"]:focus-visible {
+            outline: 3px solid #f2ad59;
+            outline-offset: 2px;
+        }
+
+        .content-box {
+            max-width: 1560px;
+            margin: 0 auto;
+            padding: 24px 28px 36px;
+        }
+        .text-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 15px 18px;
+            border: 1px solid #efca8c;
+            border-left: 4px solid #d88b25;
+            border-radius: 4px;
+            background: #fff8e9;
+            color: #60431e;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+        .alert-mark {
+            display: grid;
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
+            place-items: center;
+            border-radius: 50%;
+            background: #d88b25;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+        .matrix-toolbar {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .matrix-toolbar .eyebrow { margin-bottom: 4px; color: var(--green); }
+        .matrix-toolbar h2 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+        .table-container {
+            max-height: min(70vh, 760px);
+            overflow: auto;
+            border: 1px solid #bdcbc5;
+            border-radius: 5px;
+            background: var(--surface);
+            box-shadow: 0 4px 14px rgba(24, 52, 45, 0.07);
+            scrollbar-color: #91aaa0 #edf2f3;
+        }
+        #packingTable {
+            width: 100%;
+            min-width: 2450px;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+            background: #fff;
+        }
+
+        #packingTable th, #packingTable td {
+            width: 110px;
+            padding: 9px 11px;
+            border-right: 1px solid #e0e8e4;
+            border-bottom: 1px solid #e0e8e4;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            font-size: 0.82rem;
+        }
+        #packingTable th {
+            position: sticky;
+            z-index: 2;
+            top: 0;
+            height: 68px;
+            background: #e7efeb;
+            color: #26483c;
+            font-size: 0.72rem;
+            font-weight: 750;
+            line-height: 1.3;
+            text-transform: uppercase;
+            white-space: normal;
+        }
+        #packingTable tbody tr:nth-child(even) { background: #f7faf8; }
+        #packingTable tbody tr:hover { background: #f1f8f4; }
+        #packingTable td.table-cell-input {
+            min-height: 42px;
+            background: transparent;
+            color: #263b34;
+            font-size: 0.86rem;
+            line-height: 1.4;
+            white-space: normal;
+            cursor: text;
+        }
+        #packingTable td.table-cell-input:focus {
+            position: relative;
+            z-index: 1;
+            outline: 2px solid var(--orange);
+            outline-offset: -2px;
+            background: #fffdf8;
+        }
+        #packingTable td.table-cell-input:empty::before {
+            content: attr(data-placeholder);
+            color: #9aa9a2;
+            font-style: italic;
+        }
+        #packingTable td.table-cell-input.invalid-entry {
+            background: #fff2f0 !important;
+            color: var(--red);
+            box-shadow: inset 0 0 0 2px var(--red);
+        }
+        #packingTable th:first-child, #packingTable td:first-child {
+            position: sticky;
+            z-index: 1;
+            left: 0;
+            width: 66px;
+            text-align: center;
+        }
+        #packingTable th:first-child { z-index: 3; background: #dce8e2; }
+        #packingTable td:first-child { background: #fff; }
+        #packingTable tbody tr:nth-child(even) td:first-child { background: #f7faf8; }
+        #packingTable th:nth-child(2), #packingTable td:nth-child(2) { width: 92px; }
+        #packingTable th:nth-child(3), #packingTable td:nth-child(3) { width: 170px; }
+        #packingTable th:nth-child(4), #packingTable td:nth-child(4) { width: 100px; }
+        #packingTable th:nth-child(6), #packingTable td:nth-child(6),
+        #packingTable th:nth-child(11), #packingTable td:nth-child(11),
+        #packingTable th:nth-child(17), #packingTable td:nth-child(17) { width: 132px; }
+        #packingTable th:nth-child(12), #packingTable td:nth-child(12),
+        #packingTable th:nth-child(13), #packingTable td:nth-child(13),
+        #packingTable th:nth-child(14), #packingTable td:nth-child(14),
+        #packingTable th:nth-child(15), #packingTable td:nth-child(15),
+        #packingTable th:nth-child(18), #packingTable td:nth-child(18) { width: 150px; }
+        #packingTable th:nth-child(19), #packingTable td:nth-child(19),
+        #packingTable th:nth-child(20), #packingTable td:nth-child(20),
+        #packingTable th:nth-child(21), #packingTable td:nth-child(21) { width: 118px; }
+        #packingTable .input { margin-top: 8px; }
+        #packingTable .input input {
+            width: 100%;
+            min-width: 0;
+            height: 30px;
+            padding: 4px 7px;
+            border: 1px solid #bfcec7;
+            border-radius: 3px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.76rem;
+        }
+        .btn-delete {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #d7aaa5;
+            border-radius: 4px;
+            background: #fff;
+            color: var(--red);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .btn-delete:hover { background: #a93232; color: #fff; border-color: #a93232; }
+        @media (max-width: 760px) {
+            .page-header-inner { align-items: flex-start; flex-direction: column; gap: 16px; padding: 20px 16px; }
+            .content-box { padding: 18px 12px 26px; }
+            .header-actions { width: 100%; }
+            .header-actions button { flex: 1; }
+            .text-alert { font-size: 0.82rem; }
+            .matrix-toolbar { align-items: flex-start; }
+            .table-container { max-height: 68vh; }
+        }
+    </style>
+    <link rel="stylesheet" href="../CSS/app-sticky.css">
+    <link rel="stylesheet" href="../CSS/app-header.css">
+</head>
+<body>
+        <div class="page-shell">
+            <header class="page-header">
+                <div class="page-header-inner">
+                    <div>
+                        <span class="eyebrow">Packhouse Operations</span>
+                        <h1>Packing Instructions</h1>
+                        <p>Client and destination specifications</p>
+                    </div>
+                    <div class="header-actions">
+                        <span id="syncStatus" class="sync-status" role="status" aria-live="polite">Loading shared instructions…</span>
+                        <button class="btn-secondary" type="button" onclick="window.location.href='index.html'">Back to Dashboard</button>
+                        <button id="saveInstructionsButton" class="btn-primary" type="button" onclick="saveTableData()">Save Instructions</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-box">
+                <div class="text-alert" role="note">
+                    <span class="alert-mark" aria-hidden="true">!</span>
+                    <div><strong>Restricted pack rules</strong><br>M061 = GEEN TESCO · H224A = GEEN TESCO EN M&amp;S · Y022R = GEEN LIDL · Y139R = GEEN EU/UK · Y0283 = GEEN TESCO</div>
+                </div>
+
+                <section aria-labelledby="matrix-title">
+                    <div class="matrix-toolbar">
+                        <div><span class="eyebrow">Client setup</span><h2 id="matrix-title">Packing matrix</h2></div>
+                        <button class="btn-add" type="button" onclick="addRow()">+ Add Client</button>
+                    </div>
+
+                <div class="table-container">
+            <table id="packingTable">
+                <thead>
+                    <tr>
+                        <th class="actions-col">Actions</th>
+                        <th>Code</th>
+                        <th>Consignee</th>
+                        <th>Org Code</th>
+                        <th>Order</th>
+                        <th>Count to Packed</th>
+                        <th>Grade</th>
+                        <th>Pack</th>
+                        <th>Inventory</th>
+                        <th>Inv Code</th>
+                        <th>Carton Weight</th>
+                        <th>Carton Brand</th>
+                        <th>Variety Label</th>
+                        <th>Additional Label</th>
+                        <th>Target Market</th>
+                        <th>Target Region</th>
+                        <th>Cartons per Pallet</th>
+                        <th>Comments</th>
+                        <th>Week <div class="input"><input type="text" placeholder="Week number" title="Enter week number"></div></th>
+                        <th>Week <div class="input"><input type="text" placeholder="Week number" title="Enter week number"></div></th>
+                        <th>Week <div class="input"><input type="text" placeholder="Week number" title="Enter week number"></div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Inbound dataset rows rendered via script -->
+                </tbody>
+            </table>
+        </div>
+                </section>
+            </main>
+        </div>
+
+    <script>
+        // Exact dataset mapped directly from the physical green export sheet
+        const sheetData = [];
+        const stateKey = 'packingInstructions';
+        let hasLoadedSharedData = false;
+        let hasUnsavedChanges = false;
+        let lastLoadedAt = null;
+
+        function setSyncStatus(message) {
+            document.getElementById('syncStatus').textContent = message;
+        }
+
+        function markDirty() {
+            hasUnsavedChanges = true;
+            setSyncStatus('Unsaved changes · Save to share with everyone');
+        }
+
+        async function getAuthenticatedSupabase() {
+            const supabase = await window.packhouseSupabaseReady;
+            const { data, error } = await supabase.auth.getUser();
+            if (error) throw error;
+            if (!data.user) throw new Error('Sign in to access shared packing instructions.');
+            return { supabase, user: data.user };
+        }
+
+        async function loadSharedInstructions(silent = false) {
+            if (!silent && !hasLoadedSharedData) setSyncStatus('Loading shared instructions…');
+            try {
+                const { supabase } = await getAuthenticatedSupabase();
+                const { data, error } = await supabase.from('app_state')
+                    .select('payload,updated_at')
+                    .eq('module_id', 'dashboard')
+                    .eq('state_key', stateKey)
+                    .maybeSingle();
+                if (error) throw error;
+
+                if (!data) {
+                    if (!hasLoadedSharedData) sheetData.forEach(rowData => addRow(rowData, false));
+                    hasLoadedSharedData = true;
+                    lastLoadedAt = null;
+                    setSyncStatus('No shared instructions saved yet');
+                    return;
+                }
+
+                if (data.updated_at === lastLoadedAt) return;
+                if (hasUnsavedChanges) {
+                    setSyncStatus('A shared update is available · save to overwrite it');
+                    return;
+                }
+
+                const payload = data.payload || {};
+                const rows = Array.isArray(payload) ? payload : payload.rows || [];
+                const weekNumbers = Array.isArray(payload) ? [] : payload.weekNumbers || [];
+                const tableBody = document.querySelector('#packingTable tbody');
+                tableBody.replaceChildren();
+                rows.forEach(rowData => addRow(rowData, false));
+                document.querySelectorAll('#packingTable thead .input input').forEach((input, index) => {
+                    input.value = weekNumbers[index] || '';
+                });
+                hasLoadedSharedData = true;
+                lastLoadedAt = data.updated_at;
+                setSyncStatus(`Shared · updated ${new Date(data.updated_at).toLocaleString()}`);
+            } catch (error) {
+                console.error('Unable to load shared packing instructions:', error);
+                setSyncStatus(`Shared sync unavailable: ${error.message}`);
+            }
+        }
+
+        function addRow(values = null, trackChanges = true) {
+            const tableBody = document.getElementById('packingTable').getElementsByTagName('tbody')[0];
+            const newRow = tableBody.insertRow();
+
+            // 1. Structural Action cell assembly
+            const actionsCell = newRow.insertCell(0);
+            actionsCell.className = 'actions-col';
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'btn-delete';
+            deleteBtn.innerHTML = '✕';
+            deleteBtn.onclick = function() {
+                const rowElement = this.parentElement.parentElement;
+                rowElement.parentElement.removeChild(rowElement);
+                markDirty();
+            };
+            actionsCell.appendChild(deleteBtn);
+
+            // 2. Build the 20 structural columns
+            for (let i = 0; i < 20; i++) {
+                const cell = newRow.insertCell(i + 1);
+                cell.contentEditable = "true";
+                cell.className = 'table-cell-input';
+                
+                if (values && values[i] !== undefined) {
+                    cell.innerText = values[i];
+                } else {
+                    const placeholderText = (i >= 17 && i <= 19) ? 'Week' : '---';
+                    cell.setAttribute('data-placeholder', placeholderText);
+                }
+
+                // Attach real-time validation listeners to specific columns
+                cell.onblur = function() {
+                    validateCellEntry(i, this);
+                };
+                cell.oninput = markDirty;
+            }
+            if (trackChanges) markDirty();
+        }
+
+        document.querySelectorAll('#packingTable thead .input input').forEach(input => input.addEventListener('input', markDirty));
+
+        // 3. Validation Logic Engine
+        function validateCellEntry(columnIndex, cellElement) {
+            const val = cellElement.innerText.trim();
+            if (!val) {
+                cellElement.classList.remove('invalid-entry');
+                return;
+            }
+
+            let isValid = true;
+
+            // Column 9: Carton Weight Validation (Must end in KG or numbers)
+            if (columnIndex === 9) {
+                const weightPattern = /^\d+(\.\d+)?\s*(KG|kg)?$/;
+                isValid = weightPattern.test(val);
+            }
+            
+            // Column 15: Cartons per Pallet Validation (Must be integer numbers)
+            if (columnIndex === 15) {
+                const numericPattern = /^\d+$/;
+                isValid = numericPattern.test(val);
+            }
+
+            // Apply red formatting border state if validation rules fail
+            if (!isValid) {
+                cellElement.classList.add('invalid-entry');
+                cellElement.title = "Format Error: Please check entries (e.g. '14KG' or pure numeric counts)";
+            } else {
+                cellElement.classList.remove('invalid-entry');
+                cellElement.removeAttribute('title');
+            }
+        }
+
+        // 4. Data Extraction Pipeline (Converts the typed data into clean JSON text)
+        async function saveTableData() {
+            const rows = document.getElementById('packingTable').getElementsByTagName('tbody')[0].rows;
+            const payload = [];
+
+            const invalidCell = document.querySelector('#packingTable .invalid-entry');
+            if (invalidCell) {
+                invalidCell.focus();
+                setSyncStatus('Fix highlighted entries before saving');
+                return;
+            }
+
+            for (let i = 0; i < rows.length; i++) {
+                const rowData = [];
+                // Skip cell index 0 because it houses the Delete Action element
+                for (let j = 1; j <= 20; j++) {
+                    rowData.push(rows[i].cells[j].innerText.trim());
+                }
+                if (rowData.some(value => value !== '')) payload.push(rowData);
+            }
+
+            const weekNumbers = Array.from(document.querySelectorAll('#packingTable thead .input input'), input => input.value.trim());
+            const saveButton = document.getElementById('saveInstructionsButton');
+            saveButton.disabled = true;
+            setSyncStatus('Saving shared instructions…');
+
+            try {
+                const { supabase, user } = await getAuthenticatedSupabase();
+                const updatedAt = new Date().toISOString();
+                const { error } = await supabase.from('app_state').upsert({
+                    module_id: 'dashboard',
+                    state_key: stateKey,
+                    payload: { rows: payload, weekNumbers },
+                    updated_by: user.id,
+                    updated_at: updatedAt,
+                }, { onConflict: 'module_id,state_key' });
+                if (error) throw error;
+
+                hasLoadedSharedData = true;
+                hasUnsavedChanges = false;
+                lastLoadedAt = updatedAt;
+                setSyncStatus('Saved · shared with all signed-in users');
+            } catch (error) {
+                console.error('Unable to save shared packing instructions:', error);
+                setSyncStatus(`Save failed: ${error.message}`);
+            } finally {
+                saveButton.disabled = false;
+            }
+        }
+
+        loadSharedInstructions();
+        window.setInterval(() => {
+            if (document.visibilityState === 'visible') loadSharedInstructions(true);
+        }, 15000);
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,693 @@
+body[data-page="dashboard"] {
+  --ops-bg: var(--page-bg, #f3f5ef);
+  --ops-panel: var(--surface, #fff);
+  --ops-sidebar: var(--surface, #fff);
+  --ops-border: var(--line, #dce3d8);
+  --ops-cyan: var(--brand, #4f7839);
+  --ops-blue: #547a9a;
+  --ops-muted: var(--muted-ink, #65736a);
+  --ops-text: var(--ink, #202b25);
+  font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body[data-page="dashboard"] .app-shell,
+body[data-page="dashboard"] .main-content,
+body[data-page="dashboard"] .topbar {
+  background: var(--page-bg);
+}
+
+body[data-page="dashboard"] .sidebar {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body[data-page="dashboard"] .brand {
+  padding-bottom: 30px;
+}
+
+body[data-page="dashboard"] .brand-mark {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .brand strong,
+body[data-page="dashboard"] .season-card b,
+body[data-page="dashboard"] .user-card b {
+  color: var(--ink);
+}
+
+body[data-page="dashboard"] .brand small,
+body[data-page="dashboard"] .eyebrow {
+  color: var(--brand);
+}
+
+body[data-page="dashboard"] .sidebar-label,
+body[data-page="dashboard"] .breadcrumb,
+body[data-page="dashboard"] .topbar .breadcrumb span,
+body[data-page="dashboard"] .muted,
+body[data-page="dashboard"] .page-head > div > p:not(.eyebrow),
+body[data-page="dashboard"] .panel-heading p,
+body[data-page="dashboard"] .panel-meta,
+body[data-page="dashboard"] .kpi-period,
+body[data-page="dashboard"] .chart-caption,
+body[data-page="dashboard"] .activity p,
+body[data-page="dashboard"] .activity time,
+body[data-page="dashboard"] .data-status {
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .nav a {
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .nav a span {
+  color: inherit;
+}
+
+body[data-page="dashboard"] .nav a.active,
+body[data-page="dashboard"] .nav a:hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .nav a.active span,
+body[data-page="dashboard"] .nav a:hover span {
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .season-card {
+  border-color: var(--line);
+  background: var(--surface-raised);
+}
+
+body[data-page="dashboard"] .avatar {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .topbar {
+  border-color: var(--line);
+}
+
+body[data-page="dashboard"] .breadcrumb b {
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .breadcrumb strong {
+  color: var(--ink);
+}
+
+body[data-page="dashboard"] .back,
+body[data-page="dashboard"] .text-link,
+body[data-page="dashboard"] .alert-calibre-key summary {
+  color: var(--brand);
+}
+
+body[data-page="dashboard"] .page-head h1,
+body[data-page="dashboard"] .panel-heading h2 {
+  color: var(--ink);
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+
+body[data-page="dashboard"] .kpi-card,
+body[data-page="dashboard"] .panel {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(22 39 27 / 4%), 0 12px 28px rgb(22 39 27 / 3%);
+}
+
+body[data-page="dashboard"] .kpi-card > b,
+body[data-page="dashboard"] .activity b,
+body[data-page="dashboard"] .alert-item b,
+body[data-page="dashboard"] .orphea-alert-copy b,
+body[data-page="dashboard"] .alert-calibre-key b {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) {
+  --ops-bg: var(--page-bg, #f3f5ef);
+  --ops-panel: var(--surface, #fff);
+  --ops-sidebar: var(--surface, #fff);
+  --ops-border: var(--line, #dce3d8);
+  --ops-cyan: var(--brand, #4f7839);
+  --ops-blue: var(--blue, #547a9a);
+  --ops-muted: var(--muted-ink, #65736a);
+  --ops-text: var(--ink, #202b25);
+  min-height: 100vh;
+  background: var(--ops-bg);
+  color: var(--ops-text);
+  font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body[data-page]:not([data-page="dashboard"]) .app-shell,
+body[data-page]:not([data-page="dashboard"]) .main-content,
+body[data-page]:not([data-page="dashboard"]) .topbar {
+  background: var(--page-bg);
+}
+
+body[data-page]:not([data-page="dashboard"]) .sidebar {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .brand-mark {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) .brand strong,
+body[data-page]:not([data-page="dashboard"]) .season-card b,
+body[data-page]:not([data-page="dashboard"]) .user-card b,
+body[data-page]:not([data-page="dashboard"]) .page-head h1,
+body[data-page]:not([data-page="dashboard"]) .panel-heading h2 {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .brand small,
+body[data-page]:not([data-page="dashboard"]) .eyebrow {
+  color: var(--brand);
+}
+
+body[data-page]:not([data-page="dashboard"]) .sidebar-label,
+body[data-page]:not([data-page="dashboard"]) .breadcrumb,
+body[data-page]:not([data-page="dashboard"]) .topbar .breadcrumb span,
+body[data-page]:not([data-page="dashboard"]) .muted,
+body[data-page]:not([data-page="dashboard"]) .page-head > div > p:not(.eyebrow),
+body[data-page]:not([data-page="dashboard"]) .panel-heading p,
+body[data-page]:not([data-page="dashboard"]) .live-label,
+body[data-page]:not([data-page="dashboard"]) .season-card small,
+body[data-page]:not([data-page="dashboard"]) .user-card small,
+body[data-page]:not([data-page="dashboard"]) .mini-kpis small,
+body[data-page]:not([data-page="dashboard"]) .toolbar,
+body[data-page]:not([data-page="dashboard"]) .report-card p {
+  color: var(--muted-ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .breadcrumb b {
+  color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .breadcrumb strong {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .nav a {
+  color: var(--muted-ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .nav a span {
+  color: inherit;
+}
+
+body[data-page]:not([data-page="dashboard"]) .nav a.active,
+body[data-page]:not([data-page="dashboard"]) .nav a:hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) .nav a.active span,
+body[data-page]:not([data-page="dashboard"]) .nav a:hover span {
+  color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) .season-card {
+  border-color: var(--line);
+  background: var(--surface-raised);
+}
+
+body[data-page]:not([data-page="dashboard"]) .avatar {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) .topbar {
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .back,
+body[data-page]:not([data-page="dashboard"]) .text-link {
+  color: var(--brand);
+}
+
+body[data-page]:not([data-page="dashboard"]) .page-head h1,
+body[data-page]:not([data-page="dashboard"]) .panel-heading h2 {
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+
+body[data-page]:not([data-page="dashboard"]) .panel,
+body[data-page]:not([data-page="dashboard"]) .kpi-card,
+body[data-page]:not([data-page="dashboard"]) .mini-kpis > div,
+body[data-page]:not([data-page="dashboard"]) .report-card,
+body[data-page]:not([data-page="dashboard"]) .sensor-card {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(22 39 27 / 4%), 0 12px 28px rgb(22 39 27 / 3%);
+}
+
+body[data-page]:not([data-page="dashboard"]) .kpi-card > b,
+body[data-page]:not([data-page="dashboard"]) .kpi-card > span:not(.trend),
+body[data-page]:not([data-page="dashboard"]) .mini-kpis b,
+body[data-page]:not([data-page="dashboard"]) .report-card h2,
+body[data-page]:not([data-page="dashboard"]) .health-row b,
+body[data-page]:not([data-page="dashboard"]) .health-score {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .secondary,
+body[data-page]:not([data-page="dashboard"]) select,
+body[data-page]:not([data-page="dashboard"]) input,
+body[data-page]:not([data-page="dashboard"]) textarea {
+  color: var(--ink);
+  color-scheme: inherit;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .primary {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+body[data-page]:not([data-page="dashboard"]) .primary:hover {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) .secondary:hover {
+  border-color: var(--brand);
+}
+
+body[data-page]:not([data-page="dashboard"]) .search {
+  color: var(--muted-ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .search input {
+  color: var(--ink);
+  background: transparent;
+}
+
+body[data-page]:not([data-page="dashboard"]) .filter-tabs button {
+  color: var(--muted-ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .filter-tabs button.selected,
+body[data-page]:not([data-page="dashboard"]) .filter-tabs button:hover {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+body[data-page]:not([data-page="dashboard"]) .run-id {
+  color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) th {
+  color: var(--muted-ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) td {
+  color: var(--muted-ink);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) td b {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .panel-heading h2 {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel {
+  padding: 18px;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-heading::-webkit-details-marker {
+  display: none;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-copy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-disclosure-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--brand-strong);
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-disclosure-icon::before {
+  content: "+";
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel[open] .runs-disclosure-icon::before {
+  content: "−";
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-title,
+body[data-page]:not([data-page="dashboard"]) .runs-panel-description {
+  display: block;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-title {
+  color: var(--ink);
+  font: 700 .95rem Manrope, "Segoe UI", sans-serif;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-description {
+  margin-top: 5px;
+  color: var(--muted-ink);
+  font-size: .73rem;
+  line-height: 1.4;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-heading > .muted {
+  flex: 0 0 auto;
+  color: var(--muted-ink);
+  font-size: .72rem;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel:not([open]) .runs-panel-heading {
+  margin-bottom: 0;
+}
+
+body[data-page]:not([data-page="dashboard"]) .runs-panel-heading:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+body[data-page]:not([data-page="dashboard"]) .daily-report-date-label {
+  color: var(--muted-ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .daily-report-controls input {
+  color: var(--ink);
+  color-scheme: inherit;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .sensor-card h3 {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .sensor-status {
+  color: var(--success);
+}
+
+body[data-page]:not([data-page="dashboard"]) .line-chart {
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .quality-breakdown {
+  color: var(--muted-ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .quality-title {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .quality-bar {
+  background: var(--surface-muted);
+}
+
+body[data-page]:not([data-page="dashboard"]) .quality-bar i {
+  background: var(--brand);
+}
+
+body[data-page]:not([data-page="dashboard"]) .gridlines i,
+body[data-page]:not([data-page="dashboard"]) .activity,
+body[data-page]:not([data-page="dashboard"]) .alert-item {
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .activity b,
+body[data-page]:not([data-page="dashboard"]) .alert-item b,
+body[data-page]:not([data-page="dashboard"]) .orphea-alert-copy b {
+  color: var(--ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .orphea-alert-copy p,
+body[data-page]:not([data-page="dashboard"]) .activity p,
+body[data-page]:not([data-page="dashboard"]) .alert-item p {
+  color: var(--muted-ink);
+}
+
+body[data-page]:not([data-page="dashboard"]) .health-row {
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .system-note {
+  color: var(--muted-ink);
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+
+body[data-page]:not([data-page="dashboard"]) .kpi-icon.green,
+body[data-page]:not([data-page="dashboard"]) .report-icon.green {
+  background: color-mix(in srgb, var(--success) 13%, var(--surface));
+  color: var(--success);
+}
+
+body[data-page]:not([data-page="dashboard"]) .kpi-icon.blue,
+body[data-page]:not([data-page="dashboard"]) .report-icon.blue {
+  background: color-mix(in srgb, var(--blue) 13%, var(--surface));
+  color: var(--blue);
+}
+
+body[data-page]:not([data-page="dashboard"]) .kpi-icon.orange,
+body[data-page]:not([data-page="dashboard"]) .kpi-icon.purple {
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  color: var(--accent);
+}
+
+body[data-page]:not([data-page="dashboard"]) .badge.active {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 13%, var(--surface));
+}
+
+body[data-page]:not([data-page="dashboard"]) .badge.complete {
+  color: var(--muted-ink);
+  background: var(--surface-muted);
+}
+
+body[data-page]:not([data-page="dashboard"]) .badge.paused {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 13%, var(--surface));
+}
+
+body[data-page]:not([data-page="dashboard"]) .success-button {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+:root[data-theme="dark"] body[data-page]:not([data-page="dashboard"]) .primary,
+:root[data-theme="dark"] body[data-page]:not([data-page="dashboard"]) .primary:hover {
+  color: #17251f;
+}
+
+@media (max-width: 700px) {
+  body[data-page]:not([data-page="dashboard"]) .runs-panel-heading {
+    align-items: flex-start;
+  }
+
+  body[data-page]:not([data-page="dashboard"]) .runs-panel-heading > .muted {
+    max-width: 42%;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+body[data-page="dashboard"] .kpi-card > span:not(.trend) {
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .secondary,
+body[data-page="dashboard"] .range-control select {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+body[data-page="dashboard"] .secondary:hover {
+  border-color: var(--brand);
+}
+
+body[data-page="dashboard"] .primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+body[data-page="dashboard"] .primary:hover {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .gridlines i,
+body[data-page="dashboard"] .activity,
+body[data-page="dashboard"] .alert-item,
+body[data-page="dashboard"] .orphea-alert {
+  border-color: var(--line);
+}
+
+body[data-page="dashboard"] .bar {
+  background: color-mix(in srgb, var(--brand) 24%, var(--surface-muted));
+}
+
+body[data-page="dashboard"] .bar-item.current .bar {
+  background: linear-gradient(180deg, var(--brand), var(--brand-strong));
+}
+
+body[data-page="dashboard"] .bar-item.current {
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .bar-item.current .bar label {
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .activity-dot {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .kpi-icon.green {
+  background: color-mix(in srgb, var(--success) 13%, var(--surface));
+  color: var(--success);
+}
+
+body[data-page="dashboard"] .kpi-icon.blue {
+  background: color-mix(in srgb, var(--blue) 13%, var(--surface));
+  color: var(--blue);
+}
+
+body[data-page="dashboard"] .kpi-icon.orange,
+body[data-page="dashboard"] .kpi-icon.purple {
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  color: var(--accent);
+}
+
+body[data-page="dashboard"] th {
+  background: var(--surface-muted);
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] td {
+  border-color: var(--line);
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] td b {
+  color: var(--ink);
+}
+
+body[data-page="dashboard"] .performance-table-scroll .large-table th {
+  background: var(--surface-muted);
+}
+
+body[data-page="dashboard"] .efficiency-value {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+body[data-page="dashboard"] .count-badge {
+  background: var(--surface-muted);
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .alert-rules span {
+  background: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .alert-feed-status,
+body[data-page="dashboard"] .orphea-alert-copy p,
+body[data-page="dashboard"] .orphea-alert-empty {
+  color: var(--muted-ink);
+}
+
+body[data-page="dashboard"] .alert-icon.red,
+body[data-page="dashboard"] .orphea-alert-icon.quality {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
+body[data-page="dashboard"] .alert-icon.orange,
+body[data-page="dashboard"] .orphea-alert-icon.size {
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  color: var(--warning);
+}
+
+body[data-page="dashboard"] .alert-icon.blue,
+body[data-page="dashboard"] .orphea-alert-icon.connection {
+  background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  color: var(--blue);
+}
+
+body[data-page="dashboard"] .app-theme-toggle {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] body[data-page="dashboard"] .secondary,
+:root[data-theme="dark"] body[data-page="dashboard"] .range-control select {
+  background: var(--surface-raised);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+@media (max-width: 700px) {
+  body[data-page="dashboard"] .main-content {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  body[data-page="dashboard"] .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 68px;
+    padding: 10px 0;
+  }
+
+  body[data-page="dashboard"] .top-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

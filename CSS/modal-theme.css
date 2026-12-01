@@ -1,0 +1,178 @@
+:root {
+  --modal-backdrop: rgba(3, 8, 15, .78);
+  --modal-surface: #121e2d;
+  --modal-surface-deep: #0b131e;
+  --modal-border: #245077;
+  --modal-cyan: #00f2ff;
+  --modal-blue: #0088ff;
+  --modal-text: #e0f2fe;
+  --modal-muted: #94a3b8;
+}
+
+.modal-overlay,
+.panel-overlay,
+.modal-backdrop {
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.modal-overlay.visible .modal,
+.panel-overlay.visible .panel,
+.modal-backdrop:not(.hidden) .modal {
+  animation: packhouse-modal-enter .18s ease-out both;
+}
+
+.modal-overlay .modal,
+.modal-backdrop .modal,
+.panel-overlay .panel {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  color: var(--modal-text);
+  background: var(--modal-surface);
+  border: 1px solid var(--modal-border);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .58), 0 0 24px rgba(0, 242, 255, .08);
+}
+
+.modal-overlay .modal-header,
+.modal-overlay .modal-head,
+.modal-backdrop .modal-header,
+.modal-backdrop .modal-head,
+.panel-overlay .panel-header {
+  color: var(--modal-text);
+  background: linear-gradient(110deg, #102a46, #0d2138);
+  border-bottom: 1px solid rgba(0, 242, 255, .14);
+}
+
+.modal-overlay .modal-header h2,
+.modal-overlay .modal-head h2,
+.modal-backdrop .modal-header h2,
+.modal-backdrop .modal-head h2,
+.panel-overlay .panel-header h2,
+.modal-backdrop .modal h2 {
+  color: #fff;
+}
+
+.modal-overlay .modal-body,
+.modal-overlay .modal-foot,
+.modal-overlay .modal-footer,
+.panel-overlay .panel-body,
+.panel-overlay .panel-footer {
+  color: var(--modal-text);
+}
+
+.modal-overlay .modal-body p,
+.modal-overlay .modal-body label,
+.panel-overlay .panel-body p,
+.panel-overlay .panel-body label {
+  color: var(--modal-muted);
+}
+
+.modal-overlay textarea,
+.panel-overlay textarea {
+  color: var(--modal-text);
+  background: var(--modal-surface-deep);
+  border-color: var(--modal-border);
+  border-radius: 8px;
+}
+
+.modal-overlay textarea:focus,
+.panel-overlay textarea:focus {
+  outline: none;
+  border-color: var(--modal-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 242, 255, .14);
+}
+
+.modal-overlay .close,
+.modal-overlay .modal-close,
+.panel-overlay .panel-close {
+  color: var(--modal-muted);
+  border-radius: 6px;
+  transition: color .15s ease, background .15s ease;
+}
+
+.modal-overlay .close:hover,
+.modal-overlay .modal-close:hover,
+.panel-overlay .panel-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .08);
+}
+
+.modal-overlay .cancel,
+.modal-overlay .modal-button.secondary,
+.panel-overlay .btn-secondary,
+.modal-backdrop .secondary {
+  color: var(--modal-text);
+  background: #102a46;
+  border: 1px solid var(--modal-border);
+}
+
+.modal-overlay .cancel:hover,
+.modal-overlay .modal-button.secondary:hover,
+.panel-overlay .btn-secondary:hover,
+.modal-backdrop .secondary:hover {
+  background: #173858;
+  border-color: rgba(0, 242, 255, .45);
+}
+
+.modal-overlay .action,
+.modal-overlay .modal-button.primary,
+.panel-overlay .btn-primary,
+.modal-backdrop .primary {
+  color: #02131a;
+  background: linear-gradient(135deg, var(--modal-blue), var(--modal-cyan));
+  border: 1px solid transparent;
+  font-weight: 700;
+  transition: filter .15s ease, transform .15s ease;
+}
+
+.modal-overlay .action:hover,
+.modal-overlay .modal-button.primary:hover,
+.panel-overlay .btn-primary:hover,
+.modal-backdrop .primary:hover {
+  filter: brightness(1.1);
+}
+
+.modal-overlay button:focus-visible,
+.panel-overlay button:focus-visible,
+.modal-backdrop button:focus-visible {
+  outline: 2px solid var(--modal-cyan);
+  outline-offset: 3px;
+}
+
+.modal-backdrop .modal-error {
+  color: #ff9baa;
+}
+
+.confirm-dialog {
+  color: var(--modal-text);
+  background: var(--modal-surface);
+  border-color: rgba(0, 242, 255, .35);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .58), 0 0 24px rgba(0, 242, 255, .08);
+}
+
+.confirm-dialog[open] {
+  animation: packhouse-modal-enter .18s ease-out both;
+}
+
+.confirm-dialog::backdrop {
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+@keyframes packhouse-modal-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay .modal,
+  .panel-overlay .panel,
+  .modal-backdrop .modal,
+  .confirm-dialog[open] {
+    animation: none;
+  }
+}

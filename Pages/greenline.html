@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="af">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Packhouse Operations - Greenline Reports</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b131e;
+      --card: #121e2d;
+      --border: #1a2d42;
+      --cyan: #00f2ff;
+      --blue: #0088ff;
+      --muted: #64748b;
+      --text: #e0f2fe;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --paper: #ffffff;
+      --paper-text: #1e293b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
+
+    .page-shell { max-width: 1200px; margin: 0 auto; }
+    
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .back-link { color: var(--cyan); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .back-link:hover { text-decoration: underline; }
+    .line-title { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
+    
+    .print-button {
+      background: #075985; border: 1px solid var(--blue); border-radius: 6px;
+      color: #fff; padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .print-button:hover { background: var(--blue); }
+    .open-button { margin-left: 8px; padding: 4px 9px; border: 1px solid var(--blue); border-radius: 4px; background: #075985; color: #fff; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+    .open-button:hover { background: var(--blue); }
+
+    .status-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px;
+    }
+    .status-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+    .status-card span { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-card strong { display: block; margin-top: 4px; font-size: 1.2rem; color: #fff; }
+    
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(34,197,94,0.1);
+      color: var(--success); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-top: 4px;
+    }
+    .status-pill.historical { background: rgba(245,158,11,0.1); color: var(--warning); }
+    .status-dot { width: 8px; height: 8px; background: currentColor; border-radius: 50%; }
+
+    .report-paper {
+      background: var(--paper); color: var(--paper-text); border-radius: 8px; padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 24px;
+    }
+    .report-header {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+      border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 20px;
+    }
+    .brand-block { font-size: 2rem; font-weight: 900; letter-spacing: 2px; color: #0f172a; }
+    
+    .report-meta, .grower-meta { font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
+    .report-meta div, .grower-meta div { display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 2px; }
+    .report-meta span, .grower-meta span { color: #64748b; font-weight: 500; }
+    
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0; }
+    .chart-container { position: relative; height: 300px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; min-height: 260px; }
+    .size-chart { grid-column: 1 / -1; }
+    .chart-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 10px; text-align: center; }
+
+    .table-section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .table-section h2 { margin: 0 0 14px 0; font-size: 1rem; text-transform: uppercase; color: #fff; letter-spacing: 0.5px; }
+    .report-view-frame.full-view { position: fixed; z-index: 1000; inset: 0; width: 100%; height: 100vh; height: 100dvh; padding: 10px; overflow: auto; background: var(--bg); }
+    .report-view-toolbar { display: none; }
+    .report-view-frame.full-view .report-view-toolbar { position: sticky; z-index: 1; top: -10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1200px; margin: -10px auto 10px; padding: 10px 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .report-view-frame.full-view .report-paper { max-width: 1200px; margin: 0 auto; }
+    body.report-full-view-open { overflow: hidden; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
+    td { color: #dfeaf8; }
+    tr.clickable:hover { background: rgba(0,242,255,0.05); cursor: pointer; }
+
+    @media (max-width: 768px) {
+      .report-header, .charts-grid { grid-template-columns: 1fr; gap: 20px; }
+      .report-view-frame.full-view { padding: 8px; }
+      .report-view-frame.full-view .report-view-toolbar { top: -8px; margin: -8px auto 8px; }
+      .report-view-frame.full-view .report-paper { padding: 18px; }
+    }
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      .topbar, .table-section, .status-strip { display: none; }
+      .report-paper { box-shadow: none; padding: 0; }
+      .report-view-toolbar { display: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="../CSS/app-header.css">
+</head>
+<body data-line="greenline">
+
+  <div class="page-shell" id="productionReportApp">
+    <!-- Bladsy sal dinamies gebou word deur initProductionReport() -->
+  </div>
+
+  <script>
+    const FALLBACK_REPORTS = {
+      greenline: {
+        lineName: 'Greenline',
+        status: 'Running',
+        lastUpdated: new Date().toISOString(),
+        current: {
+          runId: 'GL-RUN-058',
+          lot: '3,910',
+          grower: 'RONDEBOSCH BRUNS',
+          puc: 'H2885',
+          variety: 'CLEMENTINES',
+          orchard: 'G4',
+          pickingDate: '2026-05-08',
+          sizingDate: '2026-05-12',
+          sizingLength: '01:13:53',
+          startSizing: '2026-05-12T14:41:27',
+          endSizing: '',
+          comment: 'Live sizer telemetry active',
+          totalBins: 64,
+          totalWeight: 31225,
+          totalFruit: 228435,
+          targetBins: 90,
+          quality: [
+            { label: 'Quality 1', weight: 15785, percent: 50.55 },
+            { label: 'Quality 2', weight: 10014, percent: 32.07 },
+            { label: 'Rejects', weight: 5426, percent: 17.38 }
+          ],
+          colour: [
+            { label: 'Colour Class A', weight: 21990, percent: 70.42 },
+            { label: 'Colour Class B', weight: 8421, percent: 26.97 },
+            { label: 'Colour Class C', weight: 813, percent: 2.61 }
+          ]
+        },
+        history: [
+          { runId: 'GL-RUN-057', date: '2026-05-12', grower: 'WELGEVONDEN', puc: 'H2102', variety: 'NOVA', orchard: 'NW2', bins: 118, weight: 56240, start: '10:20', end: '13:55', status: 'Complete' },
+          { runId: 'GL-RUN-056', date: '2026-05-11', grower: 'RONDEBOSCH', puc: 'H2885', variety: 'CLEMENTINES', orchard: 'GC3', bins: 132, weight: 61480, start: '06:35', end: '14:12', status: 'Complete' },
+          { runId: 'GL-RUN-055', date: '2026-05-10', grower: 'UITKYK BOERDERY', puc: 'H0441', variety: 'NADORCOTT', orchard: 'UK7', bins: 96, weight: 43810, start: '07:05', end: '12:48', status: 'Complete' }
+        ]
+      }
+    };
+
+    let activeLine = 'greenline';
+    let activeReport = null;
+    let selectedRunId = null;
+    let selectedRunDetails = null;
+    let reportFullView = false;
+    let qualChartInstance = null;
+    let colChartInstance = null;
+    let sizeChartInstance = null;
+
+    document.addEventListener('DOMContentLoaded', initProductionReport);
+
+    async function initProductionReport() {
+      activeReport = await loadReport(activeLine);
+      renderReport();
+    }
+
+    async function loadReport(line) {
+      try {
+        const response = await fetch(`/api/production/${line}`);
+        if (!response.ok) throw new Error('Kon nie data vanaf API kry nie');
+        return await response.json();
+      } catch (error) {
+        return FALLBACK_REPORTS[line] || FALLBACK_REPORTS.greenline;
+      }
+    }
+
+    function renderReport() {
+      const app = document.getElementById('productionReportApp');
+      const report = activeReport;
+      const history = report.history || [];
+      
+      const selectedRun = history.find(run => run.runId === selectedRunId);
+      const current = selectedRun
+        ? (selectedRunDetails || { ...(report.current || {}), runId: selectedRun.runId, lot: 'N/A', grower: selectedRun.grower, puc: selectedRun.puc, variety: selectedRun.variety, orchard: selectedRun.orchard, totalBins: selectedRun.bins, totalWeight: selectedRun.weight, sizingDate: selectedRun.date, startSizing: selectedRun.date && selectedRun.start ? `${selectedRun.date}T${selectedRun.start}` : null, endSizing: selectedRun.date && selectedRun.end ? `${selectedRun.date}T${selectedRun.end}` : null })
+        : (report.current || {});
+      
+      const isHistorical = Boolean(selectedRun);
+      const statusText = isHistorical ? selectedRun.status : report.status;
+      app.innerHTML = `
+        <div class="topbar">
+          <a href="index.html" class="back-link">⬅ Back to Dashboard</a>
+          <h1 class="line-title">${report.lineName} Production Monitor</h1>
+          <div style="display: flex; gap: 10px;">
+            ${isHistorical ? '<button type="button" class="print-button" onclick="resetToLive()">Show Live Data</button>' : ''}
+            <button type="button" class="print-button" onclick="toggleReportFullView()" aria-pressed="${reportFullView}">${reportFullView ? 'Exit full view' : 'Full view'}</button>
+            <button type="button" class="print-button" onclick="window.print()">Print Report</button>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <div class="status-card">
+            <span>Data Status</span>
+            <div class="status-pill ${isHistorical ? 'historical' : ''}"><span class="status-dot"></span>${statusText}</div>
+          </div>
+          <div class="status-card">
+            <span>Active Run</span>
+            <strong>${current.runId || 'No active run'}</strong>
+          </div>
+          <div class="status-card">
+            <span>Total Bins</span>
+            <strong>${current.totalBins ?? 0} Bins</strong>
+          </div>
+          <div class="status-card">
+            <span>Sizer Weight</span>
+            <strong>${Number(current.totalWeight || 0).toLocaleString()} kg</strong>
+          </div>
+        </div>
+
+        <section class="report-view-frame${reportFullView ? ' full-view' : ''}">
+        <div class="report-view-toolbar"><strong>${report.lineName} Production Report</strong><button type="button" class="print-button" onclick="toggleReportFullView()">Exit full view</button></div>
+        <div class="report-paper">
+          <div class="report-header">
+            <div>
+              <div class="brand-block">FRUIT REPORT</div>
+              <div class="report-meta" style="margin-top: 14px;">
+                <div><span>Calibration Date:</span><strong>${current.sizingDate ? new Date(current.sizingDate).toLocaleDateString('af-ZA') : 'N/A'}</strong></div>
+                <div><span>Sizing Duration:</span><strong>${current.sizingLength || 'Regular'}</strong></div>
+                <div><span>Start of Sizing:</span><strong>${current.startSizing ? new Date(current.startSizing).toLocaleTimeString('af-ZA') : 'N/A'}</strong></div>
+                <div><span>End of Sizing:</span><strong>${current.endSizing ? new Date(current.endSizing).toLocaleTimeString('af-ZA') : (current.runId ? 'Currently Running' : 'N/A')}</strong></div>
+              </div>
+            </div>
+            <div class="grower-meta">
+              <div><span>Lot Number:</span><strong>${current.lot || current.runId || 'No active lot'}</strong></div>
+              <div><span>Grower:</span><strong>${current.grower || 'N/A'}</strong></div>
+              <div><span>PUC Code:</span><strong>${current.puc || 'N/A'}</strong></div>
+              <div><span>Variety:</span><strong>${current.variety || 'N/A'}</strong></div>
+              <div><span>Orchard:</span><strong>${current.orchard || 'N/A'}</strong></div>
+              <div><span>Comments:</span><strong>${current.comment || 'None'}</strong></div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-container">
+              <div class="chart-title">Quality Distribution (%)</div>
+              <canvas id="qualityChart"></canvas>
+            </div>
+            <div class="chart-container">
+              <div class="chart-title">Colour Distribution (%)</div>
+              <canvas id="colourChart"></canvas>
+            </div>
+            <div class="chart-container size-chart">
+              <div class="chart-title">% Weight/ Size</div>
+              <canvas id="sizeChart"></canvas>
+            </div>
+          </div>
+        </div>
+        </section>
+
+        <section class="table-section">
+          <h2>History and PUC Releases (Recent Runs)</h2>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead><tr><th>Run ID</th><th>Date</th><th>Producer</th><th>PUC Code</th><th>Variety</th><th>Bins</th><th>Weight (kg)</th><th>Status</th></tr></thead>
+              <tbody>
+                ${history.length ? history.map(row => `
+                  <tr>
+                    <td>${row.runId}</td>
+                    <td>${row.date ? new Date(row.date).toLocaleDateString('af-ZA') : 'N/A'}</td>
+                    <td>${row.grower || 'N/A'}</td>
+                    <td>${row.puc || 'N/A'}</td>
+                    <td>${row.variety || 'N/A'}</td>
+                    <td>${row.bins ?? 0}</td>
+                    <td>${Number(row.weight || 0).toLocaleString()}</td>
+                    <td>${row.status || 'N/A'} <button type="button" class="open-button" onclick="openHistoricalRun('${row.runId}')">Open</button></td>
+                  </tr>`).join('') : '<tr><td colspan="8">No historical runs available.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </section>`;
+      renderCharts(current);
+    }
+    function toggleReportFullView() {
+      reportFullView = !reportFullView;
+      document.querySelector('.report-view-frame')?.classList.toggle('full-view', reportFullView);
+      document.body.classList.toggle('report-full-view-open', reportFullView);
+      document.querySelectorAll('[onclick="toggleReportFullView()"]').forEach(button => {
+        button.textContent = reportFullView ? 'Exit full view' : 'Full view';
+        button.setAttribute('aria-pressed', String(reportFullView));
+      });
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && reportFullView) toggleReportFullView();
+    });
+    function renderCharts(currentData) {
+    if (qualChartInstance) qualChartInstance.destroy();
+    if (colChartInstance) colChartInstance.destroy();
+    if (sizeChartInstance) sizeChartInstance.destroy();
+    if (typeof Chart === 'undefined') return;
+    const quality = currentData.quality || [];
+    const colour = currentData.colour || [];
+    const size = currentData.size || [];
+    const qCtx = document.getElementById('qualityChart').getContext('2d');
+    qualChartInstance = new Chart(qCtx, {
+    type: 'pie',
+    data: {
+    labels: quality.map(q => q.label),
+    datasets: [{
+    data: quality.map(q => q.percent),
+    backgroundColor: ['#22c55e', '#f59e0b', '#ef4444']
+    }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+    });
+    const cCtx = document.getElementById('colourChart').getContext('2d');
+    colChartInstance = new Chart(cCtx, {
+    type: 'bar',
+    data: {
+    labels: colour.map(c => c.label),
+    datasets: [{
+    label: 'Weight Contribution (%)',
+    data: colour.map(c => c.percent),
+    backgroundColor: '#0088ff'
+    }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+    });
+    const sizeCtx = document.getElementById('sizeChart').getContext('2d');
+    sizeChartInstance = new Chart(sizeCtx, {
+    type: 'bar',
+    data: {
+    labels: size.map(item => item.label),
+    datasets: [{
+    label: '% Weight',
+    data: size.map(item => item.percent),
+    backgroundColor: '#0088ff'
+    }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: 'Calibres' } },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: '% Weight' },
+          ticks: { callback: value => `${value}%` }
+        }
+      }
+    }
+    });
+    }
+    async function openHistoricalRun(runId) {
+    try {
+      const response = await fetch(`/api/production/${activeLine}/run/${encodeURIComponent(runId)}`);
+      if (!response.ok) throw new Error(`Kon nie lopie ${runId} oopmaak nie`);
+      const data = await response.json();
+      if (!data.current) throw new Error(`Geen besonderhede vir lopie ${runId} gevind nie`);
+      selectedRunId = String(runId);
+      selectedRunDetails = data.current;
+      renderReport();
+      document.querySelector('.status-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      console.error('Kon nie historiese lopie oopmaak nie:', error);
+      alert(error.message);
+    }
+    }
+    function resetToLive() {
+    selectedRunId = null;
+    selectedRunDetails = null;
+    renderReport();
+    }
+  </script>
+</body>
+</html>
+

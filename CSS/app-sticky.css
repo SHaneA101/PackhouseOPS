@@ -1,0 +1,121 @@
+@media (min-width: 901px) {
+  .app > .sidebar,
+  .app-shell > .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    z-index: 6;
+    scrollbar-color: var(--border, #1a2d42) transparent;
+  }
+}
+
+.app .page-header,
+.app .topbar,
+.app > .content > header,
+.app-shell .topbar,
+.main-content > .topbar,
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--green-dark, var(--page-bg, var(--paper, var(--bg, #0b131e))));
+}
+
+.app-sidebar-toggle {
+  display: none;
+}
+
+.app-sidebar-close {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .app > .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(280px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, .45);
+    overscroll-behavior: contain;
+  }
+
+  .app > .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .app-sidebar-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--border, #1a2d42);
+    border-radius: 6px;
+    background: var(--card, #121e2d);
+    color: var(--cyan, #00f2ff);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .app-sidebar-toggle:focus-visible {
+    outline: 2px solid var(--cyan, #00f2ff);
+    outline-offset: 2px;
+  }
+
+  .app-sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    min-height: 42px;
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border, #1a2d42);
+    border-radius: 6px;
+    background: var(--card, #121e2d);
+    color: var(--text, #e0f2fe);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .app-sidebar-close:focus-visible {
+    outline: 2px solid var(--cyan, #00f2ff);
+    outline-offset: 2px;
+  }
+
+  .app-sidebar-backdrop {
+    display: none;
+  }
+
+  .app-sidebar-backdrop.visible {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(0, 0, 0, .58);
+    touch-action: manipulation;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app > .sidebar {
+    transition: none;
+  }
+}

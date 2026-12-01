@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Run Packout · Packhouse OPS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard-theme.css">
+  <link rel="stylesheet" href="css/brand-theme.css">
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="css/packout-report.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+</head>
+<body data-page="run-report">
+  <main class="run-report-page">
+    <header class="topbar report-toolbar">
+      <a class="back" href="runs.html">← Back to pack runs</a>
+      <div class="top-actions">
+        <span class="live-label" id="reportStatus" role="status" aria-live="polite">Loading packout data…</span>
+        <button class="button secondary" id="printReport" type="button" disabled>Print / Save PDF</button>
+      </div>
+    </header>
+    <article class="packout-report" id="packoutReport" aria-live="polite">
+      <p class="report-placeholder">Loading Paltrack production run packout…</p>
+    </article>
+  </main>
+  <script src="js/packout-report.js"></script>
+</body>
+</html>

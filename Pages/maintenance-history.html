@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packhouse Ops - Maintenance History</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="../JavaScript/supabase-config.js"></script>
+
+<script src="../JavaScript/supabase-auth.js"></script>
+<script src="../JavaScript/maintenance-cost.js"></script>
+  <style>
+    :root{--bg:#0b131e;--card:#121e2d;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--red:#ef476f;--muted:#64748b;--text:#e0f2fe}
+    *{box-sizing:border-box;font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif}body{margin:0;padding:24px;background:var(--bg);color:var(--text);min-height:100vh}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:22px}.back{color:var(--cyan);text-decoration:none;font-size:.85rem}.back:hover{text-decoration:underline}h1{margin:0;color:#fff;font-size:1.45rem;text-transform:uppercase;letter-spacing:1px}.sub{color:var(--muted);font-size:.85rem;margin-top:5px}.badge{border:1px solid var(--cyan);border-radius:20px;color:var(--cyan);padding:6px 12px;font-size:.72rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1200px;margin:auto}.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;box-shadow:0 8px 24px #0006}.wide{grid-column:1/-1}.card h2{margin:0 0 14px;color:#fff;font-size:1rem}.chart-wrap{height:320px;position:relative}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:960px}th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;font-size:.8rem}th{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em}.empty{color:var(--muted);text-align:center;padding:28px}.status{color:var(--muted);font-size:.78rem}@media(max-width:700px){body{padding:16px}.top{align-items:flex-start;flex-direction:column;gap:12px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}@media print{body{background:#fff;color:#111;padding:12mm}.back,.badge,.status{display:none}.card{background:#fff;border:1px solid #bbb;box-shadow:none}.chart-wrap{height:180mm}}
+    .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:1200px;margin:0 auto 16px}.metric{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px}.metric span{display:block;color:var(--muted);font-size:.72rem}.metric strong{display:block;color:#fff;font-size:1.25rem;margin-top:6px}.sub{max-width:750px;line-height:1.5}
+  </style>
+  <link rel="stylesheet" href="../CSS/app-header.css">
+</head>
+<body>
+  <div class="top"><div><a class="back" href="index.html">Back to dashboard</a><h1>Maintenance History</h1><div class="sub">Downtime records and estimated workforce wage cost by production line</div></div><span class="badge">MAINTENANCE</span></div>
+  <section class="metric-grid" aria-label="Downtime wage cost summary">
+    <div class="metric"><span>Workforce wage cost per minute</span><strong id="wageRate">Loading...</strong></div>
+    <div class="metric"><span>Total recorded downtime</span><strong id="totalDowntime">Loading...</strong></div>
+    <div class="metric"><span>Estimated wages during recorded downtime</span><strong id="totalWageCost">Loading...</strong></div>
+  </section>
+  <p class="sub">Calculation: average hourly wage per worker × total workers ÷ 60 = site-wide wage cost per minute. Bulk Full Tables and Lot End components share one stoppage cost.</p>
+  <main class="grid">
+    <section class="card wide"><h2>Total downtime per line</h2><div class="chart-wrap"><canvas id="downtimeChart"></canvas></div></section>
+    <section class="card wide"><h2>Estimated wage cost by line</h2><div class="chart-wrap"><canvas id="wageCostChart"></canvas></div></section>
+    <section class="card wide"><h2>Maintenance records <span id="recordStatus" class="status">Loading€¦</span></h2><div class="table-wrap"><table><thead><tr><th>Line</th><th>Equipment</th><th>Component</th><th>Status</th><th>Fault</th><th>Started</th><th>Completed</th><th>Downtime</th><th>Est. event wage cost</th></tr></thead><tbody id="historyBody"><tr><td colspan="9" class="empty">Loading historyâ€¦</td></tr></tbody></table></div></section>
+  </main>
+  <script>
+    let downtimeChart;
+    let wageCostChart;
+    const formatDate = value => value ? new Date(value).toLocaleString('en-ZA') : '—';
+    const formatDuration = minutes => `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
+    const formatMoney = amount => `R ${Number(amount || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    async function loadMaintenanceHistory() {
+      const supabase = await window.packhouseSupabaseReady;
+      const [{ data, error }, { data: wageRate, error: wageError }] = await Promise.all([
+        supabase.from('maintenance_history').select('*').order('started_at', { ascending: false }),
+        supabase.rpc('get_workforce_wage_cost_per_minute')
+      ]);
+      if (error) throw error;
+      if (wageError) throw wageError;
+      const rows = data || [];
+      const now = Date.now();
+      const minutesFor = row => row.status === 'maintenance' && row.started_at
+        ? Math.max(0, (now - new Date(row.started_at).getTime()) / 60000)
+        : Number(row.duration_minutes || 0);
+      const costRows = window.groupMaintenanceCostRows(rows, minutesFor);
+      const totals = costRows.groups.reduce((result, group) => { result[group.line] = (result[group.line] || 0) + group.minutes; return result; }, {});
+      const ratePerMinute = Number(wageRate || 0);
+      const wageTotals = Object.fromEntries(Object.entries(totals).map(([line, minutes]) => [line, minutes * ratePerMinute]));
+      const totalMinutes = costRows.groups.reduce((sum, group) => sum + group.minutes, 0);
+      document.getElementById('wageRate').textContent = wageRate == null ? 'Set wages in Workforce' : formatMoney(ratePerMinute);
+      document.getElementById('totalDowntime').textContent = formatDuration(totalMinutes);
+      document.getElementById('totalWageCost').textContent = wageRate == null ? 'Unavailable' : formatMoney(totalMinutes * ratePerMinute);
+      const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#26384a' } }, y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: '#26384a' } } } };
+      downtimeChart?.destroy();
+      downtimeChart = new Chart(document.getElementById('downtimeChart'), { type: 'bar', data: { labels: Object.keys(totals), datasets: [{ label: 'Downtime (minutes)', data: Object.values(totals), backgroundColor: '#ef476f', borderColor: '#ff8da0', borderWidth: 1, borderRadius: 4 }] }, options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, title: { display: true, text: 'Minutes', color: '#cbd5e1' } } } } });
+      wageCostChart?.destroy();
+      wageCostChart = new Chart(document.getElementById('wageCostChart'), { type: 'bar', data: { labels: Object.keys(wageTotals), datasets: [{ label: 'Estimated workforce wage cost (R)', data: Object.values(wageTotals), backgroundColor: '#0088ff', borderColor: '#00f2ff', borderWidth: 1, borderRadius: 4 }] }, options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, title: { display: true, text: 'Rand (R)', color: '#cbd5e1' } } } } });
+      document.getElementById('recordStatus').textContent = `${rows.length} record${rows.length === 1 ? '' : 's'}`;
+      document.getElementById('historyBody').innerHTML = rows.length ? rows.map((row, index) => { const group = costRows.rowGroups[index]; const minutes = group?.minutes ?? minutesFor(row); const status = row.status === 'maintenance' && row.fault === 'Full tables stopped' ? 'Stopped' : row.status === 'maintenance' && row.fault === 'Lot End' ? 'Lot End' : row.status; return `<tr><td>${escapeHtml(row.line)}</td><td>${escapeHtml(row.equipment)}</td><td>${escapeHtml(row.component)}</td><td>${escapeHtml(status)}</td><td>${escapeHtml(row.fault || '—')}</td><td>${escapeHtml(formatDate(row.started_at))}</td><td>${escapeHtml(formatDate(row.completed_at))}</td><td>${formatDuration(minutes)}</td><td>${wageRate == null ? 'Unavailable' : formatMoney(minutes * ratePerMinute)}</td></tr>`; }).join('') : '<tr><td colspan="9" class="empty">No maintenance history recorded yet.</td></tr>';
+    }
+    loadMaintenanceHistory().catch(error => { document.getElementById('recordStatus').textContent = 'Unavailable'; document.getElementById('historyBody').innerHTML = `<tr><td colspan="9" class="empty">${escapeHtml(error.message)}</td></tr>`; });
+    setInterval(() => loadMaintenanceHistory().catch(() => {}), 30000);
+  </script>
+</body>
+</html>
+
+

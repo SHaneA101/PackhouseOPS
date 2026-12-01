@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packer & Line Performance Monitor</title>
+    <!-- Tailwind CSS for modern, clean UI styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .active-tab {
+            background-color: #1e3a8a;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-md p-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h1 class="text-xl font-bold tracking-wide flex items-center gap-2">
+                📦 Packer & Line Performance Monitor
+            </h1>
+            <!-- Timeframe Filter Toggle -->
+            <div class="flex bg-slate-800 p-1 rounded-lg border border-slate-700">
+                <button id="btn-weekly" onclick="changeTimeframe('weekly')" class="px-4 py-2 rounded-md font-medium text-sm transition active-tab">
+                    📅 Weekly View
+                </button>
+                <button id="btn-monthly" onclick="changeTimeframe('monthly')" class="px-4 py-2 rounded-md font-medium text-sm transition text-gray-400 hover:text-white">
+                    🗓️ Monthly View
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+
+        <!-- SECTION 1: KPI Dashboard Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Cartons Card -->
+            <div class="bg-white p-5 rounded-xl shadow-xs border border-gray-200">
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Cartons Packed</p>
+                <p id="kpi-total-cartons" class="text-3xl font-bold text-blue-600 mt-1">55,550</p>
+                <p id="kpi-timeframe-label-1" class="text-xs text-gray-400 mt-2">Current active week</p>
+            </div>
+            <!-- Active Packers Card -->
+            <div class="bg-white p-5 rounded-xl shadow-xs border border-gray-200">
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Active Packers</p>
+                <p id="kpi-active-packers" class="text-3xl font-bold text-emerald-600 mt-1">404</p>
+                <p class="text-xs text-gray-400 mt-2">Clocked into lines</p>
+            </div>
+            <!-- Avg / Packer Card -->
+            <div class="bg-white p-5 rounded-xl shadow-xs border border-gray-200">
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Avg Cartons / Packer</p>
+                <p id="kpi-avg-packer" class="text-3xl font-bold text-amber-600 mt-1">137.5</p>
+                <p class="text-xs text-gray-400 mt-2">Per active period</p>
+            </div>
+            <!-- Avg / Day Card -->
+            <div class="bg-white p-5 rounded-xl shadow-xs border border-gray-200">
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Daily Factory Average</p>
+                <p id="kpi-avg-day" class="text-3xl font-bold text-purple-600 mt-1">9,258.3</p>
+                <p id="kpi-timeframe-label-2" class="text-xs text-gray-400 mt-2">Based on 6 operational days</p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Line Performance Overview -->
+        <section class="bg-white rounded-xl shadow-xs border border-gray-200 p-5">
+            <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                🏭 Line Efficiency Breakdown
+            </h2>
+            <div id="line-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Line layouts dynamically injected via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: Packer Performance Leaderboard Table -->
+        <section class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">👥 Individual Packer Performance</h2>
+                    <p class="text-sm text-gray-500">Ranked by volume of total output</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <input type="text" id="table-search" oninput="filterPackers()" placeholder="Search packer name or ID..." class="w-full sm:w-64 px-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-700 uppercase text-xs tracking-wider border-b border-gray-200">
+                            <th class="py-3 px-4 font-semibold">Rank</th>
+                            <th class="py-3 px-4 font-semibold">Packer ID</th>
+                            <th class="py-3 px-4 font-semibold">Name</th>
+                            <th class="py-3 px-4 font-semibold">Assigned Line</th>
+                            <th class="py-3 px-4 font-semibold text-right">Total Cartons</th>
+                            <th class="py-3 px-4 font-semibold text-right">Days Worked</th>
+                            <th class="py-3 px-4 font-semibold text-right">Avg / Day</th>
+                        </tr>
+                    </thead>
+                    <tbody id="packer-table-body" class="divide-y divide-gray-100 text-sm">
+                        <!-- Packer rows dynamically injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Data Layer & Application Logic -->
+    <script>
+        // Mock Factory Data for Performance Tracking
+        const factoryData = {
+            weekly: {
+                kpis: { totalCartons: "55,550", activePackers: "404", avgPacker: "137.5", avgDay: "9,258.3", subtitle: "Based on 6 operational days" },
+                lines: [
+                    { name: "GREEN LINE", cartons: 32450, goal: 35000, color: "bg-emerald-500", text: "text-emerald-700" },
+                    { name: "BLUE LINE", cartons: 23100, goal: 35000, color: "bg-blue-500", text: "text-blue-700" }
+                ],
+                packers: [
+                    { rank: 1, id: "1111", name: "LE-HANDRI JULIES", line: "GREEN", cartons: 615, days: 4, avg: 153.8 },
+                    { rank: 2, id: "0189", name: "ETSANG MTOLO", line: "GREEN", cartons: 615, days: 4, avg: 153.8 },
+                    { rank: 3, id: "0615", name: "MATSIRITSO BULANE", line: "GREEN", cartons: 577, days: 4, avg: 144.2 },
+                    { rank: 4, id: "0145", name: "CHRISTELINE SEPTEMBER", line: "GREEN", cartons: 552, days: 4, avg: 138.0 },
+                    { rank: 5, id: "1227", name: "BUSISWA MANGELE", line: "GREEN", cartons: 537, days: 4, avg: 134.2 },
+                    { rank: 6, id: "0136", name: "THULISWA XHASEKWAYO", line: "BLUE", cartons: 523, days: 4, avg: 130.8 },
+                    { rank: 7, id: "0008", name: "MERENTHIA JAFTHA", line: "GREEN", cartons: 518, days: 4, avg: 129.5 },
+                    { rank: 8, id: "0085", name: "TANYA JANSEN", line: "BLUE", cartons: 516, days: 4, avg: 129.0 }
+                ]
+            },
+            monthly: {
+                kpis: { totalCartons: "242,180", activePackers: "418", avgPacker: "579.3", avgDay: "9,314.6", subtitle: "Based on 26 operational days" },
+                lines: [
+                    { name: "GREEN LINE", cartons: 138400, goal: 140000, color: "bg-emerald-500", text: "text-emerald-700" },
+                    { name: "BLUE LINE", cartons: 103780, goal: 140000, color: "bg-blue-500", text: "text-blue-700" }
+                ],
+                packers: [
+                    { rank: 1, id: "0189", name: "ETSANG MTOLO", line: "GREEN", cartons: 2640, days: 22, avg: 120.0 },
+                    { rank: 2, id: "1111", name: "LE-HANDRI JULIES", line: "GREEN", cartons: 2590, days: 21, avg: 123.3 },
+                    { rank: 3, id: "0136", name: "THULISWA XHASEKWAYO", line: "BLUE", cartons: 2480, days: 22, avg: 112.7 },
+                    { rank: 4, id: "0615", name: "MATSIRITSO BULANE", line: "GREEN", cartons: 2410, days: 20, avg: 120.5 },
+                    { rank: 5, id: "0085", name: "TANYA JANSEN", line: "BLUE", cartons: 2390, days: 22, avg: 108.6 },
+                    { rank: 6, id: "0145", name: "CHRISTELINE SEPTEMBER", line: "GREEN", cartons: 2210, days: 19, avg: 116.3 },
+                    { rank: 7, id: "1227", name: "BUSISWA MANGELE", line: "GREEN", cartons: 2180, days: 20, avg: 109.0 },
+                    { rank: 8, id: "0008", name: "MERENTHIA JAFTHA", line: "GREEN", cartons: 2110, days: 18, avg: 117.2 }
+                ]
+            }
+        };
+
+        let currentActiveView = 'weekly';
+
+        // Initialize the app with weekly statistics
+        document.addEventListener("DOMContentLoaded", () => {
+            renderDashboard('weekly');
+        });
+
+        // Handles changing dashboard metrics depending on tab selections
+        function changeTimeframe(timeframe) {
+            currentActiveView = timeframe;
+            
+            // Adjust visual tab styling
+            const btnWeekly = document.getElementById('btn-weekly');
+            const btnMonthly = document.getElementById('btn-monthly');
+            
+            if(timeframe === 'weekly') {
+                btnWeekly.className = "px-4 py-2 rounded-md font-medium text-sm transition active-tab";
+                btnMonthly.className = "px-4 py-2 rounded-md font-medium text-sm transition text-gray-400 hover:text-white";
+            } else {
+                btnMonthly.className = "px-4 py-2 rounded-md font-medium text-sm transition active-tab";
+                btnWeekly.className = "px-4 py-2 rounded-md font-medium text-sm transition text-gray-400 hover:text-white";
+            }
+
+            renderDashboard(timeframe);
+            document.getElementById('table-search').value = ""; // Clear active search filter
+        }
+
+        // Master draw function to update UI elements
+        function renderDashboard(view) {
+            const dataset = factoryData[view];
+
+            // 1. Render Summary Analytics
+            document.getElementById('kpi-total-cartons').innerText = dataset.kpis.totalCartons;
+            document.getElementById('kpi-active-packers').innerText = dataset.kpis.activePackers;
+            document.getElementById('kpi-avg-packer').innerText = dataset.kpis.avgPacker;
+            document.getElementById('kpi-avg-day').innerText = dataset.kpis.avgDay;
+            
+            const labelText = view === 'weekly' ? 'Current active week' : 'Current active month';
+            document.getElementById('kpi-timeframe-label-1').innerText = labelText;
+            document.getElementById('kpi-timeframe-label-2').innerText = dataset.kpis.subtitle;
+
+            // 2. Render Line Efficiency Progress Elements
+            const lineContainer = document.getElementById('line-container');
+            lineContainer.innerHTML = '';
+            
+            dataset.lines.forEach(line => {
+                const percentage = Math.min(Math.round((line.cartons / line.goal) * 100), 100);
+                const lineHTML = `
+                    <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold tracking-wide ${line.text}">${line.name}</span>
+                            <span class="text-sm font-semibold text-gray-600">${line.cartons.toLocaleString()} / ${line.goal.toLocaleString()} Cartons</span>
+                        </div>
+                        <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                            <div class="${line.color} h-full text-xs font-bold text-white text-center flex items-center justify-center transition-all duration-500" style="width: ${percentage}%">
+                                ${percentage}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                lineContainer.innerHTML += lineHTML;
+            });
+
+            // 3. Render Table Elements
+            renderTableRows(dataset.packers);
+        }
+
+        // Shared table building helper
+        function renderTableRows(packersArray) {
+            const tableBody = document.getElementById('packer-table-body');
+            tableBody.innerHTML = '';
+
+            if (packersArray.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400 font-medium">No packer matches found matching your search.</td></tr>`;
+                return;
+            }
+
+            packersArray.forEach(p => {
+                const badgeColor = p.line === 'GREEN' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800';
+                const row = `
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-gray-400">${p.rank}</td>
+                        <td class="py-3.5 px-4 font-mono font-medium text-gray-600">${p.id}</td>
+                        <td class="py-3.5 px-4 font-semibold text-gray-900">${p.name}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-md ${badgeColor}">${p.line} LINE</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-bold text-slate-800">${p.cartons.toLocaleString()}</td>
+                        <td class="py-3.5 px-4 text-right text-gray-600">${p.days}</td>
+                        <td class="py-3.5 px-4 text-right font-medium text-blue-600 bg-blue-50/30">${p.avg.toFixed(1)}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // Client-side search field tracking
+        function filterPackers() {
+            const query = document.getElementById('table-search').value.toLowerCase().trim();
+            const fullDataset = factoryData[currentActiveView].packers;
+            
+            const filtered = fullDataset.filter(packer => 
+                packer.name.toLowerCase().includes(query) || 
+                packer.id.includes(query)
+            );
+            
+            renderTableRows(filtered);
+        }
+    </script>
+</body>
+</html>

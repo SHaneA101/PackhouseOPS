@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Packhouse Ops - Carton Waste</title>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+	<script src="../JavaScript/supabase-config.js"></script>
+	<script src="../JavaScript/supabase-auth.js"></script>
+	<style>
+		:root{--bg:#0b131e;--card:#121e2d;--panel:#0d2138;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--muted:#8290a4;--text:#e0f2fe;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:rgba(0,0,0,.22)}
+		*{box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)}
+		button,input,select,textarea{font:inherit}
+		.app{display:flex;min-height:100vh}
+		.sidebar{width:250px;flex:0 0 250px;padding:24px 14px;background:#0d1928;border-right:1px solid var(--border);display:flex;flex-direction:column}
+		.brand{padding:0 12px 22px;margin-bottom:14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+		.brand strong{display:block;color:#fff;font-size:1rem;letter-spacing:.08em}.brand span{color:var(--cyan);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em}
+		.nav-title{margin:14px 12px 8px;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}
+		.nav-link,.category-link{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin:0 0 4px;border:0;border-radius:6px;background:transparent;color:#9fb0c4;text-align:left;text-decoration:none;font-size:.85rem;cursor:pointer}
+		.nav-link:hover,.nav-link.active,.category-link:hover,.category-link.active{background:rgba(0,242,255,.1);color:var(--cyan)}
+		.category-link{padding-left:22px;font-size:.8rem}
+		.nav-icon{width:18px;text-align:center}
+		.sidebar-foot{margin-top:auto;padding:12px;color:var(--muted);font-size:.72rem;line-height:1.5;border-top:1px solid var(--border)}
+		.content{flex:1;min-width:0;padding:24px clamp(16px,3vw,36px);max-width:1700px;margin:0 auto}
+		.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--border)}
+		.topbar h1{margin:0;color:#fff;font-size:1.45rem;letter-spacing:.06em;text-transform:uppercase}
+		.topbar p{margin:5px 0 0;color:var(--muted);font-size:.84rem}
+		.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+		.user-chip,.status-chip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:7px 11px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:#cbd5e1;font-size:.74rem}
+		.status-chip{color:var(--cyan);border-color:rgba(0,242,255,.36)}
+		.text-link{color:var(--cyan);text-decoration:none;font-size:.8rem}.text-link:hover{text-decoration:underline}
+		.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+		.stat-card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 25px var(--shadow)}
+		.stat-card{padding:16px}.stat-label{color:var(--muted);font-size:.67rem;text-transform:uppercase;letter-spacing:.08em}.stat-value{display:block;margin-top:8px;color:#fff;font-size:1.65rem;font-weight:700}.stat-foot{display:block;margin-top:5px;color:var(--muted);font-size:.72rem}
+		.section-tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;margin-bottom:10px;scrollbar-width:thin}
+		.section-tab{flex:0 0 auto;padding:9px 13px;border:1px solid var(--border);border-radius:6px;background:#0d1928;color:#a9bbcf;font-size:.76rem;cursor:pointer;white-space:nowrap}
+		.section-tab:hover,.section-tab.active{border-color:var(--cyan);background:rgba(0,242,255,.1);color:var(--cyan)}
+		.panel{overflow:hidden;margin-bottom:18px}
+		.panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--border);background:rgba(0,242,255,.035)}
+		.panel-header h2{margin:0;color:#fff;font-size:1rem;letter-spacing:.06em;text-transform:uppercase}
+		.panel-header p{margin:5px 0 0;color:var(--muted);font-size:.76rem}
+		.panel-body{padding:18px}
+		.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+		.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field[hidden]{display:none}.field.wide{grid-column:span 2}.field.full{grid-column:1/-1}
+		.field label{color:#a9bbcf;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+		.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:#0b131e;color:#fff}
+		.field textarea{min-height:82px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,242,255,.12)}
+		.form-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+		.form-note{color:var(--muted);font-size:.74rem}
+		.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border:1px solid transparent;border-radius:6px;font-size:.76rem;font-weight:700;cursor:pointer}
+		.button.primary{background:var(--blue);color:#fff}.button.primary:hover{background:#0674d5}.button.secondary{background:#0b131e;border-color:var(--border);color:#d5e3f3}.button.secondary:hover{border-color:var(--cyan);color:var(--cyan)}.button.danger{min-height:30px;padding:5px 9px;background:transparent;border-color:rgba(239,68,68,.35);color:#fca5a5;font-size:.68rem}.button.danger:hover{background:rgba(239,68,68,.1)}
+		.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toolbar input{width:min(250px,100%)}.toolbar select{width:auto;min-width:130px}
+		.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px;font-size:.78rem}th,td{padding:11px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{color:var(--muted);font-size:.65rem;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}td{color:#dfeaf8}td small{display:block;margin-top:4px;color:var(--muted);font-size:.68rem}.qty{color:var(--cyan);font-weight:700;white-space:nowrap}
+		.category-badge{display:inline-flex;padding:5px 8px;border:1px solid rgba(0,242,255,.28);border-radius:999px;background:rgba(0,242,255,.07);color:#a5f3fc;font-size:.65rem;white-space:nowrap}
+		.refund-status{display:inline-flex;padding:4px 7px;border-radius:999px;background:rgba(245,158,11,.12);color:#fbbf24;font-size:.64rem}.refund-status.returned{background:rgba(34,197,94,.12);color:#4ade80}
+		.empty-state{padding:30px 16px;text-align:center;color:var(--muted);font-size:.82rem}
+		.category-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+		.category-summary-item{padding:12px;border:1px solid var(--border);border-radius:6px;background:#0b131e;min-width:0}
+		.category-summary-item span{display:block;overflow:hidden;color:var(--muted);font-size:.64rem;text-overflow:ellipsis;white-space:nowrap}.category-summary-item strong{display:block;margin-top:7px;color:#fff;font-size:1.05rem}
+		.notice{display:none;margin-bottom:14px;padding:10px 12px;border:1px solid rgba(239,68,68,.35);border-radius:6px;background:rgba(239,68,68,.08);color:#fecaca;font-size:.78rem}.notice.visible{display:block}
+		@media(max-width:1050px){.sidebar{width:220px;flex-basis:220px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+		@media(max-width:760px){.app{display:block}.sidebar{width:auto;min-height:auto;padding:14px;border-right:0;border-bottom:1px solid var(--border)}.brand{padding-bottom:12px}.nav-title{margin-top:10px}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.category-link{padding-left:12px}.sidebar-foot{display:none}.content{padding:16px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{justify-content:flex-start}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+		@media(max-width:480px){.stats-grid{gap:8px}.stat-card{padding:12px}.stat-value{font-size:1.35rem}.category-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.field.wide,.field.full{grid-column:auto}.form-actions{align-items:stretch;flex-direction:column}.form-actions .button{width:100%}.panel-header{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.toolbar input,.toolbar select{width:100%}}
+	</style>
+	<link rel="stylesheet" href="../CSS/app-sticky.css">
+	<link rel="stylesheet" href="../CSS/app-header.css">
+	<script src="../JavaScript/app-sidebar.js" defer></script>
+</head>
+<body>
+	<div class="app">
+		<aside class="sidebar">
+			<a class="brand" href="index.html"><strong>PACKHOUSE OPS</strong><span>Waste Control</span></a>
+			<div class="nav-title">Workspace</div>
+			<nav aria-label="Workspace navigation">
+				<a class="nav-link" href="index.html"><span class="nav-icon">🏛</span>Live Dashboard</a>
+				<a class="nav-link" href="packing-material.html"><span class="nav-icon">📦</span>Packing Material</a>
+				<a class="nav-link active" href="carton-waste.html" aria-current="page"><span class="nav-icon">♻️</span>Carton Waste</a>
+			</nav>
+			<div class="nav-title">Waste sections</div>
+			<nav id="wasteNavigation" aria-label="Waste categories">
+				<button class="category-link active" type="button" data-filter-category="All waste">All waste</button>
+				<button class="category-link" type="button" data-filter-category="Rework Waste">Rework waste</button>
+				<button class="category-link" type="button" data-filter-category="Line Waste">Line waste</button>
+				<button class="category-link" type="button" data-filter-category="Refundable Waste">Refundable waste</button>
+				<button class="category-link" type="button" data-filter-category="Machine Waste">Machine waste</button>
+				<button class="category-link" type="button" data-filter-category="Delams">Delams</button>
+			</nav>
+			<div class="sidebar-foot">Waste entries are shared with users who have Packing Material access.</div>
+		</aside>
+
+		<main class="content">
+			<header class="topbar">
+				<div><h1>Carton Waste</h1><p>Record, review, and reconcile carton waste across the packhouse.</p></div>
+				<div class="top-actions"><span class="status-chip" id="connectionStatus">Connecting</span><span class="user-chip" data-auth-user>Loading signed-in user…</span><a class="text-link" href="index.html">Back to dashboard</a></div>
+			</header>
+
+			<div class="notice" id="pageNotice" role="status"></div>
+			<section class="stats-grid" aria-label="Waste overview">
+				<article class="stat-card"><span class="stat-label">Cartons logged</span><strong class="stat-value" id="totalCartons">—</strong><small class="stat-foot">All recorded waste</small></article>
+				<article class="stat-card"><span class="stat-label">Logged today</span><strong class="stat-value" id="todayCartons">—</strong><small class="stat-foot">Cartons across categories</small></article>
+				<article class="stat-card"><span class="stat-label">Refunds pending</span><strong class="stat-value" id="pendingRefunds">—</strong><small class="stat-foot">Cartons awaiting return</small></article>
+				<article class="stat-card"><span class="stat-label">Entries · 30 days</span><strong class="stat-value" id="recentEntries">—</strong><small class="stat-foot">Waste records created</small></article>
+			</section>
+
+			<section class="category-summary" id="categorySummary" aria-label="Waste by category"></section>
+			<nav class="section-tabs" id="categoryTabs" aria-label="Filter waste category">
+				<button class="section-tab active" type="button" data-filter-category="All waste">All waste</button>
+				<button class="section-tab" type="button" data-filter-category="Rework Waste">Rework waste</button>
+				<button class="section-tab" type="button" data-filter-category="Line Waste">Line waste</button>
+				<button class="section-tab" type="button" data-filter-category="Refundable Waste">Refundable waste</button>
+				<button class="section-tab" type="button" data-filter-category="Machine Waste">Machine waste</button>
+				<button class="section-tab" type="button" data-filter-category="Delams">Delams</button>
+			</nav>
+
+			<section class="panel">
+				<div class="panel-header"><div><h2>Log carton waste</h2><p id="formDescription">Choose a waste section and record the quantity, line, and reason.</p></div></div>
+				<form class="panel-body" id="wasteForm">
+					<div class="form-grid">
+						<div class="field"><label for="wasteCategory">Waste section</label><select id="wasteCategory" required></select></div>
+						<div class="field"><label for="wasteDate">Date</label><input id="wasteDate" type="date" required></div>
+						<div class="field"><label for="cartonType">Carton type / code</label><input id="cartonType" type="text" maxlength="100" placeholder="e.g. E15D carton" required></div>
+						<div class="field"><label for="quantity">Quantity (cartons)</label><input id="quantity" type="number" min="1" step="1" required placeholder="0"></div>
+						<div class="field" id="lineField"><label for="wasteLine">Production line</label><select id="wasteLine"><option value="Greenline">Greenline</option><option value="Blueline 1">Blueline 1</option><option value="Blueline 2">Blueline 2</option><option value="Other">Other / not assigned</option></select></div>
+						<div class="field" id="machineField" hidden><label for="machine">Machine / equipment</label><input id="machine" type="text" maxlength="100" placeholder="Machine or station"></div>
+						<div class="field" id="refundField" hidden><label for="refundContact">Supplier / contract contact</label><input id="refundContact" type="text" maxlength="150" placeholder="Contact name or supplier"></div>
+						<div class="field wide"><label for="reason">Reason</label><input id="reason" type="text" maxlength="180" placeholder="Short reason for the waste" required></div>
+						<div class="field full"><label for="notes">Notes / reference</label><textarea id="notes" maxlength="1000" placeholder="Optional run, lot, or follow-up details"></textarea></div>
+					</div>
+					<div class="form-actions"><span class="form-note">Saved to the shared packhouse waste log.</span><button class="button primary" type="submit">＋ Save waste entry</button></div>
+				</form>
+			</section>
+
+			<section class="panel">
+				<div class="panel-header"><div><h2 id="entriesHeading">Waste activity</h2><p id="entryCount">Loading entries…</p></div><div class="toolbar"><input id="searchEntries" type="search" placeholder="Search carton, reason, line…" aria-label="Search waste entries"><select id="periodFilter" aria-label="Filter by date"><option value="all">All dates</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option></select><button class="button secondary" id="refreshEntries" type="button" title="Refresh shared records">↻ Refresh</button><button class="button secondary" id="exportCsv" type="button">⇩ Export CSV</button></div></div>
+				<div class="table-wrap"><table><thead><tr><th>Date</th><th>Waste section</th><th>Carton</th><th>Line / machine</th><th>Reason / notes</th><th>Quantity</th><th>Recorded by</th><th>Status / action</th></tr></thead><tbody id="entriesBody"><tr><td colspan="8" class="empty-state">Loading shared entries…</td></tr></tbody></table></div>
+			</section>
+		</main>
+	</div>
+
+	<script>
+		const MODULE_ID = 'packing_material';
+		const STATE_KEY = 'cartonWasteEntries';
+		const CATEGORIES = ['Rework Waste', 'Line Waste', 'Refundable Waste', 'Machine Waste', 'Delams'];
+		const CATEGORY_HELP = {
+			'Rework Waste': 'Cartons held for rework or repacking.',
+			'Line Waste': 'Cartons lost or damaged during line operation.',
+			'Refundable Waste': 'Cartons held for supplier or contract return.',
+			'Machine Waste': 'Waste caused by equipment or machine faults.',
+			'Delams': 'Cartons rejected due to delamination.'
+		};
+		let entries = [];
+		let activeCategory = 'All waste';
+		let currentUser = null;
+		let wasteSupabase = null;
+
+		const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+		const dateKey = date => {
+			const value = date instanceof Date ? date : new Date(`${date}T00:00:00`);
+			return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+		};
+		const today = () => dateKey(new Date());
+		function createEntryId() {
+			if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+			return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+				const random = Math.random() * 16 | 0;
+				return (char === 'x' ? random : (random & 0x3 | 0x8)).toString(16);
+			});
+		}
+		const showNotice = message => {
+			const notice = document.getElementById('pageNotice');
+			notice.textContent = message;
+			notice.classList.add('visible');
+		};
+
+		function setCategory(category) {
+			activeCategory = category;
+			document.querySelectorAll('[data-filter-category]').forEach(button => {
+				button.classList.toggle('active', button.dataset.filterCategory === category);
+			});
+			document.getElementById('entriesHeading').textContent = category === 'All waste' ? 'Waste activity' : `${category} activity`;
+			document.getElementById('formDescription').textContent = category === 'All waste'
+				? 'Choose a waste section and record the quantity, line, and reason.'
+				: CATEGORY_HELP[category];
+			if (CATEGORIES.includes(category)) document.getElementById('wasteCategory').value = category;
+			updateConditionalFields();
+			renderEntries();
+		}
+
+		function updateConditionalFields() {
+			const category = document.getElementById('wasteCategory').value;
+			document.getElementById('lineField').hidden = category === 'Refundable Waste';
+			document.getElementById('refundField').hidden = category !== 'Refundable Waste';
+			document.getElementById('machineField').hidden = category !== 'Machine Waste';
+			document.getElementById('refundContact').required = category === 'Refundable Waste';
+			document.getElementById('machine').required = category === 'Machine Waste';
+			if (CATEGORIES.includes(category)) document.getElementById('formDescription').textContent = CATEGORY_HELP[category];
+		}
+
+		function filteredEntries() {
+			const search = document.getElementById('searchEntries').value.trim().toLowerCase();
+			const period = document.getElementById('periodFilter').value;
+			const cutoff = period === 'all' ? null : new Date();
+			if (cutoff && period !== 'today') cutoff.setDate(cutoff.getDate() - Number(period));
+			return entries.filter(entry => {
+				if (activeCategory !== 'All waste' && entry.category !== activeCategory) return false;
+				if (period === 'today' && entry.wasteDate !== today()) return false;
+				if (cutoff && period !== 'today' && new Date(`${entry.wasteDate}T00:00:00`) < cutoff) return false;
+				const haystack = [entry.category, entry.cartonType, entry.line, entry.machine, entry.reason, entry.notes, entry.recordedBy, entry.refundContact].join(' ').toLowerCase();
+				return !search || haystack.includes(search);
+			}).sort((a, b) => `${b.wasteDate}${b.createdAt}`.localeCompare(`${a.wasteDate}${a.createdAt}`));
+		}
+
+		function renderStats() {
+			const sum = rows => rows.reduce((total, entry) => total + Number(entry.quantity || 0), 0);
+			document.getElementById('totalCartons').textContent = sum(entries).toLocaleString();
+			document.getElementById('todayCartons').textContent = sum(entries.filter(entry => entry.wasteDate === today())).toLocaleString();
+			document.getElementById('pendingRefunds').textContent = sum(entries.filter(entry => entry.category === 'Refundable Waste' && entry.refundStatus !== 'Returned')).toLocaleString();
+			const cutoff = new Date();
+			cutoff.setDate(cutoff.getDate() - 29);
+			document.getElementById('recentEntries').textContent = entries.filter(entry => new Date(`${entry.wasteDate}T00:00:00`) >= cutoff).length.toLocaleString();
+			const categorySummary = document.getElementById('categorySummary');
+			categorySummary.innerHTML = CATEGORIES.map(category => {
+				const count = sum(entries.filter(entry => entry.category === category));
+				return `<div class="category-summary-item"><span>${escapeHtml(category)}</span><strong>${count.toLocaleString()} cartons</strong></div>`;
+			}).join('');
+		}
+
+		function renderEntries() {
+			const visible = filteredEntries();
+			const body = document.getElementById('entriesBody');
+			document.getElementById('entryCount').textContent = `${visible.length.toLocaleString()} entr${visible.length === 1 ? 'y' : 'ies'} shown · ${entries.length.toLocaleString()} total`;
+			if (!visible.length) {
+				body.innerHTML = '<tr><td colspan="8" class="empty-state">No waste entries match this view.</td></tr>';
+				return;
+			}
+			body.innerHTML = visible.map(entry => {
+				const lineMachine = [entry.line, entry.machine].filter(Boolean).join(' · ') || '—';
+				const details = [entry.reason, entry.notes, entry.refundContact && `Contact: ${entry.refundContact}`].filter(Boolean).join(' · ');
+				const status = entry.category === 'Refundable Waste'
+					? `<span class="refund-status ${entry.refundStatus === 'Returned' ? 'returned' : ''}">${escapeHtml(entry.refundStatus || 'Pending')}</span>${entry.refundStatus !== 'Returned' ? `<button class="button secondary" type="button" data-return="${escapeHtml(entry.id)}">Mark returned</button>` : ''}`
+					: '';
+				return `<tr><td>${escapeHtml(entry.wasteDate)}</td><td><span class="category-badge">${escapeHtml(entry.category)}</span></td><td>${escapeHtml(entry.cartonType)}</td><td>${escapeHtml(lineMachine)}</td><td>${escapeHtml(details || '—')}</td><td class="qty">${Number(entry.quantity || 0).toLocaleString()}</td><td>${escapeHtml(entry.recordedBy || '—')}</td><td>${status}<button class="button danger" type="button" data-delete="${escapeHtml(entry.id)}" aria-label="Delete waste entry">Delete</button></td></tr>`;
+			}).join('');
+		}
+
+		async function loadEntries() {
+			document.getElementById('connectionStatus').textContent = 'Syncing…';
+			const { data, error } = await wasteSupabase.from('app_state').select('payload').eq('module_id', MODULE_ID).eq('state_key', STATE_KEY).maybeSingle();
+			if (error) throw error;
+			entries = Array.isArray(data?.payload) ? data.payload : [];
+			renderStats();
+			renderEntries();
+			document.getElementById('connectionStatus').textContent = 'Shared · live';
+		}
+
+		async function saveEntries(nextEntries) {
+			const { error } = await wasteSupabase.from('app_state').upsert({
+				module_id: MODULE_ID,
+				state_key: STATE_KEY,
+				payload: nextEntries,
+				updated_by: currentUser.id
+			}, { onConflict: 'module_id,state_key' });
+			if (error) throw error;
+			entries = nextEntries;
+			renderStats();
+			renderEntries();
+		}
+
+		document.getElementById('wasteCategory').innerHTML = CATEGORIES.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+		document.getElementById('wasteDate').value = today();
+		document.getElementById('wasteCategory').addEventListener('change', updateConditionalFields);
+		document.querySelectorAll('[data-filter-category]').forEach(button => button.addEventListener('click', () => setCategory(button.dataset.filterCategory)));
+		document.getElementById('searchEntries').addEventListener('input', renderEntries);
+		document.getElementById('periodFilter').addEventListener('change', renderEntries);
+		document.getElementById('refreshEntries').addEventListener('click', () => loadEntries().catch(error => showNotice(`Could not refresh waste entries: ${error.message}`)));
+
+		document.getElementById('wasteForm').addEventListener('submit', async event => {
+			event.preventDefault();
+			const category = document.getElementById('wasteCategory').value;
+			const quantity = Number(document.getElementById('quantity').value);
+			if (!Number.isInteger(quantity) || quantity < 1) return showNotice('Enter a whole carton quantity greater than zero.');
+			const record = {
+				id: createEntryId(),
+				category,
+				wasteDate: document.getElementById('wasteDate').value,
+				cartonType: document.getElementById('cartonType').value.trim(),
+				quantity,
+				line: category === 'Refundable Waste' ? '' : document.getElementById('wasteLine').value,
+				machine: category === 'Machine Waste' ? document.getElementById('machine').value.trim() : '',
+				refundContact: category === 'Refundable Waste' ? document.getElementById('refundContact').value.trim() : '',
+				reason: document.getElementById('reason').value.trim(),
+				notes: document.getElementById('notes').value.trim(),
+				refundStatus: category === 'Refundable Waste' ? 'Pending' : '',
+				recordedBy: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email,
+				createdAt: new Date().toISOString()
+			};
+			try {
+				await saveEntries([record, ...entries]);
+				event.target.reset();
+				document.getElementById('wasteDate').value = today();
+				document.getElementById('wasteCategory').value = category;
+				updateConditionalFields();
+				setCategory(category);
+			} catch (error) {
+				showNotice(`Could not save waste entry: ${error.message}`);
+			}
+		});
+
+		document.getElementById('entriesBody').addEventListener('click', async event => {
+			const deleteId = event.target.dataset.delete;
+			const returnId = event.target.dataset.return;
+			if (!deleteId && !returnId) return;
+			if (deleteId && !confirm('Delete this carton waste entry?')) return;
+			const nextEntries = entries.map(entry => entry.id === returnId ? { ...entry, refundStatus: 'Returned', returnedAt: new Date().toISOString() } : entry).filter(entry => !deleteId || entry.id !== deleteId);
+			try {
+				await saveEntries(nextEntries);
+			} catch (error) {
+				showNotice(`Could not update waste entry: ${error.message}`);
+			}
+		});
+
+		document.getElementById('exportCsv').addEventListener('click', () => {
+			const rows = filteredEntries();
+			if (!rows.length) return showNotice('There are no entries in the current view to export.');
+			const columns = ['wasteDate', 'category', 'cartonType', 'line', 'machine', 'quantity', 'reason', 'notes', 'refundContact', 'refundStatus', 'recordedBy'];
+			const csv = [columns.join(','), ...rows.map(row => columns.map(key => `"${String(row[key] ?? '').replace(/"/g, '""')}"`).join(','))].join('\r\n');
+			const link = document.createElement('a');
+			link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+			link.download = `carton-waste-${today()}.csv`;
+			link.click();
+			URL.revokeObjectURL(link.href);
+		});
+
+		async function initializeWasteDashboard() {
+			try {
+				wasteSupabase = await window.packhouseSupabaseReady;
+				const { data, error } = await wasteSupabase.auth.getUser();
+				if (error) throw error;
+				if (!data.user) {
+					window.location.href = 'login.html';
+					return;
+				}
+				currentUser = data.user;
+				await loadEntries();
+			} catch (error) {
+				document.getElementById('connectionStatus').textContent = 'Unavailable';
+				showNotice(`Shared waste data is unavailable: ${error.message}`);
+				document.getElementById('entriesBody').innerHTML = '<tr><td colspan="8" class="empty-state">Could not load shared waste entries.</td></tr>';
+			}
+		}
+
+		updateConditionalFields();
+		initializeWasteDashboard();
+	</script>
+</body>
+</html>
+

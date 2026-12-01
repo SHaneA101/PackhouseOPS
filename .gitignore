@@ -1,0 +1,17 @@
+.env
+.env.local
+.env.*
+.ENV
+.ENV.*
+.ENV.LOCAL.LO
+!.env.example
+
+# Local dependencies, runtime data, logs, and workspace-only tools
+node_modules/
+server-restart*.log
+server/chat-store.json
+server/bins-store.json
+AI_AGENT/
+.vscode/
+.github/skills/
+api.txt

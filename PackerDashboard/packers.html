@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packhouse OPS · Packers</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard-theme.css">
+  <link rel="stylesheet" href="css/brand-theme.css">
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+</head>
+<body data-page="packers">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="packer-dashboard.html"><span class="brand-mark">PO</span><span><strong>PACKHOUSE OPS</strong><small>FRUIT INTELLIGENCE</small></span></a>
+      <div class="sidebar-label">Workspace</div>
+      <nav class="nav" aria-label="Fruit Intelligence navigation">
+        <a href="packer-dashboard.html"><span>⌂</span>Overview</a>
+        <a href="runs.html"><span>◫</span>Pack runs</a>
+        <a class="active" href="packers.html" aria-current="page"><span>♙</span>Packers</a>
+        <a href="orphea.html"><span>◉</span>Orphea</a>
+        <a href="reports.html"><span>▤</span>Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="season-card"><span class="status-dot"></span><div><b>Season 2026</b><small>Operations live</small></div></div>
+        <div class="user-card"><div class="avatar" data-auth-avatar>--</div><div><b data-auth-name>Loading user…</b><small data-auth-email></small></div></div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Packhouse OPS</span><b>/</b><strong>Packers</strong></div>
+        <div class="top-actions"><span class="live-label" id="packerRosterStatus" role="status">Loading active packers…</span><a class="back" href="../Pages/index.html">Main dashboard</a></div>
+      </header>
+      <section class="page-head">
+        <div><p class="eyebrow">PEOPLE &amp; PERFORMANCE</p><h1>Packers</h1><p class="muted">Active packers from Paltrack and uploaded piecework reports.</p></div>
+        <a class="button secondary" href="reports.html">View reports</a>
+      </section>
+      <section class="mini-kpis" aria-label="Packer team summary">
+        <div><span class="kpi-icon green">♙</span><b id="activePackerCount">—</b><small>Active packers in Paltrack</small></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Packer roster</h2><p>Active roster synced from Paltrack</p></div></div>
+        <div class="toolbar">
+          <label class="search" for="packerSearch"><span aria-hidden="true">⌕</span><input id="packerSearch" type="search" placeholder="Search packers…" autocomplete="off"></label>
+        </div>
+        <div class="table-scroll">
+          <table class="large-table">
+            <thead><tr><th>Packer</th><th>Employee no.</th><th>Team</th><th>Group</th><th>Shift</th><th>Status</th></tr></thead>
+            <tbody id="packersTable"><tr><td colspan="6">Loading active packers…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="js/app-shell.js"></script>
+  <script src="js/packers.js"></script>
+</body>
+</html>

@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Bins Tipped History</title>
+
+
+    <!-- =====================================================
+         CHART.JS
+         ===================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <!-- =====================================================
+         SUPABASE
+         ===================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="../JavaScript/supabase-config.js"></script>
+
+    <script src="../JavaScript/supabase-auth.js"></script>
+
+
+    <!-- =====================================================
+         PAGE STYLE
+         ===================================================== -->
+
+    <style>
+
+        :root {
+
+            --bg: #0b131e;
+            --card: #121e2d;
+            --card2: #0f1a28;
+
+            --border: #1a2d42;
+
+            --cyan: #00f2ff;
+            --blue: #0088ff;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+
+            --text: #e0f2fe;
+            --white: #ffffff;
+
+            --muted: #64748b;
+
+        }
+
+
+        * {
+
+            box-sizing: border-box;
+
+            font-family:
+                Segoe UI,
+                -apple-system,
+                BlinkMacSystemFont,
+                Roboto,
+                sans-serif;
+
+        }
+
+
+        body {
+
+            margin: 0;
+
+            padding: 24px;
+
+            background: var(--bg);
+
+            color: var(--text);
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =====================================================
+           TOP BAR
+           ===================================================== */
+
+        .top {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            border-bottom: 1px solid var(--border);
+
+            padding-bottom: 16px;
+
+            margin-bottom: 22px;
+
+        }
+
+
+        h1 {
+
+            margin: 0;
+
+            color: var(--white);
+
+            font-size: 1.45rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1px;
+
+        }
+
+
+        .sub {
+
+            color: var(--muted);
+
+            font-size: .85rem;
+
+            margin-top: 5px;
+
+        }
+
+
+        .back {
+
+            color: var(--cyan);
+
+            text-decoration: none;
+
+            font-size: .85rem;
+
+        }
+
+
+        .back:hover {
+
+            text-decoration: underline;
+
+        }
+
+
+        /* =====================================================
+           MAIN CARD
+           ===================================================== */
+
+        .card {
+
+            background: var(--card);
+
+            border: 1px solid var(--border);
+
+            border-radius: 10px;
+
+            padding: 18px;
+
+            box-shadow:
+                0 8px 24px #0006;
+
+        }
+
+
+        /* =====================================================
+           DATE CONTROLS
+           ===================================================== */
+
+        .controls {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 12px;
+
+            flex-wrap: wrap;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .date-controls {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+        .date-label {
+
+            color: var(--muted);
+
+            font-size: .8rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: .5px;
+
+        }
+
+
+        input[type="date"] {
+
+            background: #0b1725;
+
+            border: 1px solid var(--border);
+
+            color: var(--white);
+
+            border-radius: 6px;
+
+            padding: 9px 11px;
+
+            outline: none;
+
+        }
+
+
+        input[type="date"]:focus {
+
+            border-color: var(--cyan);
+
+        }
+
+
+        button {
+
+            cursor: pointer;
+
+        }
+
+
+        .control-button {
+
+            background: #12334b;
+
+            border: 1px solid var(--border);
+
+            border-radius: 6px;
+
+            color: var(--white);
+
+            padding: 9px 12px;
+
+            transition: .2s;
+
+        }
+
+
+        .control-button:hover {
+
+            border-color: var(--cyan);
+
+            color: var(--cyan);
+
+        }
+
+
+        .today-button {
+
+            border-color: var(--cyan);
+
+            color: var(--cyan);
+
+        }
+
+
+        .print-button {
+
+            background: #12334b;
+
+            border: 1px solid var(--cyan);
+
+            border-radius: 6px;
+
+            color: #fff;
+
+            padding: 9px 13px;
+
+        }
+
+
+        .print-button:hover {
+
+            background: #16435e;
+
+        }
+
+
+        /* =====================================================
+           SELECTED DATE
+           ===================================================== */
+
+        .selected-date {
+
+            color: var(--cyan);
+
+            font-size: .9rem;
+
+            margin-bottom: 16px;
+
+        }
+
+
+        /* =====================================================
+           SUMMARY CARDS
+           ===================================================== */
+
+        .summary-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 12px;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .summary-card {
+
+            background: var(--card2);
+
+            border: 1px solid var(--border);
+
+            border-radius: 8px;
+
+            padding: 15px;
+
+        }
+
+
+        .summary-label {
+
+            color: var(--muted);
+
+            font-size: .72rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: .6px;
+
+        }
+
+
+        .summary-value {
+
+            color: var(--white);
+
+            font-size: 1.55rem;
+
+            font-weight: 700;
+
+            margin-top: 7px;
+
+        }
+
+
+        .summary-value.blue {
+
+            color: var(--cyan);
+
+        }
+
+
+        .summary-value.green {
+
+            color: var(--green);
+
+        }
+
+
+        .summary-value.orange {
+
+            color: var(--orange);
+
+        }
+
+
+        /* =====================================================
+           CHART
+           ===================================================== */
+
+        .chart-wrapper {
+
+            height: 360px;
+
+            position: relative;
+
+            width: 100%;
+
+        }
+
+
+        /* =====================================================
+           STATUS
+           ===================================================== */
+
+        .status {
+
+            margin-top: 14px;
+
+            padding: 10px 12px;
+
+            border-radius: 6px;
+
+            background: #0b1725;
+
+            color: var(--muted);
+
+            font-size: .8rem;
+
+            border: 1px solid var(--border);
+
+        }
+
+
+        .status.success {
+
+            color: var(--green);
+
+        }
+
+
+        .status.error {
+
+            color: var(--red);
+
+        }
+
+
+        .status.loading {
+
+            color: var(--cyan);
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .footer {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-top: 14px;
+
+            color: var(--muted);
+
+            font-size: .8rem;
+
+            gap: 12px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+           ===================================================== */
+
+        .empty {
+
+            text-align: center;
+
+            padding: 45px 20px;
+
+            color: var(--muted);
+
+        }
+
+
+        .empty strong {
+
+            display: block;
+
+            color: var(--white);
+
+            font-size: 1rem;
+
+            margin-bottom: 6px;
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 700px) {
+
+            body {
+
+                padding: 16px;
+
+            }
+
+
+            .top {
+
+                align-items: flex-start;
+
+                flex-direction: column;
+
+                gap: 12px;
+
+            }
+
+
+            .summary-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .controls {
+
+                align-items: stretch;
+
+            }
+
+
+            .date-controls {
+
+                width: 100%;
+
+            }
+
+
+            input[type="date"] {
+
+                width: 100%;
+
+            }
+
+
+            .date-controls button {
+
+                flex: 1;
+
+            }
+
+
+            .chart-wrapper {
+
+                height: 300px;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           PRINT
+           ===================================================== */
+
+        @media print {
+
+            body {
+
+                background: #fff;
+
+                color: #111;
+
+                padding: 12mm;
+
+            }
+
+
+            .top {
+
+                border-bottom: 1px solid #bbb;
+
+            }
+
+
+            .back,
+
+            .controls,
+
+            .status {
+
+                display: none !important;
+
+            }
+
+
+            .card {
+
+                box-shadow: none;
+
+                border: 1px solid #bbb;
+
+                background: #fff;
+
+            }
+
+
+            .summary-card {
+
+                background: #fff;
+
+                border: 1px solid #bbb;
+
+            }
+
+
+            .summary-label {
+
+                color: #555;
+
+            }
+
+
+            .summary-value {
+
+                color: #111 !important;
+
+            }
+
+
+            .chart-wrapper {
+
+                height: 180mm;
+
+            }
+
+        }
+
+    </style>
+
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <style>
+    .staffing-history-card{margin-top:20px}
+    .staffing-history-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+    .staffing-history-heading h2{margin:0 0 5px;color:#fff;font-size:1.15rem}
+    .staffing-history-heading p,.staffing-history-status{color:var(--muted);font-size:.8rem}
+    .staffing-history-table-wrap{overflow-x:auto}
+    .staffing-history-table{width:100%;min-width:700px;border-collapse:collapse}
+    .staffing-history-table th{color:var(--muted);font-size:.7rem;text-align:left;text-transform:uppercase;letter-spacing:.06em;background:var(--card2);padding:11px 9px}
+    .staffing-history-table td{padding:11px 9px;border-bottom:1px solid var(--border);font-size:.82rem}
+    .staffing-history-actions{display:flex;justify-content:center;margin-top:14px}
+    .staffing-history-actions button{background:#12334b;border:1px solid var(--border);border-radius:6px;color:var(--white);padding:9px 13px;cursor:pointer}
+    .staffing-history-actions button:hover{border-color:var(--cyan);color:var(--cyan)}
+  </style>
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="top">
+
+        <div>
+
+            <h1>
+                Operations History
+            </h1>
+
+            <div class="sub">
+
+                Historical production and staffing records stored in Supabase
+
+            </div>
+
+        </div>
+
+
+        <a
+            class="back"
+            href="index.html"
+        >
+            ← Back to dashboard
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN
+         ===================================================== -->
+
+    <main class="card">
+
+
+        <!-- =================================================
+             CONTROLS
+             ================================================= -->
+
+        <div class="controls">
+
+            <div class="date-controls">
+
+                <span class="date-label">
+                    Select Date
+                </span>
+
+
+                <button
+                    id="previousDayBtn"
+                    class="control-button"
+                    type="button"
+                >
+                    ← Previous
+                </button>
+
+
+                <input
+                    id="historyDatePicker"
+                    type="date"
+                >
+
+
+                <button
+                    id="nextDayBtn"
+                    class="control-button"
+                    type="button"
+                >
+                    Next →
+                </button>
+
+
+                <button
+                    id="todayBtn"
+                    class="control-button today-button"
+                    type="button"
+                >
+                    Today
+                </button>
+
+            </div>
+
+
+            <button
+                id="printHistoryBtn"
+                class="print-button"
+                type="button"
+            >
+                Print / Save PDF
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             DATE
+             ================================================= -->
+
+        <div
+            id="selectedDateText"
+            class="selected-date"
+        >
+            Loading date...
+        </div>
+
+
+        <!-- =================================================
+             SUMMARY
+             ================================================= -->
+
+        <div class="summary-grid">
+
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Total Bins
+                </div>
+
+                <div
+                    id="totalBins"
+                    class="summary-value blue"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Hours Recorded
+                </div>
+
+                <div
+                    id="hoursRecorded"
+                    class="summary-value green"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Average Bins / Hour
+                </div>
+
+                <div
+                    id="averageBins"
+                    class="summary-value orange"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =================================================
+             CHART
+             ================================================= -->
+
+        <div
+            id="chartArea"
+            class="chart-wrapper"
+        >
+
+            <canvas
+                id="historyChart"
+            ></canvas>
+
+        </div>
+
+
+        <!-- =================================================
+             EMPTY STATE
+             ================================================= -->
+
+        <div
+            id="emptyState"
+            class="empty"
+            style="display:none"
+        >
+
+            <strong>
+                No bins-tipped records found
+            </strong>
+
+            There are no records stored in Supabase for this date.
+
+        </div>
+
+
+        <!-- =================================================
+             STATUS
+             ================================================= -->
+
+        <div
+            id="status"
+            class="status loading"
+        >
+            Connecting to Supabase...
+        </div>
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <div class="footer">
+
+            <span>
+                Historical records are retained in Supabase.
+            </span>
+
+            <span id="lastUpdated">
+                Last updated: —
+            </span>
+
+        </div>
+
+
+    </main>
+
+    <section id="staffing-history" class="card staffing-history-card" aria-labelledby="staffingHistoryTitle">
+      <div class="staffing-history-heading">
+        <div>
+          <h2 id="staffingHistoryTitle">Workers &amp; Packers Attendance History</h2>
+          <p>Daily actual attendance and absences saved for future staffing plans.</p>
+        </div>
+        <a class="back" href="workforce-absence.html">Update weekly attendance →</a>
+      </div>
+      <div class="staffing-history-table-wrap">
+        <table class="staffing-history-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Workers actual</th><th scope="col">Workers absent</th><th scope="col">Packers actual</th><th scope="col">Packers absent</th></tr></thead>
+          <tbody id="staffingHistoryRows"><tr><td colspan="5">Loading staffing history…</td></tr></tbody>
+        </table>
+      </div>
+      <p id="staffingHistoryStatus" class="staffing-history-status" role="status" aria-live="polite"></p>
+      <div class="staffing-history-actions"><button id="loadOlderStaffing" type="button" hidden>Load older records</button></div>
+    </section>
+
+    <!-- =====================================================
+         JAVASCRIPT
+         ===================================================== -->
+
+    <script>
+
+        /* =====================================================
+           CONFIGURATION
+           ===================================================== */
+
+        const labels =
+            Array.from(
+                { length: 24 },
+                (_, hour) =>
+                    `${String(hour).padStart(2, '0')}:00`
+            );
+
+
+        let chart = null;
+
+        let selectedDate =
+            getTodayDate();
+
+
+        let refreshTimer = null;
+
+
+        /* =====================================================
+           DOM ELEMENTS
+           ===================================================== */
+
+        const datePicker =
+            document.getElementById(
+                'historyDatePicker'
+            );
+
+
+        const selectedDateText =
+            document.getElementById(
+                'selectedDateText'
+            );
+
+
+        const totalBins =
+            document.getElementById(
+                'totalBins'
+            );
+
+
+        const hoursRecorded =
+            document.getElementById(
+                'hoursRecorded'
+            );
+
+
+        const averageBins =
+            document.getElementById(
+                'averageBins'
+            );
+
+
+        const status =
+            document.getElementById(
+                'status'
+            );
+
+
+        const emptyState =
+            document.getElementById(
+                'emptyState'
+            );
+
+
+        const chartArea =
+            document.getElementById(
+                'chartArea'
+            );
+
+
+        const lastUpdated =
+            document.getElementById(
+                'lastUpdated'
+            );
+
+
+        /* =====================================================
+           DATE HELPERS
+           ===================================================== */
+
+        function getTodayDate() {
+
+            const date =
+                new Date();
+
+
+            return [
+                date.getFullYear(),
+
+                String(
+                    date.getMonth() + 1
+                ).padStart(2, '0'),
+
+                String(
+                    date.getDate()
+                ).padStart(2, '0')
+
+            ].join('-');
+
+        }
+
+
+        function parseDate(dateString) {
+
+            const parts =
+                dateString.split('-');
+
+
+            return new Date(
+                Number(parts[0]),
+                Number(parts[1]) - 1,
+                Number(parts[2])
+            );
+
+        }
+
+
+        function formatDate(dateString) {
+
+            const date =
+                parseDate(dateString);
+
+
+            return date.toLocaleDateString(
+                undefined,
+                {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }
+            );
+
+        }
+
+
+        function changeDate(days) {
+
+            const date =
+                parseDate(selectedDate);
+
+
+            date.setDate(
+                date.getDate() + days
+            );
+
+
+            selectedDate = [
+
+                date.getFullYear(),
+
+                String(
+                    date.getMonth() + 1
+                ).padStart(2, '0'),
+
+                String(
+                    date.getDate()
+                ).padStart(2, '0')
+
+            ].join('-');
+
+
+            datePicker.value =
+                selectedDate;
+
+
+            draw();
+
+        }
+
+
+        /* =====================================================
+           NUMBER FORMAT
+           ===================================================== */
+
+        function formatNumber(value) {
+
+            return Number(value || 0)
+                .toLocaleString(
+                    undefined,
+                    {
+                        maximumFractionDigits: 0
+                    }
+                );
+
+        }
+
+
+        /* =====================================================
+           STATUS
+           ===================================================== */
+
+        function setStatus(
+            message,
+            type = ''
+        ) {
+
+            status.textContent =
+                message;
+
+            status.className =
+                'status ' + type;
+
+        }
+
+
+        /* =====================================================
+           LOAD HISTORY
+           ===================================================== */
+
+        async function loadHistory() {
+
+            const supabase =
+                await window.packhouseSupabaseReady;
+
+
+            if (!supabase) {
+
+                throw new Error(
+                    'Supabase client is not available.'
+                );
+
+            }
+
+
+            const {
+                data,
+                error
+            } = await supabase
+
+                .from(
+                    'bins_tipped_hourly'
+                )
+
+                .select(
+                    'id, record_date, hour, bins_tipped, created_at, updated_at'
+                )
+
+                .eq(
+                    'record_date',
+                    selectedDate
+                )
+
+                .order(
+                    'hour',
+                    {
+                        ascending: true
+                    }
+                );
+
+
+            if (error) {
+
+                throw error;
+
+            }
+
+
+            return data || [];
+
+        }
+
+
+        /* =====================================================
+           BUILD CHART
+           ===================================================== */
+
+        function buildChart(values) {
+
+            const canvas =
+                document.getElementById(
+                    'historyChart'
+                );
+
+
+            if (chart) {
+
+                chart.destroy();
+
+                chart = null;
+
+            }
+
+
+            chart =
+                new Chart(
+                    canvas,
+                    {
+
+                        type: 'bar',
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+
+                                {
+
+                                    label:
+                                        'Bins tipped',
+
+                                    data:
+                                        values,
+
+                                    backgroundColor:
+                                        '#0088ff',
+
+                                    borderColor:
+                                        '#00f2ff',
+
+                                    borderWidth: 1,
+
+                                    borderRadius: 4,
+
+                                    maxBarThickness: 34
+
+                                }
+
+                            ]
+
+                        },
+
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+
+                            animation: {
+
+                                duration: 300
+
+                            },
+
+
+                            scales: {
+
+                                x: {
+
+                                    ticks: {
+
+                                        color:
+                                            '#64748b',
+
+                                        maxRotation: 45,
+
+                                        minRotation: 45
+
+                                    },
+
+                                    grid: {
+
+                                        color:
+                                            '#1a2d42'
+
+                                    }
+
+                                },
+
+
+                                y: {
+
+                                    beginAtZero: true,
+
+                                    ticks: {
+
+                                        precision: 0,
+
+                                        color:
+                                            '#64748b'
+
+                                    },
+
+                                    grid: {
+
+                                        color:
+                                            '#1a2d42'
+
+                                    }
+
+                                }
+
+                            },
+
+
+                            plugins: {
+
+                                legend: {
+
+                                    display: false
+
+                                },
+
+
+                                tooltip: {
+
+                                    callbacks: {
+
+                                        label:
+                                            function (
+                                                context
+                                            ) {
+
+                                                return (
+                                                    ' ' +
+                                                    formatNumber(
+                                                        context.raw
+                                                    ) +
+                                                    ' bins'
+                                                );
+
+                                            }
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+        }
+
+
+        /* =====================================================
+           DRAW HISTORY
+           ===================================================== */
+
+        async function draw() {
+
+            setStatus(
+                'Loading historical data from Supabase...',
+                'loading'
+            );
+
+
+            try {
+
+                const rows =
+                    await loadHistory();
+
+
+                /* ---------------------------------------------
+                   CREATE 24-HOUR ARRAY
+                   --------------------------------------------- */
+
+                const saved =
+                    {};
+
+
+                rows.forEach(
+                    function (row) {
+
+                        let hour =
+                            String(
+                                row.hour || ''
+                            );
+
+
+                        /*
+                         * Supports values such as:
+                         *
+                         * 00:00
+                         * 01:00
+                         * 09:00
+                         *
+                         * and numeric values such as:
+                         *
+                         * 0
+                         * 1
+                         * 9
+                         */
+
+                        if (
+                            !hour.includes(':')
+                        ) {
+
+                            hour =
+                                `${String(
+                                    Number(hour)
+                                ).padStart(
+                                    2,
+                                    '0'
+                                )}:00`;
+
+                        }
+
+
+                        saved[hour] =
+                            Number(
+                                row.bins_tipped
+                            ) || 0;
+
+                    }
+                );
+
+
+                const values =
+                    labels.map(
+                        function (hour) {
+
+                            return (
+                                saved[hour] || 0
+                            );
+
+                        }
+                    );
+
+
+                /* ---------------------------------------------
+                   CALCULATIONS
+                   --------------------------------------------- */
+
+                const total =
+                    values.reduce(
+                        function (
+                            sum,
+                            value
+                        ) {
+
+                            return (
+                                sum +
+                                value
+                            );
+
+                        },
+                        0
+                    );
+
+
+                const recordedHours =
+                    values.filter(
+                        function (value) {
+
+                            return value > 0;
+
+                        }
+                    ).length;
+
+
+                const average =
+                    recordedHours > 0
+
+                        ? total /
+                          recordedHours
+
+                        : 0;
+
+
+                /* ---------------------------------------------
+                   UPDATE UI
+                   --------------------------------------------- */
+
+                selectedDateText.textContent =
+                    formatDate(
+                        selectedDate
+                    );
+
+
+                totalBins.textContent =
+                    formatNumber(
+                        total
+                    );
+
+
+                hoursRecorded.textContent =
+                    formatNumber(
+                        recordedHours
+                    );
+
+
+                averageBins.textContent =
+                    average.toLocaleString(
+                        undefined,
+                        {
+                            maximumFractionDigits: 1
+                        }
+                    );
+
+
+                /* ---------------------------------------------
+                   EMPTY STATE
+                   --------------------------------------------- */
+
+                if (rows.length === 0) {
+
+                    chartArea.style.display =
+                        'none';
+
+                    emptyState.style.display =
+                        'block';
+
+                } else {
+
+                    chartArea.style.display =
+                        'block';
+
+                    emptyState.style.display =
+                        'none';
+
+                    buildChart(
+                        values
+                    );
+
+                }
+
+
+                /* ---------------------------------------------
+                   STATUS
+                   --------------------------------------------- */
+
+                setStatus(
+
+                    rows.length > 0
+
+                        ? `${rows.length} hourly record(s) loaded from Supabase.`
+
+                        : 'No records found for this date.',
+
+                    rows.length > 0
+                        ? 'success'
+                        : ''
+
+                );
+
+
+                lastUpdated.textContent =
+                    `Last updated: ${new Date().toLocaleTimeString()}`;
+
+
+            } catch (error) {
+
+                console.error(
+                    'Unable to load bins history:',
+                    error
+                );
+
+
+                chartArea.style.display =
+                    'none';
+
+
+                emptyState.style.display =
+                    'block';
+
+
+                totalBins.textContent =
+                    '—';
+
+
+                hoursRecorded.textContent =
+                    '—';
+
+
+                averageBins.textContent =
+                    '—';
+
+
+                setStatus(
+
+                    `Unable to load Supabase history: ${
+                        error.message || error
+                    }`,
+
+                    'error'
+
+                );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           DATE PICKER
+           ===================================================== */
+
+        datePicker.addEventListener(
+            'change',
+            function () {
+
+                if (!this.value) {
+                    return;
+                }
+
+
+                selectedDate =
+                    this.value;
+
+
+                draw();
+
+            }
+        );
+
+
+        /* =====================================================
+           PREVIOUS DAY
+           ===================================================== */
+
+        document
+            .getElementById(
+                'previousDayBtn'
+            )
+            .addEventListener(
+                'click',
+                function () {
+
+                    changeDate(-1);
+
+                }
+            );
+
+
+        /* =====================================================
+           NEXT DAY
+           ===================================================== */
+
+        document
+            .getElementById(
+                'nextDayBtn'
+            )
+            .addEventListener(
+                'click',
+                function () {
+
+                    changeDate(1);
+
+                }
+            );
+
+
+        /* =====================================================
+           TODAY
+           ===================================================== */
+
+        document
+            .getElementById(
+                'todayBtn'
+            )
+            .addEventListener(
+                'click',
+                function () {
+
+                    selectedDate =
+                        getTodayDate();
+
+
+                    datePicker.value =
+                        selectedDate;
+
+
+                    draw();
+
+                }
+            );
+
+
+        /* =====================================================
+           PRINT
+           ===================================================== */
+
+        document
+            .getElementById(
+                'printHistoryBtn'
+            )
+            .addEventListener(
+                'click',
+                function () {
+
+                    window.print();
+
+                }
+            );
+
+
+        /* =====================================================
+           INITIALIZE
+           ===================================================== */
+
+        async function initialize() {
+
+            datePicker.value =
+                selectedDate;
+
+
+            try {
+
+                /*
+                 * Wait for Supabase configuration.
+                 */
+
+                if (
+                    window.packhouseSupabaseReady
+                ) {
+
+                    await window
+                        .packhouseSupabaseReady;
+
+                }
+
+
+                if (
+                    !window.packhouseSupabase
+                ) {
+
+                    throw new Error(
+                        'Supabase client has not been initialized. Check supabase-config.js.'
+                    );
+
+                }
+
+
+                await draw();
+
+
+                /*
+                 * Refresh every 15 seconds.
+                 */
+
+                refreshTimer =
+                    setInterval(
+                        draw,
+                        15000
+                    );
+
+
+            } catch (error) {
+
+                console.error(
+                    'Initialization error:',
+                    error
+                );
+
+
+                setStatus(
+
+                    `Supabase connection failed: ${
+                        error.message || error
+                    }`,
+
+                    'error'
+
+                );
+
+            }
+
+        }
+
+
+        initialize();
+
+    </script>
+    <script src="../JavaScript/staffing-history.js"></script>
+
+</body>
+
+</html>

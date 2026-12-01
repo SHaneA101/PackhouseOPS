@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packhouse Ops - Quality Control</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../node_modules/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="../JavaScript/supabase-config.js"></script>
+
+<script src="../JavaScript/supabase-auth.js"></script>
+  <script src="../JavaScript/state-sync.js"></script>
+  <style>
+    :root{--bg:#0b131e;--card:#121e2d;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--green:#22c55e;--amber:#f59e0b;--red:#ef476f;--muted:#64748b;--text:#e0f2fe}
+    *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif;min-height:100vh}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:22px}.back{color:var(--cyan);text-decoration:none;font-size:.85rem}.back:hover{text-decoration:underline}h1{margin:0;color:#fff;font-size:1.45rem;text-transform:uppercase;letter-spacing:1px}.sub{color:var(--muted);font-size:.85rem;margin-top:5px}.badge{border:1px solid var(--cyan);border-radius:20px;color:var(--cyan);padding:6px 12px;font-size:.72rem}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;box-shadow:0 8px 24px #0006}.stat label{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}.stat strong{display:block;color:#fff;font-size:1.6rem;margin-top:6px}.stat small{color:var(--muted)}.panel{margin-bottom:16px}.panel h2{margin:0;color:#fff;font-size:1rem;letter-spacing:.04em}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field label{display:block;color:#a9bbcf;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;background:#0b131e;border:1px solid #29435d;border-radius:6px;color:var(--text);padding:10px;font:inherit}.field input:focus,.field select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px #00f2ff22}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btn{border:1px solid #29435d;border-radius:6px;padding:9px 14px;color:var(--text);background:#16283b;cursor:pointer;font:inherit}.btn:hover{border-color:var(--cyan)}.btn-primary{background:#075985;border-color:var(--blue)}.btn-danger{background:#7f1d35;border-color:var(--red)}.hint{color:var(--muted);font-size:.76rem;margin-top:10px}.chart-wrap{height:350px;position:relative}.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.filters .field{min-width:150px}.print-button{border:1px solid var(--cyan);border-radius:6px;padding:8px 12px;background:#12334b;color:#fff;cursor:pointer;font:inherit}.print-button:hover{background:#164766}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;font-size:.8rem}th{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em}td{color:#cfe5f5}.empty{text-align:center;color:var(--muted);padding:25px}.delete{background:none;border:0;color:#fb7185;font-size:1.1rem;cursor:pointer}.status{color:var(--muted);font-size:.78rem}.status.success{color:var(--green)}.status.error{color:var(--red)}@media(max-width:900px){.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){body{padding:16px}.top{align-items:flex-start;flex-direction:column;gap:12px}.form-grid{grid-template-columns:1fr}.chart-wrap{height:280px}}@media print{body{background:#fff;color:#111;padding:12mm}.top{border-bottom:1px solid #bbb}.back,.badge,.actions,.hint,.grid,.table-wrap,.print-button,.status{display:none!important}.card{box-shadow:none;border:1px solid #bbb;background:#fff}.panel{display:block!important}.panel-head h2,.panel-head label{color:#111}.chart-wrap{height:180mm}.filters{display:none}.chart-wrap canvas{max-width:100%}}
+    .size-breakdown{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.size-breakdown h3{margin:0 0 10px;color:#fff;font-size:.86rem}.size-breakdown p{margin:0 0 10px;color:var(--muted);font-size:.76rem}.size-grid{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:8px}.size-header,.size-cell{color:#a9bbcf;font-size:.7rem;font-weight:700}.size-header{padding:5px 0;text-transform:uppercase;letter-spacing:.05em}.size-cell label{display:block;padding:9px 0;color:#fff}.size-cell input{width:100%;background:#0b131e;border:1px solid #29435d;border-radius:6px;color:var(--text);padding:9px;font:inherit}
+    @media(max-width:900px){.size-grid{grid-template-columns:100px repeat(4,minmax(90px,1fr));min-width:560px}}
+  </style>
+  <link rel="stylesheet" href="../CSS/app-header.css">
+</head>
+<body>
+  <div class="top"><div><a class="back" href="index.html">← Back to dashboard</a><h1>Quality Control</h1><div class="sub">QC results and trend tracking for fruit maturity and quality</div></div><span class="badge">QC LOG</span></div>
+
+  <section class="grid">
+    <div class="card stat"><label>Samples recorded</label><strong id="sampleCount">0</strong><small>All crop categories</small></div>
+    <div class="card stat"><label>Average Brix</label><strong id="averageBrix">—</strong><small>Across filtered results</small></div>
+    <div class="card stat"><label>Latest result</label><strong id="latestResult">—</strong><small id="latestResultDate">No data yet</small></div>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head"><h2>Record QC result</h2><span class="status" id="uploadStatus">Enter a sample or upload a file</span></div>
+    <div class="form-grid">
+      <div class="field"><label for="sampleDate">Date</label><input id="sampleDate" type="date"></div>
+      <div class="field"><label for="cropType">Crop category</label><select id="cropType"><option>Stone Fruit</option><option>Soft Citrus</option><option>Hard Citrus</option></select></div>
+      <div class="field"><label for="variety">Variety</label><input id="variety" type="text" placeholder="e.g. Nectarine, Navel"></div>
+      <div class="field"><label for="lot">Lot / supplier</label><input id="lot" type="text" placeholder="Lot or supplier reference"></div>
+      <div class="field"><label for="puc">PUC</label><input id="puc" type="text" placeholder="PUC reference"></div>
+      <div class="field"><label for="sampleSize">Sample size</label><input id="sampleSize" type="number" min="1" step="1" placeholder="Optional"></div>
+    </div>
+    <div class="size-breakdown"><h3>Internal test results per size</h3><p>Enter the Count, Brix, Pressure, and Color result for each size. The available sizes change with the selected crop category.</p><div class="size-grid" id="sizeBreakdownGrid"></div></div>
+    <div class="actions"><button class="btn btn-primary" id="saveBtn" type="button">Save QC result</button><button class="btn" id="uploadBtn" type="button">Upload CSV / Excel</button><input id="fileInput" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden><button class="btn btn-danger" id="clearBtn" type="button">Clear all records</button></div>
+    <div class="hint">Upload headers supported: date, crop, variety, lot, supplier, puc, brix, pressure, color, sampleSize, sizeCount. Size Count accepts values such as AA, A, 2A, or 48. Crop values can be Stone Fruit, Soft Citrus, or Hard Citrus.</div>
+  </section>
+
+  <section class="card panel"><div class="panel-head"><h2>QC trend chart</h2><div class="filters"><div class="field"><label for="chartCrop">Crop</label><select id="chartCrop"><option value="">All crops</option><option>Stone Fruit</option><option>Soft Citrus</option><option>Hard Citrus</option></select></div><div class="field"><label for="chartGroup">Chart per</label><select id="chartGroup"><option value="puc">PUC</option><option value="lot">Supplier / Lot</option></select></div><div class="field"><label for="chartGroupValue">Select value</label><select id="chartGroupValue"><option value="">All values</option></select></div><button class="print-button" id="exportQcBtn" type="button">Export chart PNG</button><button class="print-button" id="printQcBtn" type="button">Print chart</button></div></div><div class="hint">Pressure is shown as bars and Brix as a line. Select a PUC or Supplier/Lot to export or print that chart only.</div><div class="chart-wrap"><canvas id="qcChart"></canvas></div></section>
+
+  <section class="card panel"><div class="panel-head"><h2>Uploaded and recorded QC results</h2><span class="status" id="recordStatus">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Crop</th><th>Variety</th><th>Lot / supplier</th><th>Brix</th><th>Pressure</th><th>Color</th><th>Sample size</th><th>Size results</th><th></th></tr></thead><tbody id="resultsBody"><tr><td colspan="10" class="empty">No QC results recorded yet.</td></tr></tbody></table></div></section>
+
+  <script>
+    const STORAGE_KEY='packhouseQcResults';let chart=null;
+    const SIZE_OPTIONS={'Stone Fruit':['4A','AAA','AA','A','B','C','D','E'],'Soft Citrus':['4X','1XXX','1XX','1X','1','2','3','4','5','6'],'Hard Citrus':['56','64','75','88','100','113','138','162','189','216']};
+    const $=(id)=>document.getElementById(id);
+    function renderSizeBreakdown(values={}){const crop=$('cropType').value;const sizes=SIZE_OPTIONS[crop]||[];const header='<div class="size-header">Size</div><div class="size-header">Count</div><div class="size-header">Brix</div><div class="size-header">Pressure</div><div class="size-header">Color</div>';const rows=sizes.map(size=>{const key=size.replace(/[^a-z0-9]/gi,'').toLowerCase();const result=values[size]||{};return `<div class="size-cell"><label>${size}</label></div><div class="size-cell"><input id="${key}-count" type="number" min="0" step="1" placeholder="Count" value="${result.count??''}"></div><div class="size-cell"><input id="${key}-brix" type="number" min="0" step="0.1" placeholder="°Bx" value="${result.brix??''}"></div><div class="size-cell"><input id="${key}-pressure" type="number" min="0" step="0.1" placeholder="Pressure" value="${result.pressure??''}"></div><div class="size-cell"><input id="${key}-color" type="text" placeholder="Color" value="${result.color??''}"></div>`}).join('');$('sizeBreakdownGrid').innerHTML=header+rows}
+    function collectSizeBreakdown(){const crop=$('cropType').value;return Object.fromEntries((SIZE_OPTIONS[crop]||[]).map(size=>{const key=size.replace(/[^a-z0-9]/gi,'').toLowerCase();const result={count:$(`${key}-count`)?.value||'',brix:$(`${key}-brix`)?.value||'',pressure:$(`${key}-pressure`)?.value||'',color:$(`${key}-color`)?.value||''};return [size,result]}).filter(([,result])=>Object.values(result).some(value=>value!=='')))}
+    function readResults(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(parsed)?parsed:[]}catch{return []}}
+    function writeResults(rows){localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));window.packhouseSyncNow?.()}
+    function numberValue(value){if(value===null||value===undefined||value==='')return null;const n=Number(String(value).replace(',','.').replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:null}
+    function dateValue(value){if(!value)return new Date().toISOString().slice(0,10);if(typeof value==='number'&&window.XLSX&&XLSX.SSF)return XLSX.SSF.format('yyyy-mm-dd',value);const parsed=new Date(value);return Number.isNaN(parsed.getTime())?String(value).slice(0,10):parsed.toISOString().slice(0,10)}
+    function normalizeRow(row){const clean={};Object.entries(row).forEach(([key,value])=>{clean[String(key).toLowerCase().replace(/[\s_/-]+/g,'')]=value});const crop=clean.crop||clean.croptype||clean.category||'Stone Fruit';const rawSizeCount=clean.sizecount??clean.size??clean.count??clean.fruitcount??'';const uploadedSizes=Object.fromEntries((SIZE_OPTIONS[crop]||[]).map(size=>[size,clean[size.replace(/[^a-z0-9]/gi,'').toLowerCase()]??'']).filter(([,value])=>value!==''));return{id:`${Date.now()}-${Math.random().toString(16).slice(2)}`,date:dateValue(clean.date||clean.sampledate||clean.day),crop,variety:clean.variety||clean.cultivar||'',lot:clean.lot||clean.supplier||clean.lotno||'',brix:numberValue(clean.brix||clean.brixdegree||clean.sugar),pressure:numberValue(clean.pressure||clean.firmness),color:clean.color||clean.colour||'',sampleSize:numberValue(clean.samplesize||clean.samples||clean.quantity),sizeCount:String(rawSizeCount).trim(),sizeBreakdown:row.sizeBreakdown||uploadedSizes}}
+    function validRow(row){return row.brix!==null||row.pressure!==null||row.color||row.sizeCount}
+    function setStatus(text,type=''){const el=$('uploadStatus');el.textContent=text;el.className=`status ${type}`}
+    function saveManual(){const row=normalizeRow({date:$('sampleDate').value,crop:$('cropType').value,variety:$('variety').value,lot:$('lot').value,sampleSize:$('sampleSize').value,sizeBreakdown:collectSizeBreakdown()});if(!Object.keys(row.sizeBreakdown).length){setStatus('Enter at least one size count or QC result before saving','error');return}writeResults([...readResults(),row]);renderTable();clearForm();setStatus('QC result saved','success')}
+    function clearForm(){$('variety').value='';$('lot').value='';$('sampleSize').value='';renderSizeBreakdown()}
+    function parseCsv(text){const lines=text.split(/\r?\n/).filter(line=>line.trim());if(lines.length<2)return[];const parse=(line)=>{const values=[];let value='',quoted=false;for(const char of line){if(char==='"')quoted=!quoted;else if(char===','&&!quoted){values.push(value.trim());value=''}else value+=char}values.push(value.trim());return values};const headers=parse(lines[0]);return lines.slice(1).map(line=>Object.fromEntries(headers.map((header,index)=>[header,parse(line)[index]??''])))}
+    function importRows(rows){const normalized=rows.map(normalizeRow).filter(validRow);if(!normalized.length){setStatus('No valid QC rows found','error');return}writeResults([...readResults(),...normalized]);renderTable();setStatus(`${normalized.length} QC result(s) uploaded`,'success')}
+    function uploadFile(file){if(!file)return;const reader=new FileReader();reader.onload=(event)=>{try{if(file.name.toLowerCase().endsWith('.csv'))importRows(parseCsv(String(event.target.result||'')));else{if(!window.XLSX){setStatus('Excel importer unavailable','error');return}const workbook=XLSX.read(new Uint8Array(event.target.result),{type:'array',cellDates:true});const sheet=workbook.Sheets[workbook.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(sheet,{defval:''}))}}catch(error){setStatus('Could not read the uploaded file','error')}};if(file.name.toLowerCase().endsWith('.csv'))reader.readAsText(file);else reader.readAsArrayBuffer(file)}
+    function filteredRows(){const crop=$('chartCrop').value;return readResults().filter(row=>!crop||row.crop===crop)}
+    function measurementValues(row,metric){const direct=numberValue(row[metric]);if(direct!==null)return [direct];return Object.values(row.sizeBreakdown||{}).map(result=>numberValue(result?.[metric])).filter(value=>value!==null)}
+    function renderChart(){const rows=filteredRows().sort((a,b)=>a.date.localeCompare(b.date));const labels=[...new Set(rows.map(row=>row.date))];const averageFor=(date,metric)=>{const values=rows.filter(row=>row.date===date).flatMap(row=>measurementValues(row,metric));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};const brixData=labels.map(date=>averageFor(date,'brix'));const pressureData=labels.map(date=>averageFor(date,'pressure'));if(chart)chart.destroy();if(!window.Chart)return;chart=new Chart($('qcChart'),{data:{labels,datasets:[{type:'bar',label:'Average Pressure',data:pressureData,backgroundColor:'#f59e0b99',borderColor:'#f59e0b',borderWidth:1,yAxisID:'yPressure',barPercentage:.65},{type:'line',label:'Average Brix (°Bx)',data:brixData,borderColor:'#00f2ff',backgroundColor:'#00f2ff22',fill:false,tension:.3,spanGaps:true,pointRadius:4,yAxisID:'yBrix'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#cfe5f5'}}},scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'#1a2d42'}},yBrix:{position:'left',title:{display:true,text:'Brix (°Bx)',color:'#00f2ff'},ticks:{color:'#00f2ff'},grid:{color:'#1a2d42'}},yPressure:{position:'right',title:{display:true,text:'Pressure',color:'#f59e0b'},ticks:{color:'#f59e0b'},grid:{drawOnChartArea:false}}}}})}
+    function formatSizeBreakdown(values){return Object.entries(values||{}).filter(([,value])=>value!=='').map(([size,value])=>`${size}: ${value}`).join(' · ')||'—'}
+    function renderTable(){const rows=readResults().sort((a,b)=>b.date.localeCompare(a.date));$('recordStatus').textContent=`${rows.length} record${rows.length===1?'':'s'}`;$('sampleCount').textContent=rows.length;const brix=rows.flatMap(row=>measurementValues(row,'brix'));$('averageBrix').textContent=brix.length?`${(brix.reduce((sum,value)=>sum+value,0)/brix.length).toFixed(1)} °Bx`:'—';const latest=rows[0];const latestBrix=latest?measurementValues(latest,'brix')[0]:null;const latestPressure=latest?measurementValues(latest,'pressure')[0]:null;$('latestResult').textContent=latest?(latestBrix!==null?`${latestBrix} °Bx`:latestPressure!==null?`${latestPressure} pressure`:formatSizeBreakdown(latest.sizeBreakdown)):'—';$('latestResultDate').textContent=latest?`${latest.crop} · ${latest.date}`:'No data yet';$('resultsBody').innerHTML=rows.length?rows.map(row=>`<tr><td>${row.date}</td><td>${row.crop}</td><td>${row.variety||'—'}</td><td>${row.lot||'—'}</td><td>${measurementValues(row,'brix').join(', ')||'—'}</td><td>${measurementValues(row,'pressure').join(', ')||'—'}</td><td>${Object.values(row.sizeBreakdown||{}).map(result=>result.color).filter(Boolean).join(', ')||'—'}</td><td>${row.sampleSize??'—'}</td><td>${formatSizeBreakdown(row.sizeBreakdown)}</td><td><button class="delete" type="button" data-id="${row.id}" aria-label="Delete QC result">×</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No QC results recorded yet.</td></tr>';renderChart()}
+    $('saveBtn').addEventListener('click',saveManual);$('uploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',event=>{uploadFile(event.target.files[0]);event.target.value=''});$('cropType').addEventListener('change',()=>renderSizeBreakdown());$('chartCrop').addEventListener('change',renderChart);$('printQcBtn').addEventListener('click',()=>window.print());$('clearBtn').addEventListener('click',()=>{if(readResults().length&&confirm('Clear all QC results?')){writeResults([]);renderTable();setStatus('All QC records cleared','success')}});$('resultsBody').addEventListener('click',event=>{const button=event.target.closest('.delete');if(!button)return;writeResults(readResults().filter(row=>row.id!==button.dataset.id));renderTable()});$('sampleDate').value=new Date().toISOString().slice(0,10);renderSizeBreakdown();renderTable();
+  </script>
+  <script>
+    (function enhanceQcChartExport(){
+      const groupSelect=document.getElementById('chartGroup');
+      const valueSelect=document.getElementById('chartGroupValue');
+      const exportButton=document.getElementById('exportQcBtn');
+      const printButton=document.getElementById('printQcBtn');
+      if(!groupSelect||!valueSelect||!exportButton||!printButton)return;
+      const baseNormalizeRow=normalizeRow;
+      normalizeRow=function(row){
+        const normalized=baseNormalizeRow(row);
+        const pucEntry=Object.entries(row).find(function(entry){return String(entry[0]).toLowerCase().replace(/[\s_/-]+/g,'')==='puc'});
+        normalized.puc=row.puc||row.pucNo||(pucEntry&&pucEntry[1])||'';
+        return normalized;
+      };
+      const baseSaveManual=saveManual;
+      saveManual=function(){
+        const row=normalizeRow({date:document.getElementById('sampleDate').value,crop:document.getElementById('cropType').value,variety:document.getElementById('variety').value,puc:document.getElementById('puc').value,lot:document.getElementById('lot').value,sampleSize:document.getElementById('sampleSize').value,sizeBreakdown:collectSizeBreakdown()});
+        if(!Object.keys(row.sizeBreakdown).length){setStatus('Enter at least one size count or QC result before saving','error');return}
+        writeResults(readResults().concat(row));renderTable();clearForm();setStatus('QC result saved','success');
+      };
+      document.getElementById('saveBtn').replaceWith(document.getElementById('saveBtn').cloneNode(true));
+      document.getElementById('saveBtn').addEventListener('click',saveManual);
+      const baseFilteredRows=filteredRows;
+      filteredRows=function(){
+        const crop=document.getElementById('chartCrop').value;
+        const field=groupSelect.value;
+        const value=valueSelect.value;
+        return readResults().filter(function(row){return (!crop||row.crop===crop)&&(!value||row[field]===value)});
+      };
+      function refreshValues(){
+        const field=groupSelect.value;
+        const selected=valueSelect.value;
+        const values=[...new Set(readResults().map(row=>row[field]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+        valueSelect.innerHTML='<option value="">All values</option>'+values.map(value=>'<option value="'+String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+value+'</option>').join('');
+        if(values.includes(selected))valueSelect.value=selected;
+      }
+      function title(){
+        const group=groupSelect.value==='puc'?'PUC':'Supplier / Lot';
+        return 'QC Trend - '+group+(valueSelect.value?' - '+valueSelect.value:'');
+      }
+      function redraw(){refreshValues();renderChart()}
+      const baseImportRows=importRows;
+      importRows=function(rows){baseImportRows(rows);refreshValues();renderChart()};
+      groupSelect.addEventListener('change',redraw);
+      valueSelect.addEventListener('change',renderChart);
+      exportButton.addEventListener('click',function(){
+        if(!chart)return;
+        const link=document.createElement('a');
+        link.download=title().replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';
+        link.href=chart.toBase64Image('image/png',1);
+        link.click();
+      });
+      printButton.replaceWith(printButton.cloneNode(true));
+      document.getElementById('printQcBtn').addEventListener('click',function(){
+        if(!chart)return;
+        const popup=window.open('','_blank');
+        if(!popup){alert('Please allow pop-ups to print the chart.');return}
+        const image=chart.toBase64Image('image/png',1);
+        const heading=title();
+        popup.document.write('<!doctype html><title>'+heading+'</title><style>body{margin:24px;font-family:Segoe UI,Arial,sans-serif}h1{font-size:18px;font-weight:600}img{display:block;width:100%;max-width:1200px}</style><h1>'+heading+'</h1><img src="'+image+'" alt="'+heading+'">');
+        popup.document.close();
+        popup.focus();
+        popup.onload=function(){popup.print()};
+      });
+      refreshValues();
+    }());
+  </script>
+</body>
+</html>
+

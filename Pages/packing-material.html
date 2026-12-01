@@ -1,0 +1,1755 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packhouse Ops - Packing Material</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../JavaScript/supabase-config.js"></script>
+  <script src="../JavaScript/supabase-auth.js"></script>
+  <style>
+    :root {
+      --bg: #0b131e;
+      --card: #121e2d;
+      --panel: #0d2138;
+      --border: #1a2d42;
+      --cyan: #00f2ff;
+      --blue: #0088ff;
+      --muted: #64748b;
+      --text: #e0f2fe;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: rgba(0, 0, 0, 0.22);
+    }
+
+    * { box-sizing: border-box; font-family: Segoe UI, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 238px;
+      flex: 0 0 238px;
+      background: #0d1928;
+      border-right: 1px solid var(--border);
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+
+    .brand { padding: 0 12px 24px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .brand strong { display: block; color: #fff; font-size: 1rem; letter-spacing: 1px; }
+    .brand span { color: var(--cyan); font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    .nav-title { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: 1px; padding: 0 12px 8px; margin-top: 14px; }
+    .nav-link, .nav-sub-link { text-decoration: none; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      color: #9fb0c4; padding: 11px 12px; border-radius: 6px; font-size: .85rem; margin-bottom: 4px;
+    }
+    .nav-link:hover, .nav-link.active { background: rgba(0,242,255,.1); color: var(--cyan); cursor: pointer; }
+
+    .sidebar-search {
+      margin: 0 0 14px;
+      padding: 0 4px;
+    }
+    .sidebar-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .sidebar-search-wrap .search-icon {
+      position: absolute;
+      left: 10px;
+      font-size: .85rem;
+      pointer-events: none;
+      opacity: .7;
+    }
+    .sidebar-search input {
+      width: 100%;
+      background: #0b131e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px 10px 32px;
+      font-size: .82rem;
+    }
+    .sidebar-search input::placeholder { color: var(--muted); }
+    .sidebar-search input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0,242,255,.12);
+    }
+    .sidebar-search-hint {
+      margin: 6px 4px 0;
+      font-size: .65rem;
+      color: var(--muted);
+      letter-spacing: .03em;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; gap: 20px;
+    }
+    .page-header h1 {
+      margin: 0; color: #fff; font-size: 1.45rem; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .page-header p { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px; padding: 8px 12px; background: rgba(14,165,233,.1);
+      color: var(--cyan); border: 1px solid rgba(0,242,255,.4); font-size: .72rem; font-weight: 700;
+      letter-spacing: .8px; text-transform: uppercase;
+    }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px;
+      box-shadow: 0 10px 25px var(--shadow);
+      min-width: 0;
+      min-height: 104px;
+    }
+    .stat-card .label {
+      color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: .68rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .stat-card strong {
+      display: block; margin-top: 8px; font-size: clamp(1.15rem, 3vw, 1.7rem); color: #fff;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 1050px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { gap: 10px; }
+      .stat-card { min-height: 96px; padding: 14px 12px; }
+      .stat-card .label { font-size: .62rem; letter-spacing: .05em; }
+      .stat-card strong { margin-top: 7px; font-size: clamp(1.05rem, 6vw, 1.4rem); }
+    }
+
+    /* Stock Dashboard cards */
+    .stock-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .stock-card {
+      background: #0b131e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .stock-card:hover { border-color: rgba(0,242,255,.35); }
+    .stock-card.low-stock { border-color: rgba(239,68,68,.45); }
+    .stock-card .stock-name {
+      font-size: .95rem; font-weight: 700; color: #fff; letter-spacing: .03em;
+    }
+    .stock-card .stock-qty {
+      font-size: 1.85rem; font-weight: 700; color: var(--cyan); line-height: 1;
+    }
+    .stock-card.low-stock .stock-qty { color: var(--danger); }
+    .stock-card .stock-qty-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+    .stock-card .stock-value {
+      color: #fff;
+      font-size: .92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stock-card .stock-value-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: .62rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .stock-card .stock-meta {
+      display: flex; flex-wrap: wrap; gap: 8px 14px;
+      font-size: .75rem; color: var(--muted);
+    }
+    .stock-card .stock-meta .reorder-meta { color: #cbd5e1; }
+    .stock-card .stock-meta span { display: inline-flex; align-items: center; gap: 4px; }
+    .stock-card .stock-bar {
+      height: 6px; border-radius: 999px; background: #1a2d42; overflow: hidden; margin-top: 4px;
+    }
+    .stock-card .stock-bar-fill {
+      height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width 0.3s ease;
+    }
+    .stock-card.low-stock .stock-bar-fill { background: linear-gradient(90deg, #b91c1c, var(--danger)); }
+    .stock-empty {
+      grid-column: 1 / -1; text-align: center; padding: 28px; color: var(--muted); font-size: .9rem;
+    }
+    .stock-sync-status {
+      padding: 0 18px 14px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .stock-sync-status.error { color: var(--danger); }
+
+    .category-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: .85rem; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase; width: 100%;
+      justify-content: center; border: 1px solid transparent;
+    }
+    .category-pill.stone {
+      background: rgba(251, 146, 60, .12); color: #fb923c; border-color: rgba(251, 146, 60, .4);
+    }
+    .category-pill.citrus {
+      background: rgba(34, 197, 94, .12); color: #4ade80; border-color: rgba(34, 197, 94, .4);
+    }
+    .category-pill.unknown {
+      background: rgba(100, 116, 139, .12); color: var(--muted); border-color: var(--border);
+    }
+    .stock-card .cat-tag {
+      display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: .65rem;
+      font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .stock-card .cat-tag.stone { background: rgba(251, 146, 60, .15); color: #fb923c; }
+    .stock-card .cat-tag.citrus { background: rgba(34, 197, 94, .15); color: #4ade80; }
+    .status-pill.stone { background: rgba(251, 146, 60, .12); color: #fb923c; }
+    .status-pill.citrus { background: rgba(34, 197, 94, .12); color: #4ade80; }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 25px var(--shadow); overflow: hidden; margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 18px; border-bottom: 1px solid var(--border); background: rgba(0,242,255,.04);
+    }
+    .panel-header h2 {
+      margin: 0; color: #fff; font-size: 1.45rem; letter-spacing: .08em; text-transform: uppercase;
+    }
+
+    .stock-form { padding: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 20px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label {
+      font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: #a9bbcf; font-weight: 700;
+    }
+    .field input, .field select {
+      width: 100%; background: #0b131e; border: 1px solid var(--border); border-radius: 8px; color: #fff;
+      padding: 12px 14px; font-size: .95rem;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,242,255,.15); }
+
+    .btn-wrap { display: flex; justify-content: flex-end; }
+    .btn-submit {
+      background: var(--blue); color: white; border: none; padding: 12px 24px; border-radius: 8px;
+      font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem;
+    }
+    .btn-submit:hover { background: #0077e6; }
+    .btn-submit:disabled { opacity: .65; cursor: wait; }
+    .stock-form-note { margin: -8px 0 16px; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+
+    .table-wrap { padding: 18px; overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: .9rem; overflow: hidden;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border); padding: 12px 8px; text-align: left;
+    }
+    th { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+    td { color: #dfeaf8; }
+    
+    .status-pill {
+      display: inline-flex; padding: 5px 8px; border-radius: 999px; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .status-pill.ok { background: rgba(34,197,94,.12); color: var(--success); }
+    .status-pill.low { background: rgba(239,68,68,.12); color: var(--danger); }
+
+    .delete-stock-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem;
+    }
+    .app-back{display:block;
+      width:max-content;
+      margin:0 auto 16px;
+      color:#00f2ff;
+      text-decoration:none;
+      font-size:.85rem}
+
+      .app-back:hover{text-decoration:underline}
+
+    .production-usage-toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 18px 0;
+    }
+    .production-usage-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+    .production-usage-filters label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #a9bbcf;
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .production-usage-filters input,
+    .production-usage-filters select {
+      min-height: 38px;
+      padding: 0 10px;
+      color: var(--text);
+      color-scheme: dark;
+      background: #0b131e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+    }
+    .production-usage-filters input:focus,
+    .production-usage-filters select:focus { outline: none; border-color: var(--cyan); }
+    .production-usage-refresh {
+      min-height: 38px;
+      padding: 0 14px;
+      color: #06131c;
+      background: var(--cyan);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .production-usage-refresh:disabled { opacity: .6; cursor: wait; }
+    .production-usage-summary { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 18px 0; }
+    .production-usage-metric {
+      min-width: 155px;
+      padding: 12px 14px;
+      background: #0b131e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .production-usage-metric span { display: block; color: var(--muted); font-size: .67rem; text-transform: uppercase; }
+    .production-usage-metric strong { display: block; margin-top: 5px; color: var(--cyan); font-size: 1.25rem; }
+    .production-usage-status { padding: 12px 18px 0; color: var(--muted); font-size: .76rem; }
+    .production-usage-status.error { color: #fca5a5; }
+    .production-usage-note { margin: 0 18px 16px; color: var(--muted); font-size: .74rem; line-height: 1.5; }
+    .production-usage-table { min-width: 760px; }
+    .production-usage-table td.numeric-cell { font-variant-numeric: tabular-nums; }
+
+    .confirm-dialog {
+      width: min(440px, calc(100vw - 32px));
+      padding: 0;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid rgba(0,242,255,.35);
+      border-radius: 10px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    }
+    .confirm-dialog::backdrop {
+      background: rgba(3,8,15,.78);
+      backdrop-filter: blur(3px);
+    }
+    .confirm-dialog form { padding: 22px; }
+    .confirm-dialog-content { display: flex; align-items: flex-start; gap: 14px; }
+    .confirm-dialog-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      color: var(--danger);
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.35);
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .confirm-dialog h2 { margin: 1px 0 7px; color: #fff; font-size: 1rem; }
+    .confirm-dialog p { margin: 0; color: #a9bbcf; font-size: .86rem; line-height: 1.5; }
+    .confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+    .confirm-dialog-actions button {
+      min-height: 38px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      background: #0b131e;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-dialog-actions button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .confirm-dialog-actions .confirm-delete {
+      color: #fff;
+      background: #b91c1c;
+      border-color: #ef4444;
+    }
+    .confirm-dialog-actions .confirm-delete:hover { background: #991b1b; }
+
+    .stock-message-dialog {
+      width: min(440px, calc(100vw - 32px));
+      padding: 0;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid rgba(0,242,255,.35);
+      border-radius: 12px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    }
+    .stock-message-dialog::backdrop {
+      background: rgba(3,8,15,.78);
+      backdrop-filter: blur(4px);
+    }
+    .stock-message-dialog[open] { animation: packhouse-modal-enter .18s ease-out both; }
+    .stock-message-content { display: flex; align-items: flex-start; gap: 14px; padding: 22px; }
+    .stock-message-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      color: var(--cyan);
+      background: rgba(0,242,255,.1);
+      border: 1px solid rgba(0,242,255,.3);
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .stock-message-dialog[data-tone="success"] .stock-message-icon {
+      color: var(--success);
+      background: rgba(34,197,94,.12);
+      border-color: rgba(34,197,94,.35);
+    }
+    .stock-message-dialog[data-tone="error"] .stock-message-icon {
+      color: #ff9baa;
+      background: rgba(239,68,68,.12);
+      border-color: rgba(239,68,68,.35);
+    }
+    .stock-message-dialog h2 { margin: 1px 0 7px; color: #fff; font-size: 1rem; }
+    .stock-message-dialog p { margin: 0; color: #a9bbcf; font-size: .86rem; line-height: 1.5; white-space: pre-line; }
+    .stock-message-actions { display: flex; justify-content: flex-end; padding: 0 22px 20px; }
+    .stock-message-actions button {
+      min-height: 38px;
+      padding: 0 18px;
+      border: 1px solid rgba(0,242,255,.45);
+      border-radius: 7px;
+      color: #02131a;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stock-message-actions button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+      .comp:not(.maintenance),.peach-top:not(.maintenance){background:#22c55e!important;color:#052e16!important;border-color:#15803d!important}.comp.maintenance,.peach-top.maintenance{background:#ef476f!important;color:#fff!important;border-color:#9f1239!important}.panel-body input,.panel-body textarea,.panel-body select{width:100%;background:#0b131e;border:1px solid #1a2d42;border-radius:6px;color:#e0f2fe;padding:8px;font:inherit}.panel-body input:focus,.panel-body textarea:focus,.panel-body select:focus{outline:none;border-color:#00f2ff;box-shadow:0 0 0 2px rgba(0,242,255,.15)}.fault-component{text-align:center;color:#94a3b8;margin:-4px 0 20px}.fault-label{display:block;text-align:center;color:#94a3b8;font-size:.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}.panel-body #fault-text{min-height:112px;resize:vertical}.maintenance-info{display:none;margin-top:14px;border:1px solid #7f1d35;background:rgba(127,29,53,.2);border-radius:6px;padding:10px;color:#ffb3bf;font-size:.8rem}.maintenance-info.visible{display:block}.panel.maintenance-mode .panel-header{background:#7f1d35}.panel.maintenance-mode .btn-primary{background:#b91c1c;border-color:#ff647c}
+
+
+  </style>
+  <link rel="stylesheet" href="../CSS/modal-theme.css">
+  <link rel="stylesheet" href="../CSS/app-sticky.css">
+  <link rel="stylesheet" href="../CSS/app-header.css">
+  <script src="../JavaScript/app-sidebar.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Workspace Navigation Layout -->
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>PACKHOUSE OPS</strong>
+        <span>Inventory Engine</span>
+      </div>
+      <div class="sidebar-search">
+        <div class="sidebar-search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="sidebar-search" placeholder="Search materials…" autocomplete="off" />
+        </div>
+        <div class="sidebar-search-hint" id="search-hint">Filter by name, batch or supplier</div>
+      </div>
+      <div class="nav-title">Stock Views</div>
+      <div class="nav-link active" data-view="all" role="button" tabindex="0">📦 All Materials</div>
+      <div class="nav-link" data-view="Citrus" role="button" tabindex="0">🍊 Citrus Line Stock</div>
+      <div class="nav-link" data-view="Stone Fruit" role="button" tabindex="0">🍑 Stone Fruit Stock</div>
+      <div class="nav-link" data-view="low" role="button" tabindex="0">⚠️ Low Stock Alerts</div>
+      <a class="nav-link active" href="carton-waste.html" aria-current="page"><span class="nav-icon">♻️</span>Carton Waste</a>
+      <div class="nav-title">Actions</div>
+      <div class="nav-link" id="export-csv" role="button" tabindex="0">💾 Export CSV</div>
+      <div class="nav-link" id="logoutButton" role="button" tabindex="0">🚪 Logout</div>
+
+
+    </aside>
+
+    <!-- Main Workspace Workspace -->
+    <main class="content">
+      <div class="page-header">
+        <div>
+          <h1 id="page-title">Receivals Ledger</h1>
+          <p id="page-subtitle">Record and monitor production floor stock values</p>
+        </div>
+        <a class="app-back" href="index.html">← Back to Live Dashboard</a>
+        <div class="badge" id="view-badge">All Stock</div>
+      </div>
+
+      <!-- Live Operational Statistics Metrics Grid -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Records</div>
+          <strong id="stat-total-count">0</strong>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Units On Hand</div>
+          <strong id="stat-total-qty">0</strong>
+        </div>
+        <div class="stat-card">
+          <div class="label">Material Types</div>
+          <strong id="stat-material-types">0</strong>
+        </div>
+        <div class="stat-card">
+          <div class="label">Low Stock Alerts</div>
+          <strong id="stat-low-count" style="color: var(--danger);">0</strong>
+        </div>
+      </section>
+
+      <!-- Current Stock Dashboard – aggregated by material -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="stock-panel-title">Current Stock Dashboard</h2>
+          <span class="badge" style="font-size:.65rem;" id="stock-panel-badge">Live On-Hand</span>
+        </div>
+        <div class="stock-sync-status" id="stock-sync-status" role="status">Loading shared stock…</div>
+        <div class="stock-dashboard" id="stock-dashboard">
+          <!-- Aggregated stock cards injected here -->
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="production-usage-title">
+        <div class="panel-header">
+          <h2 id="production-usage-title">Production Usage</h2>
+          <span class="badge" style="font-size:.65rem;">Paltrack · out_det</span>
+        </div>
+        <div class="production-usage-toolbar">
+          <form class="production-usage-filters" id="production-usage-filter">
+            <label for="production-usage-from">From
+              <input type="date" id="production-usage-from" required />
+            </label>
+            <label for="production-usage-to">To
+              <input type="date" id="production-usage-to" required />
+            </label>
+            <label for="production-usage-pack">Pack
+              <select id="production-usage-pack">
+                <option value="">All Packs</option>
+              </select>
+            </label>
+            <label for="production-usage-mark">Mark
+              <select id="production-usage-mark">
+                <option value="">All Marks</option>
+              </select>
+            </label>
+            <button class="production-usage-refresh" id="production-usage-refresh" type="submit">Refresh usage</button>
+          </form>
+        </div>
+        <div class="production-usage-summary" aria-live="polite">
+          <div class="production-usage-metric">
+            <span>Cartons shown</span>
+            <strong id="production-usage-carton-total">—</strong>
+          </div>
+          <div class="production-usage-metric">
+            <span>Pallets shown</span>
+            <strong id="production-usage-pallet-total">—</strong>
+          </div>
+        </div>
+        <div class="production-usage-status" id="production-usage-status" role="status">Loading Paltrack production usage…</div>
+        <div class="table-wrap">
+          <table class="production-usage-table">
+            <thead>
+              <tr>
+                <th>Production Date</th>
+                <th>Cartons Used</th>
+                <th>Pack</th>
+                <th>Mark</th>
+                <th>Commodity</th>
+                <th>Grade</th>
+                <th>Pallets</th>
+              </tr>
+            </thead>
+            <tbody id="production-usage-rows">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);">Loading production usage…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="production-usage-note">Usage is read from Paltrack production output. It is not deducted from current stock on hand.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stock-movement-title">
+        <div class="panel-header">
+          <h2 id="stock-movement-title">Record Stock Movement</h2>
+          <span class="badge" style="font-size:.65rem;">Usage · Wastage</span>
+        </div>
+        <form class="stock-form" id="stock-movement-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="movement-material">Material</label>
+              <select id="movement-material" required>
+                <option value="">Load stock to choose material</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="movement-type">Movement</label>
+              <select id="movement-type" required>
+                <option value="usage">Usage</option>
+                <option value="wastage">Wastage</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="movement-quantity">Quantity</label>
+              <input type="number" id="movement-quantity" min="0.001" step="0.001" required />
+            </div>
+            <div class="field">
+              <label for="movement-notes">Notes (optional)</label>
+              <input type="text" id="movement-notes" maxlength="500" />
+            </div>
+          </div>
+          <p class="stock-form-note">Usage and wastage reduce on-hand stock. Paltrack output remains informational and is not deducted automatically because it is not mapped to specific materials.</p>
+          <div class="btn-wrap">
+            <button type="submit" class="btn-submit">Record Movement</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="reorder-settings-title">
+        <div class="panel-header">
+          <h2 id="reorder-settings-title">Set Reorder Level</h2>
+          <span class="badge" style="font-size:.65rem;">Shared Setting</span>
+        </div>
+        <form class="stock-form" id="reorder-settings-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="reorder-material">Material</label>
+              <select id="reorder-material" required>
+                <option value="">Load stock to choose material</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reorder-level">Alert when on hand is at or below</label>
+              <input type="number" id="reorder-level" min="0" step="0.001" required />
+            </div>
+          </div>
+          <p class="stock-form-note">Saved to Supabase and shared with everyone. New materials use the default threshold of 5,000 until changed.</p>
+          <div class="btn-wrap">
+            <button type="submit" class="btn-submit">Save Reorder Level</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Interactive Production Input Logging Form Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>New Material Intake</h2>
+        </div>
+        <form class="stock-form" id="receivals-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="department-select">Department</label>
+              <select id="department-select" required>
+                <option value="Stone Fruit">🍑 Stone Fruit</option>
+                <option value="Citrus">🍊 Citrus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="material-select">Material Selection</label>
+              <select id="material-select" required>
+                <optgroup label="Stone Fruit Stock" data-dept="Stone Fruit">
+                  <option value="104MM BLACK GEN" selected>104MM BLACK GEN</option>
+                  <option value="118MM BLACK GEN">118MM BLACK GEN</option>
+                  <option value="150MM BLACK GEN">150MM BLACK GEN</option>
+                  <option value="118MM CAPE GOLD">118MM CAPE GOLD</option>
+                  <option value="104MM CAPE GOLD">104MM CAPE GOLD</option>
+                  <option value="110MM BLACK GEN">110MM BLACK GEN</option>
+                  <option value="90MM BLACK GEN H/V">90MM BLACK GEN H/V</option>
+                  <option value="90MM P84 GENERIC BLACK">90MM P84 GENERIC BLACK</option>
+                  <option value="76MM LIDL">76MM LIDL</option>
+                  <option value="110MM GREEN GEN">110MM GREEN GEN</option>
+                  <option value="150MM CAPE GOLD">150MM CAPE GOLD</option>
+                  <option value="D15D CAPE GOLD PLUMS">D15D CAPE GOLD PLUMS</option>
+                  <option value="MK9 134MM DULCUNIA">MK9 134MM DULCUNIA</option>
+                  <option value="9KG JUMBLE INNERS">9KG JUMBLE INNERS</option>
+                  <option value="9KG JUMBLE OUTERS KRAFT">9KG JUMBLE OUTERS KRAFT</option>
+                  <option value="127MM BLACK GEN">127MM BLACK GEN</option>
+                  <option value="90MM CAPE FIVE">90MM CAPE FIVE</option>
+                  <option value="104MM CAPE FIVE">104MM CAPE FIVE</option>
+                  <option value="118MM CAPE FIVE">118MM CAPE FIVE</option>
+                  <option value="127MM STEMS">127MM STEMS</option>
+                  <option value="104MM STEMS">104MM STEMS</option>
+                  <option value="118MM STEMS">118MM STEMS</option>
+                  <option value="145MM DULCINEA">145MM DULCINEA</option>
+                  <option value="145MM CAPE GOLD">145MM CAPE GOLD</option>
+                  <option value="90MM BLACK GEN /BINI MV">90MM BLACK GEN /BINI MV</option>
+                  <option value="70MM LIDL">70MM LIDL</option>
+                  <option value="120MM LIDL">120MM LIDL</option>
+                  <option value="120MM STEMS PUNNET">120MM STEMS PUNNET</option>
+                  <option value="104MM QUEEN BEE">104MM QUEEN BEE</option>
+                  <option value="118MM QUEEN BEE">118MM QUEEN BEE</option>
+                  <option value="104MM P84 SAVANNA">104MM P84 SAVANNA</option>
+                  <option value="118MM P84 SAVANNA">118MM P84 SAVANNA</option>
+                  <option value="E15D SAMS CLUB">E15D SAMS CLUB</option>
+                  <option value="E15D COSTCO STEMS">E15D COSTCO STEMS</option>
+                  <option value="76MM CAPE GOLD CHINA">76MM CAPE GOLD CHINA</option>
+                  <option value="70MM STEMS">70MM STEMS</option>
+                  <option value="118MM SAN LUCAR">118MM SAN LUCAR</option>
+                  <option value="127MM QUEEN BEE">127MM QUEEN BEE</option>
+                  <option value="120MM BLACK PUNNET">120MM BLACK PUNNET</option>
+                </optgroup>
+                <optgroup label="Citrus Stock" data-dept="Citrus">
+                  <option value="960MM BIN">960MM BIN</option>
+                  <option value="960MM BIN CORES">960MM BIN CORES</option>
+                  <option value="J38B BIN">J38B BIN</option>
+                  <option value="J38B BIN CORE">J38B BIN CORE</option>
+                  <option value="E10D NAARTJIEMAN">E10D NAARTJIEMAN</option>
+                  <option value="E15D BLACK GEN">E15D BLACK GEN</option>
+                  <option value="E15D LIDL">E15D LIDL</option>
+                  <option value="E15D GREEN GEN">E15D GREEN GEN</option>
+                  <option value="E15D PEELZ">E15D PEELZ</option>
+                  <option value="E10D CAPEGOLD">E10D CAPEGOLD</option>
+                  <option value="D15D LIDLE">D15D LIDLE</option>
+                  <option value="A07D LIDL">A07D LIDL</option>
+                  <option value="E15D MANDARIN MOUTON">E15D MANDARIN MOUTON</option>
+                  <option value="A15C LIDL INNERS">A15C LIDL INNERS</option>
+                  <option value="A15C LEMON MAN BLACK">A15C LEMON MAN BLACK</option>
+                  <option value="A15C CAPE GOLD SEEDLESS LEMON YELLOW">A15C CAPE GOLD SEEDLESS LEMON YELLOW</option>
+                  <option value="A15C LEMON MAN KRAFT">A15C LEMON MAN KRAFT</option>
+                  <option value="A15C CAPE GOLD BLUE / YELLOW">A15C CAPE GOLD BLUE / YELLOW</option>
+                  <option value="A15C CAPE GOLD BLUE/ ORANGE">A15C CAPE GOLD BLUE/ ORANGE</option>
+                  <option value="A15C CITRUS GEN">A15C CITRUS GEN</option>
+                  <option value="A15C INNERS S2">A15C INNERS S2</option>
+                  <option value="G15D CAPE GOLD">G15D CAPE GOLD</option>
+                  <option value="D15D MANDARIN MAN">D15D MANDARIN MAN</option>
+                  <option value="D15D BLACK GEN">D15D BLACK GEN</option>
+                  <option value="A02D 76MM BLACK">A02D 76MM BLACK</option>
+                  <option value="A02D 76MM CAPEGOLD">A02D 76MM CAPEGOLD</option>
+                  <option value="A02D NAARTJIEMAN CARTON">A02D NAARTJIEMAN CARTON</option>
+                  <option value="A11D GREEN GENERIC">A11D GREEN GENERIC</option>
+                  <option value="FO2D BLACK GENERIC">FO2D BLACK GENERIC</option>
+                  <option value="D15D GREEN GENERIC">D15D GREEN GENERIC</option>
+                  <option value="E15D HALO BLUE">E15D HALO BLUE</option>
+                  <option value="A07D BLACK GENERIC">A07D BLACK GENERIC</option>
+                  <option value="A02D BLACK GENERIC H/V APL">A02D BLACK GENERIC H/V APL</option>
+                  <option value="A02D CLEMENGOLD">A02D CLEMENGOLD</option>
+                  <option value="E10D BLACK GENERIC">E10D BLACK GENERIC</option>
+                  <option value="E15D MANDARIN MAN">E15D MANDARIN MAN</option>
+                  <option value="A11D BLACK GENERIC">A11D BLACK GENERIC</option>
+                  <option value="EPS LUGS 13604 BLACK">EPS LUGS 13604 BLACK</option>
+                  <option value="EPS LUGS 15404 BLACK">EPS LUGS 15404 BLACK</option>
+                  <option value="EPS LUGS 136 GREEN">EPS LUGS 136 GREEN</option>
+                  <option value="FRESHMARK LUGS">FRESHMARK LUGS</option>
+                  <option value="D10D FLAVORS">D10D FLAVORS</option>
+                  <option value="D10D STARGROW GREEN">D10D STARGROW GREEN</option>
+                  <option value="D10D STARGROW BLUE">D10D STARGROW BLUE</option>
+                  <option value="E10D BLACK AMF">E10D BLACK AMF</option>
+                  <option value="E10D TANGO AMF">E10D TANGO AMF</option>
+                  <option value="D10D GOEDBITE AMF">D10D GOEDBITE AMF</option>
+                  <option value="E10D AMAZZING AMF">E10D AMAZZING AMF</option>
+                </optgroup>
+              </select>
+            </div>
+            <input type="hidden" id="paste-text" value="104MM BLACK GEN" />
+            <div class="field">
+              <label for="batch-input">Batch / PO Reference</label>
+              <input type="text" id="batch-input" required />
+            </div>
+            <div class="field">
+              <label for="qty-input">Quantity Count</label>
+              <input type="number" id="qty-input" min="0.001" step="0.001" required />
+            </div>
+            <div class="field">
+              <label for="price-input">Price / Unit (Rand)</label>
+              <input type="number" min="0" step="0.01" id="price-input" required />
+            </div>
+            <div class="field">
+              <label for="supplier-input">Supplier Name</label>
+              <input type="text" id="supplier-input" placeholder="Enter supplier name" required />
+            </div>
+            <div class="field">
+              <label for="reorder-level-input">Reorder Level (optional)</label>
+              <input type="number" id="reorder-level-input" min="0" step="0.001" placeholder="Default alert: 5,000" />
+            </div>
+          </div>
+          <p class="stock-form-note">Set this once per material. The shared value is saved in Supabase; blank keeps the existing setting.</p>
+          <div class="btn-wrap">
+            <button type="submit" class="btn-submit">Commit Entries</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Realtime Entries Overview Log Data Table Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="batches-panel-title">Active Material Batches</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Material Type</th>
+                <th>Department</th>
+                <th>Batch Reference</th>
+                <th>Received</th>
+                <th>Received Qty</th>
+                <th>On Hand</th>
+                <th>Price/Unit (R)</th>
+                <th>Supplier Vendor</th>
+                <th>Status Check</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body">
+              <!-- Dynamically mapped entries fall into this container structure -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="confirm-dialog" id="purge-confirm-dialog" aria-labelledby="purge-confirm-title" aria-describedby="purge-confirm-message">
+    <form method="dialog">
+      <div class="confirm-dialog-content">
+        <span class="confirm-dialog-icon" aria-hidden="true">!</span>
+        <div>
+          <h2 id="purge-confirm-title">Delete batch record?</h2>
+          <p id="purge-confirm-message">This will permanently remove the selected batch reference from the tracking session.</p>
+        </div>
+      </div>
+      <div class="confirm-dialog-actions">
+        <button type="submit" value="cancel" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="confirm-delete">Delete record</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="stock-message-dialog" id="stock-message-dialog" aria-labelledby="stock-message-title" aria-describedby="stock-message-text">
+    <div class="stock-message-content">
+      <span class="stock-message-icon" id="stock-message-icon" aria-hidden="true">ℹ</span>
+      <div>
+        <h2 id="stock-message-title">Packing material</h2>
+        <p id="stock-message-text"></p>
+      </div>
+    </div>
+    <form method="dialog" class="stock-message-actions">
+      <button type="submit" autofocus>OK</button>
+    </form>
+  </dialog>
+
+  <!-- Data Infrastructure Sync Logic Section -->
+  <script>
+    let internalStateDataCache = [];
+    let usageByMaterial = {};
+    let wastageByMaterial = {};
+    let productionUsageRows = [];
+    let activeStockView = 'all'; // 'all' | 'Citrus' | 'Stone Fruit' | 'low'
+    let searchQuery = '';
+    let stockLoadInProgress = false;
+    const LOW_STOCK_THRESHOLD = 5000;
+
+    function getMaterialDepartment(selectEl) {
+      const opt = selectEl.options[selectEl.selectedIndex];
+      if (!opt || opt.disabled) return null;
+      const group = opt.parentElement;
+      if (group && group.tagName === 'OPTGROUP' && group.dataset.dept) {
+        return group.dataset.dept;
+      }
+      const label = (group && group.label) ? group.label.toLowerCase() : '';
+      if (label.includes('stone')) return 'Stone Fruit';
+      if (label.includes('citrus')) return 'Citrus';
+      return null;
+    }
+
+    // Filter material list to the chosen department; keep current selection if still valid
+    function filterMaterialsByDepartment(dept, preferKeepSelection) {
+      const materialSelect = document.getElementById('material-select');
+      const currentValue = materialSelect.value;
+      let firstVisible = null;
+      let currentStillVisible = false;
+
+      Array.from(materialSelect.children).forEach(node => {
+        if (node.tagName !== 'OPTGROUP') return;
+        const match = node.dataset.dept === dept;
+        node.disabled = !match;
+        node.hidden = !match;
+        Array.from(node.options || node.children).forEach(opt => {
+          if (opt.tagName !== 'OPTION') return;
+          opt.disabled = !match;
+          opt.hidden = !match;
+          if (match) {
+            if (!firstVisible) firstVisible = opt;
+            if (opt.value === currentValue) currentStillVisible = true;
+          }
+        });
+      });
+
+      if (preferKeepSelection && currentStillVisible) {
+        materialSelect.value = currentValue;
+      } else if (firstVisible) {
+        materialSelect.value = firstVisible.value;
+      }
+      document.getElementById('paste-text').value = materialSelect.value;
+    }
+
+    // Department → filter materials
+    document.getElementById('department-select').addEventListener('change', function(e) {
+      filterMaterialsByDepartment(e.target.value, false);
+    });
+
+    // Material → set matching department (and re-filter so groups stay consistent)
+    document.getElementById('material-select').addEventListener('change', function(e) {
+      const dept = getMaterialDepartment(e.target);
+      if (dept) {
+        const deptSelect = document.getElementById('department-select');
+        if (deptSelect.value !== dept) {
+          deptSelect.value = dept;
+          filterMaterialsByDepartment(dept, true);
+        }
+      }
+      document.getElementById('paste-text').value = e.target.value;
+    });
+
+    function updateCategoryDisplay() {
+      const dept = document.getElementById('department-select').value;
+      filterMaterialsByDepartment(dept, true);
+      document.getElementById('paste-text').value = document.getElementById('material-select').value;
+    }
+
+    function getDepartmentForMaterial(materialName) {
+      const materialSelect = document.getElementById('material-select');
+      const groups = materialSelect.querySelectorAll('optgroup');
+      for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
+        const group = groups[groupIndex];
+        const options = group.children;
+        for (let optionIndex = 0; optionIndex < options.length; optionIndex += 1) {
+          if (options[optionIndex].value === materialName) {
+            return group.dataset.dept || 'Unknown';
+          }
+        }
+      }
+      return 'Unknown';
+    }
+
+    function setStockSyncStatus(message, isError) {
+      const status = document.getElementById('stock-sync-status');
+      status.textContent = message;
+      status.classList.toggle('error', Boolean(isError));
+    }
+
+    function showStockMessage(title, message, tone) {
+      const dialog = document.getElementById('stock-message-dialog');
+      dialog.dataset.tone = tone;
+      document.getElementById('stock-message-title').textContent = title;
+      document.getElementById('stock-message-text').textContent = message;
+      document.getElementById('stock-message-icon').textContent =
+        tone === 'success' ? '✓' : tone === 'error' ? '!' : 'ℹ';
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function toStockRecord(row, material) {
+      const materialName = material.name;
+      return {
+        id: row.id,
+        material_id: material.id,
+        material: materialName,
+        paste_text: materialName,
+        category: getDepartmentForMaterial(materialName),
+        batch_po: row.batch_no || '',
+        received_date: row.received_date || '',
+        quantity: Number(row.quantity),
+        price_unit: Number(row.unit_price || 0),
+        reorder_level: material.reorder_level == null ? null : Number(material.reorder_level),
+        supplier: row.supplier || '',
+        created_at: row.created_at
+      };
+    }
+
+    function sumMovementsByMaterial(rows) {
+      const totals = {};
+      (Array.isArray(rows) ? rows : []).forEach(row => {
+        const materialId = row.material_id;
+        const quantity = Number(row.quantity);
+        if (materialId && Number.isFinite(quantity)) {
+          totals[materialId] = (totals[materialId] || 0) + quantity;
+        }
+      });
+      return totals;
+    }
+
+    function getReorderLevel(stock) {
+      return stock.reorder_level == null ? LOW_STOCK_THRESHOLD : stock.reorder_level;
+    }
+
+    function populateMovementMaterials(stockList) {
+      const select = document.getElementById('movement-material');
+      const previousValue = select.value;
+      select.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = stockList.length ? 'Select a material' : 'No materials with receipts';
+      select.appendChild(placeholder);
+      stockList.forEach(stock => {
+        const option = document.createElement('option');
+        option.value = stock.material_id;
+        option.textContent = `${stock.material} · ${stock.quantity.toLocaleString()} on hand`;
+        option.disabled = stock.quantity <= 0;
+        select.appendChild(option);
+      });
+      select.value = stockList.some(stock => stock.material_id === previousValue) ? previousValue : '';
+
+      const reorderSelect = document.getElementById('reorder-material');
+      const previousReorderValue = reorderSelect.value;
+      reorderSelect.replaceChildren();
+      const reorderPlaceholder = document.createElement('option');
+      reorderPlaceholder.value = '';
+      reorderPlaceholder.textContent = stockList.length ? 'Select a material' : 'No materials with receipts';
+      reorderSelect.appendChild(reorderPlaceholder);
+      stockList.forEach(stock => {
+        const option = document.createElement('option');
+        option.value = stock.material_id;
+        option.textContent = stock.material;
+        option.dataset.reorderLevel = stock.reorder_level == null ? '' : String(stock.reorder_level);
+        reorderSelect.appendChild(option);
+      });
+      reorderSelect.value = stockList.some(stock => stock.material_id === previousReorderValue)
+        ? previousReorderValue
+        : '';
+      updateReorderLevelInput();
+    }
+
+    function updateReorderLevelInput() {
+      const select = document.getElementById('reorder-material');
+      const selectedOption = select.options[select.selectedIndex];
+      const levelInput = document.getElementById('reorder-level');
+      levelInput.value = selectedOption && selectedOption.dataset.reorderLevel !== ''
+        ? selectedOption.dataset.reorderLevel
+        : String(LOW_STOCK_THRESHOLD);
+    }
+
+    async function loadStockRecords() {
+      if (stockLoadInProgress) return false;
+      stockLoadInProgress = true;
+      let loadingStage = 'connecting to Supabase';
+      try {
+        const supabase = await window.packhouseSupabaseReady;
+        loadingStage = 'checking your Supabase login';
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error('Sign in to view shared packing material stock.');
+
+        loadingStage = 'reading shared stock and movements';
+        const [stockResult, usageResult, wastageResult] = await Promise.all([
+          supabase
+            .from('packing_material_stock')
+            .select('id,batch_no,received_date,quantity,unit_price,supplier,created_at,packing_materials!inner(id,name,reorder_level)')
+            .order('created_at', { ascending: false }),
+          supabase.from('packing_material_usage').select('material_id,quantity'),
+          supabase.from('packing_material_wastage').select('material_id,quantity')
+        ]);
+        if (stockResult.error) throw stockResult.error;
+        if (usageResult.error) throw usageResult.error;
+        if (wastageResult.error) throw wastageResult.error;
+
+        loadingStage = 'converting stock records';
+        const stockRecords = [];
+        const rows = Array.isArray(stockResult.data) ? stockResult.data : [];
+        for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+          const row = rows[rowIndex];
+          const material = row.packing_materials;
+          if (!material || typeof material.name !== 'string' || !material.id) {
+            throw new Error(`Stock record ${row.id} has no linked material name.`);
+          }
+          stockRecords.push(toStockRecord(row, material));
+        }
+        usageByMaterial = sumMovementsByMaterial(usageResult.data);
+        wastageByMaterial = sumMovementsByMaterial(wastageResult.data);
+        internalStateDataCache = stockRecords;
+
+        loadingStage = 'rendering shared stock';
+        recalculateDashboardMetrics();
+        refreshDataTable();
+        populateMovementMaterials(getStockByMaterial(internalStateDataCache));
+        setStockSyncStatus(`Shared stock · last updated ${new Date().toLocaleTimeString()}`, false);
+        return true;
+      } catch (error) {
+        const details = error && error.message ? error.message : String(error);
+        console.error(`Unable to load shared packing material stock while ${loadingStage}:`, error);
+        setStockSyncStatus(`Shared stock could not be loaded while ${loadingStage}: ${details}`, true);
+        return false;
+      } finally {
+        stockLoadInProgress = false;
+      }
+    }
+
+    // Form intake execution event
+    document.getElementById('receivals-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const categoryLabel = document.getElementById('department-select').value;
+      const materialName = document.getElementById('material-select').value;
+      const batchNumber = document.getElementById('batch-input').value.trim();
+      const quantity = Number(document.getElementById('qty-input').value);
+      const unitPrice = Number(document.getElementById('price-input').value);
+      const supplier = document.getElementById('supplier-input').value.trim();
+      const reorderLevelText = document.getElementById('reorder-level-input').value.trim();
+      const reorderLevel = reorderLevelText === '' ? null : Number(reorderLevelText);
+      const submitButton = this.querySelector('button[type="submit"]');
+
+      if (!materialName || !batchNumber || !supplier || !Number.isFinite(quantity) ||
+          quantity <= 0 || !Number.isFinite(unitPrice) || unitPrice < 0 ||
+          (reorderLevelText !== '' && (!Number.isFinite(reorderLevel) || reorderLevel < 0))) {
+        showStockMessage(
+          'Check the intake details',
+          'Enter a material, batch reference, supplier, quantity greater than zero, a valid non-negative price, and a valid reorder level if provided.',
+          'error'
+        );
+        return;
+      }
+
+      try {
+        submitButton.disabled = true;
+        const supabase = await window.packhouseSupabaseReady;
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error('Sign in before recording material intake.');
+
+        const materialPayload = { name: materialName };
+        if (reorderLevel !== null) materialPayload.reorder_level = reorderLevel;
+        const { data: material, error: materialError } = await supabase
+          .from('packing_materials')
+          .upsert(materialPayload, { onConflict: 'name' })
+          .select('id,name,reorder_level')
+          .single();
+        if (materialError) throw materialError;
+
+        const localReceivedDate = new Date();
+        localReceivedDate.setMinutes(localReceivedDate.getMinutes() - localReceivedDate.getTimezoneOffset());
+        const receivedDate = localReceivedDate.toISOString().slice(0, 10);
+        const { data: stockRecord, error: stockError } = await supabase
+          .from('packing_material_stock')
+          .insert({
+            material_id: material.id,
+            batch_no: batchNumber,
+            quantity,
+            unit_price: unitPrice,
+            supplier,
+            received_date: receivedDate,
+            created_by: user.id,
+            updated_by: user.id
+          })
+          .select('id,batch_no,received_date,quantity,unit_price,supplier,created_at')
+          .single();
+        if (stockError) throw stockError;
+
+        internalStateDataCache.unshift(toStockRecord(stockRecord, material));
+        recalculateDashboardMetrics();
+        refreshDataTable();
+        populateMovementMaterials(getStockByMaterial(internalStateDataCache));
+        setStockSyncStatus(`Intake saved to shared stock · ${new Date().toLocaleTimeString()}`, false);
+        showStockMessage(
+          'Stock intake saved',
+          'This stock has been saved to Supabase and is now shared with other users.',
+          'success'
+        );
+      } catch (err) {
+        console.error('Packing material intake failed:', err);
+        showStockMessage('Stock intake failed', err.message || String(err), 'error');
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    document.getElementById('stock-movement-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const materialId = document.getElementById('movement-material').value;
+      const movementType = document.getElementById('movement-type').value;
+      const quantity = Number(document.getElementById('movement-quantity').value);
+      const notes = document.getElementById('movement-notes').value.trim();
+      const submitButton = this.querySelector('button[type="submit"]');
+
+      if (!materialId || !['usage', 'wastage'].includes(movementType) ||
+          !Number.isFinite(quantity) || quantity <= 0) {
+        showStockMessage('Check movement details', 'Choose a material and movement type, and enter a quantity greater than zero.', 'error');
+        return;
+      }
+
+      try {
+        submitButton.disabled = true;
+        const supabase = await window.packhouseSupabaseReady;
+        const { error } = await supabase.rpc('record_packing_material_issue', {
+          p_material_id: materialId,
+          p_movement_type: movementType,
+          p_quantity: quantity,
+          p_notes: notes || null
+        });
+        if (error) throw error;
+
+        const refreshed = await loadStockRecords();
+        this.reset();
+        showStockMessage(
+          'Stock movement saved',
+          refreshed
+            ? 'The movement was saved and deducted from shared on-hand stock.'
+            : 'The movement was saved, but the dashboard could not refresh. Reload the page to see the latest shared balance.',
+          refreshed ? 'success' : 'info'
+        );
+      } catch (error) {
+        console.error('Packing material movement failed:', error);
+        showStockMessage('Movement could not be recorded', error.message || String(error), 'error');
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    document.getElementById('reorder-material').addEventListener('change', updateReorderLevelInput);
+
+    document.getElementById('reorder-settings-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const materialId = document.getElementById('reorder-material').value;
+      const reorderLevel = Number(document.getElementById('reorder-level').value);
+      const submitButton = this.querySelector('button[type="submit"]');
+
+      if (!materialId || !Number.isFinite(reorderLevel) || reorderLevel < 0) {
+        showStockMessage('Check reorder level', 'Choose a material and enter a valid non-negative reorder level.', 'error');
+        return;
+      }
+
+      try {
+        submitButton.disabled = true;
+        const supabase = await window.packhouseSupabaseReady;
+        const { error } = await supabase
+          .from('packing_materials')
+          .update({ reorder_level: reorderLevel })
+          .eq('id', materialId)
+          .select('id')
+          .single();
+        if (error) throw error;
+
+        const refreshed = await loadStockRecords();
+        showStockMessage(
+          'Reorder level saved',
+          refreshed
+            ? 'This alert threshold is now shared with all users.'
+            : 'The setting was saved, but the dashboard could not refresh. Reload the page to see the latest shared level.',
+          refreshed ? 'success' : 'info'
+        );
+      } catch (error) {
+        console.error('Packing material reorder level update failed:', error);
+        showStockMessage('Reorder level could not be saved', error.message || String(error), 'error');
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    function getFilteredRecords() {
+      let list = internalStateDataCache;
+      if (activeStockView === 'low') {
+        const stockByMaterial = getStockByMaterial(internalStateDataCache);
+        const lowMaterialIds = {};
+        stockByMaterial.forEach(stock => {
+          if (stock.quantity <= getReorderLevel(stock)) lowMaterialIds[stock.material_id] = true;
+        });
+        list = list.filter(item => lowMaterialIds[item.material_id]);
+      } else if (activeStockView !== 'all') {
+        list = list.filter(item => (item.category || '') === activeStockView);
+      }
+      const q = (searchQuery || '').trim().toLowerCase();
+      if (q) {
+        list = list.filter(item => {
+          const hay = [
+            item.material,
+            item.paste_text,
+            item.batch_po,
+            item.supplier,
+            item.category
+          ].map(v => (v || '').toString().toLowerCase()).join(' ');
+          return hay.includes(q);
+        });
+      }
+      return list.slice();
+    }
+
+    function getStockByMaterial(records) {
+      const source = records || internalStateDataCache;
+      const map = {};
+      source.forEach(item => {
+        const key = item.material_id;
+        if (!map[key]) {
+          map[key] = {
+            material_id: item.material_id,
+            material: item.material,
+            category: item.category || 'Unknown',
+            receivedQuantity: 0,
+            quantity: 0,
+            batches: 0,
+            avgPrice: 0,
+            totalValue: 0,
+            suppliers: [],
+            reorder_level: item.reorder_level
+          };
+        }
+        map[key].receivedQuantity += item.quantity;
+        map[key].batches += 1;
+        map[key].totalValue += item.quantity * (item.price_unit || 0);
+        if (map[key].reorder_level == null && item.reorder_level != null) {
+          map[key].reorder_level = item.reorder_level;
+        }
+        if (item.supplier && !map[key].suppliers.includes(item.supplier)) {
+          map[key].suppliers.push(item.supplier);
+        }
+        if (item.category) map[key].category = item.category;
+      });
+      const stockList = Object.keys(map).map(key => map[key]);
+      stockList.forEach(s => {
+        const receivedCost = s.totalValue;
+        s.quantity = s.receivedQuantity -
+          (usageByMaterial[s.material_id] || 0) -
+          (wastageByMaterial[s.material_id] || 0);
+        s.avgPrice = s.receivedQuantity > 0 ? receivedCost / s.receivedQuantity : 0;
+        s.totalValue = Math.max(s.quantity, 0) * s.avgPrice;
+      });
+      return stockList.sort((a, b) => b.quantity - a.quantity);
+    }
+
+    function setStockView(view) {
+      activeStockView = view;
+      document.querySelectorAll('.nav-link[data-view]').forEach(el => {
+        el.classList.toggle('active', el.dataset.view === view);
+      });
+
+      const titles = {
+        all: {
+          page: 'Receivals Ledger',
+          sub: 'Record and monitor production floor stock values',
+          badge: 'All Stock',
+          stock: 'Current Stock Dashboard',
+          stockBadge: 'Live On-Hand',
+          batches: 'Active Material Batches'
+        },
+        Citrus: {
+          page: 'Citrus Line Stock',
+          sub: 'On-hand packing materials for the citrus line',
+          badge: '🍊 Citrus',
+          stock: 'Citrus Stock Dashboard',
+          stockBadge: 'Citrus Only',
+          batches: 'Citrus Material Batches'
+        },
+        'Stone Fruit': {
+          page: 'Stone Fruit Stock',
+          sub: 'On-hand packing materials for stone fruit',
+          badge: '🍑 Stone Fruit',
+          stock: 'Stone Fruit Stock Dashboard',
+          stockBadge: 'Stone Fruit Only',
+          batches: 'Stone Fruit Material Batches'
+        },
+        low: {
+          page: 'Low Stock Alerts',
+          sub: 'Packing materials at or below their reorder levels',
+          badge: '⚠️ Low Stock',
+          stock: 'Low Stock Materials',
+          stockBadge: 'At Reorder Level',
+          batches: 'Low Stock Batches'
+        }
+      };
+      const t = titles[view] || titles.all;
+      document.getElementById('page-title').textContent = t.page;
+      document.getElementById('page-subtitle').textContent = t.sub;
+      document.getElementById('view-badge').textContent = t.badge;
+      document.getElementById('stock-panel-title').textContent = t.stock;
+      document.getElementById('stock-panel-badge').textContent = t.stockBadge;
+      document.getElementById('batches-panel-title').textContent = t.batches;
+
+      // Sync intake form department when viewing a specific line
+      if (view === 'Citrus' || view === 'Stone Fruit') {
+        const deptSelect = document.getElementById('department-select');
+        if (deptSelect.value !== view) {
+          deptSelect.value = view;
+          filterMaterialsByDepartment(view, false);
+        }
+      }
+
+      recalculateDashboardMetrics();
+      refreshDataTable();
+    }
+
+    function recalculateDashboardMetrics() {
+      const filtered = getFilteredRecords();
+      const totalCount = filtered.length;
+      const visibleMaterialIds = {};
+      filtered.forEach(item => {
+        visibleMaterialIds[item.material_id] = true;
+      });
+      const stockList = getStockByMaterial(internalStateDataCache)
+        .filter(stock => visibleMaterialIds[stock.material_id]);
+      const totalQty = stockList.reduce((sum, stock) => sum + stock.quantity, 0);
+      const materialTypes = stockList.length;
+      const lowAlertCount = stockList.filter(s => s.quantity <= getReorderLevel(s)).length;
+
+      document.getElementById('stat-total-count').innerText = totalCount;
+      document.getElementById('stat-total-qty').innerText = totalQty.toLocaleString();
+      document.getElementById('stat-material-types').innerText = materialTypes;
+      document.getElementById('stat-low-count').innerText = lowAlertCount;
+
+      renderStockDashboard(stockList, totalQty);
+    }
+
+    function renderStockDashboard(stockList, grandTotal) {
+      const container = document.getElementById('stock-dashboard');
+      container.innerHTML = '';
+
+      if (stockList.length === 0) {
+        let emptyMsg;
+        if (searchQuery.trim()) {
+          emptyMsg = `No stock matches “${searchQuery.trim()}”.`;
+        } else if (activeStockView === 'all') {
+          emptyMsg = 'No stock on hand. Log material intake below to populate the dashboard.';
+        } else if (activeStockView === 'low') {
+          emptyMsg = 'No materials are at or below their reorder levels.';
+        } else {
+          emptyMsg = `No ${activeStockView} stock on hand yet.`;
+        }
+        const emptyState = document.createElement('div');
+        emptyState.className = 'stock-empty';
+        emptyState.textContent = emptyMsg;
+        container.appendChild(emptyState);
+        return;
+      }
+
+      let maxQty = 1;
+      stockList.forEach(stock => {
+        if (stock.quantity > maxQty) maxQty = stock.quantity;
+      });
+
+      stockList.forEach(s => {
+        const reorderLevel = getReorderLevel(s);
+        const isLow = s.quantity <= reorderLevel;
+        const pct = Math.max(0, Math.min(100, Math.round((s.quantity / maxQty) * 100)));
+        const catKey = (s.category || '').toLowerCase().includes('citrus') ? 'citrus'
+          : (s.category || '').toLowerCase().includes('stone') ? 'stone' : 'unknown';
+        const catIcon = catKey === 'citrus' ? '🍊' : catKey === 'stone' ? '🍑' : '📦';
+        const card = document.createElement('div');
+        card.className = 'stock-card' + (isLow ? ' low-stock' : '');
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div class="stock-name"></div>
+            <span class="cat-tag ${catKey}"></span>
+          </div>
+          <div class="stock-qty-row">
+            <div class="stock-qty">${s.quantity.toLocaleString()}</div>
+            <div>
+              <span class="stock-value-label">Stock value</span>
+              <span class="stock-value"></span>
+            </div>
+          </div>
+          <div class="stock-meta">
+            <span>📦 ${s.batches} batch${s.batches !== 1 ? 'es' : ''}</span>
+            <span>💰 avg R${s.avgPrice.toFixed(2)}</span>
+            <span class="reorder-meta">⚑ Reorder at ${reorderLevel.toLocaleString()}</span>
+            <span>${isLow ? '⚠️ Low' : '✓ OK'}</span>
+          </div>
+          <div class="stock-bar"><div class="stock-bar-fill" style="width:${pct}%"></div></div>
+        `;
+        card.querySelector('.stock-name').textContent = s.material;
+        card.querySelector('.cat-tag').textContent = `${catIcon} ${s.category || '—'}`;
+        card.querySelector('.stock-value').textContent = `R${s.totalValue.toLocaleString('en-ZA', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+        container.appendChild(card);
+      });
+    }
+
+    function refreshDataTable() {
+      const tableBodyElement = document.getElementById('data-table-body');
+      tableBodyElement.innerHTML = '';
+      const filtered = getFilteredRecords();
+      const onHandByMaterial = {};
+      getStockByMaterial(internalStateDataCache).forEach(stock => {
+        onHandByMaterial[stock.material_id] = stock;
+      });
+
+      if (filtered.length === 0) {
+        let emptyMsg;
+        if (searchQuery.trim()) {
+          emptyMsg = `No batches match “${searchQuery.trim()}”.`;
+        } else if (activeStockView === 'all') {
+          emptyMsg = 'No records registered. Use the entry block form above to create logs.';
+        } else if (activeStockView === 'low') {
+          emptyMsg = 'No batches belong to materials at or below their reorder levels.';
+        } else {
+          emptyMsg = `No ${activeStockView} stock logged yet. Switch department in the form and commit an entry.`;
+        }
+        tableBodyElement.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 20px; color: var(--muted);">${emptyMsg}</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(entryItem => {
+        const tableRow = document.createElement('tr');
+        const stock = onHandByMaterial[entryItem.material_id];
+        const alertTrigger = stock.quantity <= getReorderLevel(stock);
+        const cat = entryItem.category || 'Unknown';
+        const catKey = cat.toLowerCase().includes('citrus') ? 'citrus'
+          : cat.toLowerCase().includes('stone') ? 'stone' : 'unknown';
+        const catIcon = catKey === 'citrus' ? '🍊' : catKey === 'stone' ? '🍑' : '📦';
+
+        tableRow.innerHTML = `
+          <td></td>
+          <td><span class="status-pill ${catKey}"></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="status-pill ${alertTrigger ? 'low' : 'ok'}"></span></td>
+          <td><button class="delete-stock-btn" type="button" aria-label="Delete stock record">🗑️</button></td>
+        `;
+        tableRow.cells[0].textContent = entryItem.material;
+        tableRow.cells[1].firstElementChild.textContent = `${catIcon} ${cat}`;
+        tableRow.cells[2].textContent = entryItem.batch_po;
+        tableRow.cells[3].textContent = entryItem.received_date || '—';
+        tableRow.cells[4].textContent = entryItem.quantity.toLocaleString();
+        tableRow.cells[5].textContent = stock.quantity.toLocaleString();
+        tableRow.cells[6].textContent = `R${entryItem.price_unit.toFixed(2)}`;
+        tableRow.cells[7].textContent = entryItem.supplier;
+        tableRow.cells[8].firstElementChild.textContent = alertTrigger ? 'Low Level' : 'Optimal';
+        tableRow.querySelector('.delete-stock-btn').addEventListener('click', () => purgeRecordId(entryItem.id));
+        tableBodyElement.appendChild(tableRow);
+      });
+    }
+
+    function confirmPurgeRecord() {
+      const dialog = document.getElementById('purge-confirm-dialog');
+      return new Promise(resolve => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+        dialog.showModal();
+      });
+    }
+
+    async function purgeRecordId(targetId) {
+      if (!await confirmPurgeRecord()) return;
+
+      try {
+        const supabase = await window.packhouseSupabaseReady;
+        const { error } = await supabase
+          .from('packing_material_stock')
+          .delete()
+          .eq('id', targetId);
+        if (error) throw error;
+
+        internalStateDataCache = internalStateDataCache.filter(item => item.id !== targetId);
+        recalculateDashboardMetrics();
+        refreshDataTable();
+        setStockSyncStatus(`Stock record deleted · ${new Date().toLocaleTimeString()}`, false);
+      } catch (err) {
+        console.error('Packing material stock deletion failed:', err);
+        showStockMessage('Stock deletion failed', err.message || String(err), 'error');
+      }
+    }
+
+    function toProductionDateInputValue(date) {
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 10);
+    }
+
+    function formatProductionUsageCount(value) {
+      const count = Number(value);
+      return Number.isFinite(count) ? count.toLocaleString() : '0';
+    }
+
+    function showProductionUsageMessage(message) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 7;
+      cell.style.textAlign = 'center';
+      cell.style.color = 'var(--muted)';
+      cell.textContent = message;
+      row.appendChild(cell);
+      document.getElementById('production-usage-rows').replaceChildren(row);
+    }
+
+    function populateProductionUsageFilter(selectId, label, field) {
+      const select = document.getElementById(selectId);
+      const selectedValue = select.value;
+      const options = [...new Set(productionUsageRows
+        .map(row => String(row[field] ?? '').trim())
+        .filter(Boolean))]
+        .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }));
+      const allOption = document.createElement('option');
+      allOption.value = '';
+      allOption.textContent = `All ${label}`;
+      select.replaceChildren(allOption);
+
+      options.forEach(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+
+      select.value = options.includes(selectedValue) ? selectedValue : '';
+    }
+
+    function renderProductionUsage() {
+      const pack = document.getElementById('production-usage-pack').value;
+      const mark = document.getElementById('production-usage-mark').value;
+      const from = document.getElementById('production-usage-from').value;
+      const to = document.getElementById('production-usage-to').value;
+      const filteredRows = productionUsageRows.filter(row =>
+        (!pack || String(row.pack ?? '').trim() === pack) &&
+        (!mark || String(row.mark ?? '').trim() === mark)
+      );
+      const cartonTotal = filteredRows.reduce((total, row) => total + Number(row.cartons || 0), 0);
+      const palletTotal = filteredRows.reduce((total, row) => total + Number(row.pallets || 0), 0);
+      document.getElementById('production-usage-carton-total').textContent = formatProductionUsageCount(cartonTotal);
+      document.getElementById('production-usage-pallet-total').textContent = formatProductionUsageCount(palletTotal);
+
+      const tableBody = document.getElementById('production-usage-rows');
+      if (filteredRows.length === 0) {
+        showProductionUsageMessage(productionUsageRows.length
+          ? 'No Paltrack production usage matches the selected filters.'
+          : 'No Paltrack production usage found for this date range.');
+      } else {
+        const tableRows = filteredRows.map(usage => {
+          const row = document.createElement('tr');
+          const packedDate = String(usage.packed_date || '').slice(0, 10);
+          const values = [
+            packedDate || '—',
+            formatProductionUsageCount(usage.cartons),
+            usage.pack,
+            usage.mark,
+            usage.commodity,
+            usage.grade,
+            formatProductionUsageCount(usage.pallets)
+          ];
+          values.forEach((value, index) => {
+            const cell = document.createElement('td');
+            cell.textContent = value == null || value === '' ? '—' : String(value);
+            if (index === 1 || index === 6) cell.classList.add('numeric-cell');
+            row.appendChild(cell);
+          });
+          return row;
+        });
+        tableBody.replaceChildren(...tableRows);
+      }
+
+      const activeFilters = [pack && `Pack ${pack}`, mark && `Mark ${mark}`].filter(Boolean);
+      const filterText = activeFilters.length ? ` · ${activeFilters.join(' · ')}` : '';
+      document.getElementById('production-usage-status').textContent =
+        `Showing ${filteredRows.length.toLocaleString()} of ${productionUsageRows.length.toLocaleString()} Paltrack groups from ${from} to ${to}${filterText}.`;
+    }
+
+    async function loadProductionUsage() {
+      const from = document.getElementById('production-usage-from').value;
+      const to = document.getElementById('production-usage-to').value;
+      const refreshButton = document.getElementById('production-usage-refresh');
+      const status = document.getElementById('production-usage-status');
+
+      if (!from || !to || from > to) {
+        status.classList.add('error');
+        status.textContent = 'Choose a valid date range.';
+        return;
+      }
+
+      refreshButton.disabled = true;
+      status.classList.remove('error');
+      status.textContent = 'Loading Paltrack production usage…';
+      showProductionUsageMessage('Loading production usage…');
+
+      try {
+        const query = new URLSearchParams({ from, to });
+        const response = await fetch(`/api/paltrack/cartons?${query}`, { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Unable to load Paltrack production usage.');
+
+        productionUsageRows = Array.isArray(data.rows) ? data.rows : [];
+        populateProductionUsageFilter('production-usage-pack', 'Packs', 'pack');
+        populateProductionUsageFilter('production-usage-mark', 'Marks', 'mark');
+        renderProductionUsage();
+      } catch (error) {
+        status.classList.add('error');
+        status.textContent = `Paltrack usage unavailable: ${error.message}`;
+        showProductionUsageMessage('Production usage could not be loaded. Check the Paltrack connection and try again.');
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    // Populate initial dataset workspace for verification testing on deployment boot cycles
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCategoryDisplay();
+
+      const today = new Date();
+      const currentDate = toProductionDateInputValue(today);
+      document.getElementById('production-usage-from').value = currentDate;
+      document.getElementById('production-usage-to').value = currentDate;
+      document.getElementById('production-usage-filter').addEventListener('submit', event => {
+        event.preventDefault();
+        loadProductionUsage();
+      });
+      document.getElementById('production-usage-pack').addEventListener('change', renderProductionUsage);
+      document.getElementById('production-usage-mark').addEventListener('change', renderProductionUsage);
+      loadProductionUsage();
+
+      // Sidebar stock view navigation
+      document.querySelectorAll('.nav-link[data-view]').forEach(link => {
+        link.addEventListener('click', () => setStockView(link.dataset.view));
+        link.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setStockView(link.dataset.view);
+          }
+        });
+      });
+
+      // Sidebar search – filters dashboard + table (works with department view)
+      const searchInput = document.getElementById('sidebar-search');
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        recalculateDashboardMetrics();
+        refreshDataTable();
+      });
+
+      setStockView('all');
+      loadStockRecords();
+      window.setInterval(loadStockRecords, 10000);
+      window.addEventListener('focus', loadStockRecords);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Maintenance Alert System Styles
+   Real-time flashing alert banner, sidebar indicators, and component cards
+   ========================================================================== */
+
+/* Keyframe Animations */
+@keyframes alert-card-pulse {
+  0%, 100% {
+    border-color: rgba(239, 68, 68, 0.7);
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.35), inset 0 0 12px rgba(239, 68, 68, 0.15);
+  }
+  50% {
+    border-color: #ff3344;
+    box-shadow: 0 0 32px rgba(255, 51, 68, 0.7), 0 0 48px rgba(239, 68, 68, 0.3), inset 0 0 24px rgba(255, 51, 68, 0.25);
+  }
+}
+
+@keyframes beacon-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    background-color: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+  }
+  50% {
+    transform: scale(1.25);
+    background-color: #ff2200;
+    box-shadow: 0 0 20px #ff2200, 0 0 30px #ff4400;
+  }
+}
+
+@keyframes beacon-ping-wave {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  70%, 100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes flash-text-glow {
+  0%, 100% {
+    color: #fca5a5;
+    text-shadow: 0 0 4px rgba(239, 68, 68, 0.6);
+  }
+  50% {
+    color: #ffffff;
+    text-shadow: 0 0 16px rgba(255, 50, 50, 0.95), 0 0 28px rgba(255, 0, 0, 0.8);
+  }
+}
+
+@keyframes blink-badge {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes sidebar-pill-pulse {
+  0%, 100% {
+    background-color: #dc2626;
+    box-shadow: 0 0 6px rgba(220, 38, 38, 0.8);
+  }
+  50% {
+    background-color: #ef4444;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 1);
+  }
+}
+
+/* Alert Container Section */
+.maintenance-alert-card {
+  grid-column: span 12;
+  margin-bottom: 4px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.maintenance-alert-card.hidden {
+  display: none !important;
+}
+
+/* Active Alert Banner Box */
+.maintenance-alert-box {
+  background: linear-gradient(135deg, rgba(30, 10, 15, 0.97) 0%, rgba(18, 24, 38, 0.98) 100%);
+  border: 2px solid #ef4444;
+  border-radius: 10px;
+  padding: 18px 22px;
+  animation: alert-card-pulse 1.8s infinite ease-in-out;
+  transition: all 0.3s ease;
+}
+
+/* Header within Alert Banner */
+.maint-alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+  padding-bottom: 14px;
+}
+
+.maint-alert-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Pulsing Radar Beacon */
+.maint-beacon {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.maint-beacon-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: beacon-dot-pulse 0.9s infinite alternate;
+  z-index: 2;
+}
+
+.maint-beacon-ping {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid #ef4444;
+  animation: beacon-ping-wave 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  z-index: 1;
+}
+
+/* Text Headings */
+.maint-alert-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+}
+
+.maint-alert-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #ff4d6d;
+  animation: flash-text-glow 1.4s infinite ease-in-out;
+}
+
+.maint-alert-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  background: #7f1d35;
+  border: 1px solid #ef4444;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.maint-alert-heading {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.maint-alert-subheading {
+  margin: 4px 0 0;
+  color: #94a3b8;
+  font-size: 0.82rem;
+}
+
+/* Actions in Header */
+.maint-alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.maint-btn-link {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fecdd3;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.maint-btn-link:hover {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+.maint-btn-toggle {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.maint-btn-toggle:hover {
+  background: #334155;
+  color: #fff;
+}
+
+/* Component Cards Grid */
+.maint-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+}
+
+.maint-cards-grid.collapsed {
+  display: none;
+}
+
+/* Individual Component Alert Card */
+.maint-component-card {
+  background: #0d1726;
+  border: 1px solid #381e28;
+  border-left: 5px solid #ef4444;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.maint-component-card:hover {
+  transform: translateY(-2px);
+  border-color: #ef4444;
+}
+
+.maint-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.maint-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.maint-line-pill {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.maint-line-pill.line-greenline {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid #10b981;
+  color: #6ee7b7;
+}
+
+.maint-line-pill.line-blueline {
+  background: rgba(0, 136, 255, 0.18);
+  border: 1px solid #0088ff;
+  color: #7dd3fc;
+}
+
+.maint-equip-pill {
+  background: #172a40;
+  border: 1px solid #245077;
+  color: #94a3b8;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.maint-flashing-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  animation: blink-badge 1.1s infinite;
+  white-space: nowrap;
+}
+
+.maint-flashing-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+}
+
+.maint-component-name {
+  margin: 6px 0 0;
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* Fault Details Box */
+.maint-fault-box {
+  background: rgba(127, 29, 53, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 4px 0;
+}
+
+.maint-fault-label {
+  display: block;
+  color: #f87171;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 2px;
+}
+
+.maint-fault-message {
+  margin: 0;
+  color: #fecdd3;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+/* Card Bottom Info */
+.maint-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.maint-time-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.maint-time-indicator strong {
+  color: #fbbf24;
+}
+
+.maint-inspect-link {
+  color: #00f2ff;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s ease;
+}
+
+.maint-inspect-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* All Clear Banner (when 0 components down) */
+.maintenance-all-clear {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 0.82rem;
+  color: #6ee7b7;
+}
+
+.maintenance-all-clear strong {
+  color: #10b981;
+  font-weight: 700;
+}
+
+.maintenance-all-clear a {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.maintenance-all-clear a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Sidebar Navigation Badges
+   ========================================================================== */
+.nav-maint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.4px;
+  margin-left: auto;
+  animation: sidebar-pill-pulse 1.2s infinite alternate;
+}
+
+.nav-sub-maint-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  color: #ff647c;
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.nav-sub-maint-dot::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+  animation: blink-badge 1s infinite;
+}
+
+/* ==========================================================================
+   Line Overview Cards Maintenance Badge
+   ========================================================================== */
+.card-line-maint-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid #ef4444;
+  border-radius: 12px;
+  color: #fca5a5;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  animation: alert-card-pulse 1.6s infinite ease-in-out;
+}
+
+.card-line-maint-alert::before {
+  content: "⚠️";
+  font-size: 0.72rem;
+}
+
+@media (max-width: 768px) {
+  .maint-alert-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .maint-alert-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .maint-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
