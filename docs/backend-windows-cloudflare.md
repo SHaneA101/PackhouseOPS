@@ -1,0 +1,66 @@
+# Windows backend and GitHub Pages
+
+The public dashboard is hosted by GitHub Pages, while the Node API remains on the Packhouse Windows machine. Cloudflare Tunnel publishes the local Node server through an HTTPS hostname without opening an inbound router port.
+
+## 1. Keep backend secrets on Windows
+
+Create `.env.local` in the project root on the Windows machine. Use `.env.example` as the starting point and fill in the database, Paltrack, Orphea, OpenAI, and WhatsApp values needed by the backend.
+
+`.env.local` is ignored by Git. Do not put these values in frontend JavaScript, GitHub Pages, or a committed workflow file.
+
+Set the public frontend origin so the API only advertises the intended browser origin:
+
+```text
+FRONTEND_ORIGIN=https://shanea101.github.io
+PORT=3000
+HOST=0.0.0.0
+```
+
+If the Pages site is later moved to a custom domain, change `FRONTEND_ORIGIN` to that exact origin.
+
+## 2. Start and check the Node backend
+
+From the project folder:
+
+```powershell
+npm install
+npm start
+Invoke-WebRequest http://localhost:3000/health
+```
+
+The health response should contain `"ok":true`. The existing `start.bat` can also start the server.
+
+## 3. Create the Cloudflare Tunnel
+
+Install `cloudflared` on the same Windows machine, then sign in using the Cloudflare account that manages the DNS zone. These commands require an interactive browser sign-in and should be run by the machine administrator:
+
+```powershell
+cloudflared tunnel login
+cloudflared tunnel create packhouse-api
+cloudflared tunnel route dns packhouse-api api.example.com
+```
+
+Copy `cloudflared/config.example.yml` to `cloudflared/config.yml`, replacing the placeholders with the tunnel UUID, credentials file path, and real hostname. Then test it:
+
+```powershell
+cloudflared tunnel --config .\cloudflared\config.yml run packhouse-api
+```
+
+After the test succeeds, install `cloudflared` as a Windows service so it starts with the machine. Follow the current Cloudflare service-install instructions for the installed version; do not commit the generated credentials file.
+
+## 4. Point the Pages frontend at the API
+
+Once the tunnel is working, set the public API hostname in `JavaScript/api-config.js`:
+
+```js
+window.PACKHOUSE_API_BASE_URL = 'https://api.example.com'
+```
+
+Commit and push that one public URL to `main`. No secret is needed in GitHub for this connection. The frontend rewrites `/api/...` and the chat event stream to the Windows backend; local development continues to use same-origin requests while the value is empty.
+
+## Troubleshooting
+
+- `http://localhost:3000/health` fails: start or restart the Node server and check the server log.
+- The public `/health` fails: check the tunnel hostname, tunnel service, and that the Node server is listening on port 3000.
+- Browser CORS errors: make `FRONTEND_ORIGIN` exactly match the Pages origin, with no trailing slash.
+- Data disappears after a restart: the chat and bins JSON stores are local files on this machine. Back them up; they are intentionally not committed to Git.

@@ -11,6 +11,8 @@ node_modules/
 server-restart*.log
 server/chat-store.json
 server/bins-store.json
+cloudflared/config.yml
+cloudflared/*.json
 AI_AGENT/
 .vscode/
 .github/skills/

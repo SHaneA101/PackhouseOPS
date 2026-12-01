@@ -113,11 +113,21 @@ function utilizationFromTrend(rows) {
   return Math.round((productionSamples.length / rows.length) * 1000) / 10
 }
 
+function corsHeaders() {
+  return {
+    'Access-Control-Allow-Origin': String(process.env.FRONTEND_ORIGIN ?? '').trim() || '*',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  }
+}
+
 function json(response, status, body) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*',
+    ...corsHeaders(),
   })
   response.end(JSON.stringify(body))
 }
@@ -739,6 +749,20 @@ async function utilization() {
 async function requestHandler(request, response) {
   const url = new URL(request.url, `http://${request.headers.host ?? 'localhost'}`)
 
+  if (request.method === 'OPTIONS') {
+    response.writeHead(204, corsHeaders())
+    response.end()
+    return
+  }
+
+  if (url.pathname === '/health' && request.method === 'GET') {
+    return json(response, 200, {
+      ok: true,
+      service: 'packhouse-operations',
+      time: new Date().toISOString(),
+    })
+  }
+
   if (url.pathname === '/api/whatsapp/send' && request.method === 'POST') {
     try {
       const body = await readJson(request)
@@ -799,7 +823,7 @@ async function requestHandler(request, response) {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
-      'Access-Control-Allow-Origin': '*',
+      ...corsHeaders(),
     })
 
     response.write(`event: connected\ndata: ${JSON.stringify({ thread: threadName, connected: true })}\n\n`)

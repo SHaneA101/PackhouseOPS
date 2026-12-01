@@ -1,0 +1,9 @@
+# Copy this file to config.yml after creating a named Cloudflare Tunnel.
+# Replace the placeholders with the tunnel UUID, credentials path, and hostname.
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: C:\Users\YOUR_WINDOWS_USER\.cloudflared\YOUR_TUNNEL_UUID.json
+
+ingress:
+  - hostname: api.example.com
+    service: http://localhost:3000
+  - service: http_status:404
