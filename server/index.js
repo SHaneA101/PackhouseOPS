@@ -100,7 +100,7 @@ async function loadLocalEnv() {
       const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/)
       if (!match) continue
       const value = match[2].replace(/^['"]|['"]$/g, '')
-      if (match[1].startsWith('WHATSAPP_') || !process.env[match[1]]) process.env[match[1]] = value
+      if (match[1].startsWith('WHATSAPP_') || match[1] === 'FRONTEND_ORIGIN' || !process.env[match[1]]) process.env[match[1]] = value
     }
   } catch (error) {
     if (error.code !== 'ENOENT') console.warn('Unable to load .env.local:', error.message)
