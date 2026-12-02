@@ -21,6 +21,7 @@ const allowedLines = new Set(['greenline', 'blueline1', 'blueline2'])
 const chatStorePath = join(root, 'server', 'chat-store.json')
 const binsStorePath = join(root, 'server', 'bins-store.json')
 const chatSubscribers = new Map()
+const requestOrigins = new WeakMap()
 
 function normalizeThreadName(value) {
   const thread = String(value ?? '').trim() || 'general'
@@ -115,9 +116,23 @@ function utilizationFromTrend(rows) {
   return Math.round((productionSamples.length / rows.length) * 1000) / 10
 }
 
-function corsHeaders() {
+function corsHeaders(origin = '') {
+  const configuredOrigin = String(process.env.FRONTEND_ORIGIN ?? '').trim()
+  const requestOrigin = String(origin ?? '').trim()
+  const allowedOrigins = configuredOrigin
+    .split(',')
+    .map(value => value.trim())
+    .filter(Boolean)
+  const allowOrigin = configuredOrigin === '*'
+    ? '*'
+    : requestOrigin === 'null'
+      ? 'null'
+      : allowedOrigins.includes(requestOrigin)
+        ? requestOrigin
+        : configuredOrigin || '*'
+
   return {
-    'Access-Control-Allow-Origin': String(process.env.FRONTEND_ORIGIN ?? '').trim() || '*',
+    'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
@@ -129,7 +144,7 @@ function json(response, status, body) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    ...corsHeaders(),
+    ...corsHeaders(requestOrigins.get(response)),
   })
   response.end(JSON.stringify(body))
 }
@@ -749,10 +764,11 @@ async function utilization() {
 }
 
 async function requestHandler(request, response) {
+  requestOrigins.set(response, request.headers.origin ?? '')
   const url = new URL(request.url, `http://${request.headers.host ?? 'localhost'}`)
 
   if (request.method === 'OPTIONS') {
-    response.writeHead(204, corsHeaders())
+    response.writeHead(204, corsHeaders(request.headers.origin))
     response.end()
     return
   }
@@ -825,7 +841,7 @@ async function requestHandler(request, response) {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
-      ...corsHeaders(),
+      ...corsHeaders(request.headers.origin),
     })
 
     response.write(`event: connected\ndata: ${JSON.stringify({ thread: threadName, connected: true })}\n\n`)

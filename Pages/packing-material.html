@@ -1695,8 +1695,14 @@
       try {
         const query = new URLSearchParams({ from, to });
         const response = await fetch(`/api/paltrack/cartons?${query}`, { cache: 'no-store' });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Unable to load Paltrack production usage.');
+        const contentType = response.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await response.json() : null;
+        if (!response.ok) {
+          throw new Error(data?.error || `Paltrack API returned HTTP ${response.status}.`);
+        }
+        if (!data || typeof data !== 'object') {
+          throw new Error('Paltrack API returned an invalid response.');
+        }
 
         productionUsageRows = Array.isArray(data.rows) ? data.rows : [];
         populateProductionUsageFilter('production-usage-pack', 'Packs', 'pack');
@@ -1717,7 +1723,8 @@
 
       const today = new Date();
       const currentDate = toProductionDateInputValue(today);
-      document.getElementById('production-usage-from').value = currentDate;
+      const recentStart = new Date(today.getTime() - 30 * 86400000);
+      document.getElementById('production-usage-from').value = toProductionDateInputValue(recentStart);
       document.getElementById('production-usage-to').value = currentDate;
       document.getElementById('production-usage-filter').addEventListener('submit', event => {
         event.preventDefault();

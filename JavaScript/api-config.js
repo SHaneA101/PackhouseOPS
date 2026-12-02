@@ -1,13 +1,17 @@
 // The public frontend uses the Windows backend through Cloudflare Tunnel.
 // Local development remains same-origin unless this value is overridden.
 const publicApiBaseUrl = 'https://api.packhouse-operations.com'
+const localFileApiBaseUrl = 'http://localhost:3000'
 const publicFrontendHosts = new Set([
   'packhouse-operations.com',
   'www.packhouse-operations.com',
   'shanea101.github.io',
 ])
+const isLocalFileFrontend = window.location.protocol === 'file:'
 window.PACKHOUSE_API_BASE_URL = window.PACKHOUSE_API_BASE_URL || (
-  publicFrontendHosts.has(window.location.hostname) ? publicApiBaseUrl : ''
+  isLocalFileFrontend
+    ? localFileApiBaseUrl
+    : publicFrontendHosts.has(window.location.hostname) ? publicApiBaseUrl : ''
 )
 
 (() => {
