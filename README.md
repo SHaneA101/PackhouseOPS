@@ -58,7 +58,7 @@ By default, the server listens on port `3000`. Open `http://localhost:3000` in a
 Pushes to `main` deploy the static frontend through `.github/workflows/deploy-pages.yml`. The repository root redirects to `Pages/index.html`, so the public view is available at:
 
 ```text
-https://shanea101.github.io/PackhouseOPS/
+https://packhouse-operations.com/
 ```
 
 GitHub Pages hosts the browser frontend only. It does not run the Node.js server, SQL Server connections, AI summary route, chat API, Paltrack/Orphea API routes, or other `/api/*` endpoints. Those features require the Node server to remain local or be deployed separately, with the frontend configured to use that hosted API. Supabase-backed pages can still use their configured browser client and authentication after the GitHub Pages URL is added to the Supabase Auth redirect allow-list.

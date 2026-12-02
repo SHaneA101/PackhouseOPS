@@ -11,12 +11,12 @@ Create `.env.local` in the project root on the Windows machine. Use `.env.exampl
 Set the public frontend origin so the API only advertises the intended browser origin:
 
 ```text
-FRONTEND_ORIGIN=https://shanea101.github.io
+FRONTEND_ORIGIN=https://packhouse-operations.com
 PORT=3000
 HOST=0.0.0.0
 ```
 
-If the Pages site is later moved to a custom domain, change `FRONTEND_ORIGIN` to that exact origin.
+If you choose to use `www.packhouse-operations.com` as the main site address instead, change `FRONTEND_ORIGIN` to that exact origin.
 
 ## 2. Start and check the Node backend
 
@@ -37,7 +37,7 @@ Install `cloudflared` on the same Windows machine, then sign in using the Cloudf
 ```powershell
 cloudflared tunnel login
 cloudflared tunnel create packhouse-api
-cloudflared tunnel route dns packhouse-api api.example.com
+cloudflared tunnel route dns packhouse-api api.packhouse-operations.com
 ```
 
 Copy `cloudflared/config.example.yml` to `cloudflared/config.yml`, replacing the placeholders with the tunnel UUID, credentials file path, and real hostname. Then test it:
@@ -53,7 +53,7 @@ After the test succeeds, install `cloudflared` as a Windows service so it starts
 Once the tunnel is working, set the public API hostname in `JavaScript/api-config.js`:
 
 ```js
-window.PACKHOUSE_API_BASE_URL = 'https://api.example.com'
+window.PACKHOUSE_API_BASE_URL = 'https://api.packhouse-operations.com'
 ```
 
 Commit and push that one public URL to `main`. No secret is needed in GitHub for this connection. The frontend rewrites `/api/...` and the chat event stream to the Windows backend; local development continues to use same-origin requests while the value is empty.
