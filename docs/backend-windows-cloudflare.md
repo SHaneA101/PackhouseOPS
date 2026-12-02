@@ -58,6 +58,22 @@ window.PACKHOUSE_API_BASE_URL = 'https://api.packhouse-operations.com'
 
 Commit and push that one public URL to `main`. No secret is needed in GitHub for this connection. The frontend rewrites `/api/...` and the chat event stream to the Windows backend; local development continues to use same-origin requests while the value is empty.
 
+## 5. Connect the custom domain
+
+The repository now contains a `CNAME` file for `packhouse-operations.com`. In GitHub, open `SHaneA101/PackhouseOPS` → **Settings** → **Pages**, keep **GitHub Actions** as the source, and set the custom domain to `packhouse-operations.com`. GitHub must know the custom domain before the DNS records are added.
+
+In Cloudflare DNS, add these GitHub Pages records for the apex domain:
+
+```text
+@   A   185.199.108.153
+@   A   185.199.109.153
+@   A   185.199.110.153
+@   A   185.199.111.153
+www CNAME SHaneA101.github.io
+```
+
+Use DNS-only while GitHub is issuing the Pages certificate. After HTTPS is active, Cloudflare proxying can be enabled if required. The `api.packhouse-operations.com` DNS record is created by `cloudflared tunnel route dns`; do not add a second manual record for it.
+
 ## Troubleshooting
 
 - `http://localhost:3000/health` fails: start or restart the Node server and check the server log.
