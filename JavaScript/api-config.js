@@ -12,7 +12,7 @@ window.PACKHOUSE_API_BASE_URL = window.PACKHOUSE_API_BASE_URL || (
   isLocalFileFrontend
     ? localFileApiBaseUrl
     : publicFrontendHosts.has(window.location.hostname) ? publicApiBaseUrl : ''
-)
+);
 
 (() => {
   const readConfiguredBase = () => {
