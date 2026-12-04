@@ -68,7 +68,77 @@
   </style>
   <link rel="stylesheet" href="../CSS/app-sticky.css">
   <link rel="stylesheet" href="../CSS/app-header.css">
+  <link rel="stylesheet" href="../CSS/app-design.css">
   <script src="../JavaScript/app-sidebar.js" defer></script>
+  <script src="../JavaScript/app-design.js" defer></script>
+  <style>
+    :root {
+      --panel: var(--surface);
+      --panel2: var(--surface-raised);
+      --border: var(--line);
+      --cyan: var(--brand);
+      --green: var(--success);
+      --red: var(--danger);
+      --muted: var(--muted-ink);
+      --text: var(--ink);
+    }
+
+    .crop-card {
+      background: var(--surface-raised);
+      border-color: var(--line);
+      border-radius: 12px;
+    }
+
+    .crop-card h3,
+    .panel-title h2 {
+      color: var(--ink);
+    }
+
+    .crop-card dd,
+    td {
+      color: var(--ink);
+    }
+
+    .field label,
+    .crop-card dt,
+    .hint {
+      color: var(--muted-ink);
+    }
+
+    .field input,
+    .field select {
+      border-color: var(--line);
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+
+    .button {
+      border-color: var(--line);
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+
+    .button:hover {
+      border-color: var(--brand);
+      color: var(--brand-strong);
+    }
+
+    .button-primary {
+      border-color: var(--brand-strong);
+      background: var(--brand-strong);
+      color: var(--page-bg);
+    }
+
+    .button-danger {
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+      background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+      color: var(--danger);
+    }
+
+    .delete {
+      color: var(--danger);
+    }
+  </style>
 </head>
 <body>
   <div class="app"><aside class="sidebar"><div class="brand"><strong>PACKHOUSE OPS</strong><span>Half pallet control</span></div><div class="nav-title">Navigation</div><a class="nav-link" href="index.html">▦ <span>Dashboard</span></a><a class="nav-link" href="qc.html">🚨 <span>QC Uploads & Results</span></a><a class="nav-link active" href="system.html">📲 <span>Half Pallet Setup</span></a></aside>

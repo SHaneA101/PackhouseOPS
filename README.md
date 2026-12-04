@@ -67,6 +67,10 @@ Configure environment-specific database and messaging credentials in a local `.e
 
 Live Orphea and Paltrack features require network access to their SQL Server instances and valid server-side credentials. Shared Supabase features require the corresponding Supabase schema and access policies to be configured in the Supabase project.
 
+### Sharing QC and half-pallet records
+
+To let every signed-in user view QC results and half-pallet setups, run `SQL/shared-qc-half-pallet-state.sql` in the Supabase SQL Editor as a project administrator. Users still need the existing QC or dashboard write permission to add or change records.
+
 ### Restricting the reports account
 
 To give `reports@unipack.co.za` dashboard and read-only maintenance-page access, create the account in Supabase Auth first, then run `SQL/maintenance-reports-access-schema.sql` in the Supabase SQL Editor as a project administrator. This standalone RBAC schema replaces any roles currently assigned to that account.

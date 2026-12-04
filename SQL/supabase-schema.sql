@@ -764,6 +764,18 @@ create policy app_state_update on public.app_state
   for update to authenticated using (public.has_permission(module_id, 'write'))
   with check (public.has_permission(module_id, 'write'));
 
+grant select on public.app_state to authenticated;
+
+drop policy if exists app_state_shared_qc_read on public.app_state;
+create policy app_state_shared_qc_read on public.app_state
+  for select to authenticated
+  using (module_id = 'qc' and state_key = 'packhouseQcResults');
+
+drop policy if exists app_state_shared_half_pallet_read on public.app_state;
+create policy app_state_shared_half_pallet_read on public.app_state
+  for select to authenticated
+  using (module_id = 'dashboard' and state_key = 'packhouseHalfPalletSetups');
+
 drop policy if exists audit_read_manager on public.audit_log;
 create policy audit_read_manager on public.audit_log
   for select to authenticated using (public.has_permission('dashboard', 'view'));

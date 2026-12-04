@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Packhouse Ops - Quality Control</title>
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('packhouseTheme') || 'dark';
+    } catch (error) {
+      console.warn('Unable to read the saved appearance preference:', error);
+    }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="../node_modules/xlsx/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -18,6 +25,88 @@
     @media(max-width:900px){.size-grid{grid-template-columns:100px repeat(4,minmax(90px,1fr));min-width:560px}}
   </style>
   <link rel="stylesheet" href="../CSS/app-header.css">
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <style>
+    :root {
+      --panel: var(--surface);
+      --panel2: var(--surface-raised);
+      --border: var(--line);
+      --cyan: var(--brand);
+      --green: var(--success);
+      --amber: var(--accent);
+      --red: var(--danger);
+      --muted: var(--muted-ink);
+      --text: var(--ink);
+    }
+
+    .field input,
+    .field select,
+    .size-cell input {
+      border-color: var(--line);
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+
+    .size-breakdown {
+      border-color: var(--line);
+    }
+
+    .size-breakdown h3,
+    .panel h2,
+    .size-cell label {
+      color: var(--ink);
+    }
+
+    .size-breakdown p,
+    .field label,
+    .size-header,
+    .size-cell {
+      color: var(--muted-ink);
+    }
+
+    .btn {
+      border-color: var(--line);
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+
+    .btn:hover {
+      border-color: var(--brand);
+      color: var(--brand-strong);
+    }
+
+    .btn-primary {
+      border-color: var(--brand-strong);
+      background: var(--brand-strong);
+      color: var(--page-bg);
+    }
+
+    .btn-danger {
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+      background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+      color: var(--danger);
+    }
+
+    .print-button {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-strong);
+    }
+
+    .print-button:hover {
+      border-color: var(--brand-strong);
+      background: var(--surface-muted);
+    }
+
+    td {
+      color: var(--ink);
+    }
+
+    .delete {
+      color: var(--danger);
+    }
+  </style>
 </head>
 <body>
   <div class="top"><div><a class="back" href="index.html">← Back to dashboard</a><h1>Quality Control</h1><div class="sub">QC results and trend tracking for fruit maturity and quality</div></div><span class="badge">QC LOG</span></div>
@@ -67,7 +156,47 @@
     function uploadFile(file){if(!file)return;const reader=new FileReader();reader.onload=(event)=>{try{if(file.name.toLowerCase().endsWith('.csv'))importRows(parseCsv(String(event.target.result||'')));else{if(!window.XLSX){setStatus('Excel importer unavailable','error');return}const workbook=XLSX.read(new Uint8Array(event.target.result),{type:'array',cellDates:true});const sheet=workbook.Sheets[workbook.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(sheet,{defval:''}))}}catch(error){setStatus('Could not read the uploaded file','error')}};if(file.name.toLowerCase().endsWith('.csv'))reader.readAsText(file);else reader.readAsArrayBuffer(file)}
     function filteredRows(){const crop=$('chartCrop').value;return readResults().filter(row=>!crop||row.crop===crop)}
     function measurementValues(row,metric){const direct=numberValue(row[metric]);if(direct!==null)return [direct];return Object.values(row.sizeBreakdown||{}).map(result=>numberValue(result?.[metric])).filter(value=>value!==null)}
-    function renderChart(){const rows=filteredRows().sort((a,b)=>a.date.localeCompare(b.date));const labels=[...new Set(rows.map(row=>row.date))];const averageFor=(date,metric)=>{const values=rows.filter(row=>row.date===date).flatMap(row=>measurementValues(row,metric));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};const brixData=labels.map(date=>averageFor(date,'brix'));const pressureData=labels.map(date=>averageFor(date,'pressure'));if(chart)chart.destroy();if(!window.Chart)return;chart=new Chart($('qcChart'),{data:{labels,datasets:[{type:'bar',label:'Average Pressure',data:pressureData,backgroundColor:'#f59e0b99',borderColor:'#f59e0b',borderWidth:1,yAxisID:'yPressure',barPercentage:.65},{type:'line',label:'Average Brix (°Bx)',data:brixData,borderColor:'#00f2ff',backgroundColor:'#00f2ff22',fill:false,tension:.3,spanGaps:true,pointRadius:4,yAxisID:'yBrix'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#cfe5f5'}}},scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'#1a2d42'}},yBrix:{position:'left',title:{display:true,text:'Brix (°Bx)',color:'#00f2ff'},ticks:{color:'#00f2ff'},grid:{color:'#1a2d42'}},yPressure:{position:'right',title:{display:true,text:'Pressure',color:'#f59e0b'},ticks:{color:'#f59e0b'},grid:{drawOnChartArea:false}}}}})}
+    function renderChart(){
+      const rows=filteredRows().sort((a,b)=>a.date.localeCompare(b.date));
+      const labels=[...new Set(rows.map(row=>row.date))];
+      const averageFor=(date,metric)=>{
+        const values=rows.filter(row=>row.date===date).flatMap(row=>measurementValues(row,metric));
+        return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
+      };
+      const brixData=labels.map(date=>averageFor(date,'brix'));
+      const pressureData=labels.map(date=>averageFor(date,'pressure'));
+      if(chart)chart.destroy();
+      if(!window.Chart)return;
+
+      const palette=getComputedStyle(document.documentElement);
+      const color=token=>palette.getPropertyValue(token).trim();
+      const brand=color('--brand');
+      const accent=color('--accent');
+      const ink=color('--ink');
+      const muted=color('--muted-ink');
+      const line=color('--line');
+      chart=new Chart($('qcChart'),{
+        data:{
+          labels,
+          datasets:[
+            {type:'bar',label:'Average Pressure',data:pressureData,backgroundColor:`${accent}66`,borderColor:accent,borderWidth:1,yAxisID:'yPressure',barPercentage:.65},
+            {type:'line',label:'Average Brix (°Bx)',data:brixData,borderColor:brand,backgroundColor:`${brand}22`,fill:false,tension:.3,spanGaps:true,pointRadius:4,yAxisID:'yBrix'}
+          ]
+        },
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          interaction:{mode:'index',intersect:false},
+          plugins:{legend:{labels:{color:ink}}},
+          scales:{
+            x:{ticks:{color:muted},grid:{color:line}},
+            yBrix:{position:'left',title:{display:true,text:'Brix (°Bx)',color:brand},ticks:{color:brand},grid:{color:line}},
+            yPressure:{position:'right',title:{display:true,text:'Pressure',color:accent},ticks:{color:accent},grid:{drawOnChartArea:false}}
+          }
+        }
+      });
+    }
+    new MutationObserver(renderChart).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     function formatSizeBreakdown(values){return Object.entries(values||{}).filter(([,value])=>value!=='').map(([size,value])=>`${size}: ${value}`).join(' · ')||'—'}
     function renderTable(){const rows=readResults().sort((a,b)=>b.date.localeCompare(a.date));$('recordStatus').textContent=`${rows.length} record${rows.length===1?'':'s'}`;$('sampleCount').textContent=rows.length;const brix=rows.flatMap(row=>measurementValues(row,'brix'));$('averageBrix').textContent=brix.length?`${(brix.reduce((sum,value)=>sum+value,0)/brix.length).toFixed(1)} °Bx`:'—';const latest=rows[0];const latestBrix=latest?measurementValues(latest,'brix')[0]:null;const latestPressure=latest?measurementValues(latest,'pressure')[0]:null;$('latestResult').textContent=latest?(latestBrix!==null?`${latestBrix} °Bx`:latestPressure!==null?`${latestPressure} pressure`:formatSizeBreakdown(latest.sizeBreakdown)):'—';$('latestResultDate').textContent=latest?`${latest.crop} · ${latest.date}`:'No data yet';$('resultsBody').innerHTML=rows.length?rows.map(row=>`<tr><td>${row.date}</td><td>${row.crop}</td><td>${row.variety||'—'}</td><td>${row.lot||'—'}</td><td>${measurementValues(row,'brix').join(', ')||'—'}</td><td>${measurementValues(row,'pressure').join(', ')||'—'}</td><td>${Object.values(row.sizeBreakdown||{}).map(result=>result.color).filter(Boolean).join(', ')||'—'}</td><td>${row.sampleSize??'—'}</td><td>${formatSizeBreakdown(row.sizeBreakdown)}</td><td><button class="delete" type="button" data-id="${row.id}" aria-label="Delete QC result">×</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No QC results recorded yet.</td></tr>';renderChart()}
     $('saveBtn').addEventListener('click',saveManual);$('uploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',event=>{uploadFile(event.target.files[0]);event.target.value=''});$('cropType').addEventListener('change',()=>renderSizeBreakdown());$('chartCrop').addEventListener('change',renderChart);$('printQcBtn').addEventListener('click',()=>window.print());$('clearBtn').addEventListener('click',()=>{if(readResults().length&&confirm('Clear all QC results?')){writeResults([]);renderTable();setStatus('All QC records cleared','success')}});$('resultsBody').addEventListener('click',event=>{const button=event.target.closest('.delete');if(!button)return;writeResults(readResults().filter(row=>row.id!==button.dataset.id));renderTable()});$('sampleDate').value=new Date().toISOString().slice(0,10);renderSizeBreakdown();renderTable();
