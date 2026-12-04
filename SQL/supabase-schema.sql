@@ -71,7 +71,7 @@ create table if not exists public.role_permissions (
 
 insert into public.roles (name, description) values
   ('manager', 'Full access to the application'),
-  ('normal_user', 'Can view the Operations Dashboard only'),
+  ('normal_user', 'Can view the Operations Dashboard and maintenance status'),
   ('maintenance_viewer', 'Can view the Operations Dashboard and Maintenance'),
   ('farmer', 'Can view and update Farmer planning'),
   ('carton_store_manager', 'Can view and update Packing Material and Fuel'),
@@ -100,6 +100,14 @@ insert into public.role_permissions (role_id, module_id, action)
 select r.id, 'dashboard', a.action
 from public.roles r
 cross join (values ('view'), ('write')) as a(action)
+where r.name = 'normal_user'
+on conflict do nothing;
+
+-- Dashboard users can read shared maintenance status and dashboard alerts,
+-- but cannot create or change maintenance records.
+insert into public.role_permissions (role_id, module_id, action)
+select r.id, 'maintenance', 'view'
+from public.roles r
 where r.name = 'normal_user'
 on conflict do nothing;
 

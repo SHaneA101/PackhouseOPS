@@ -184,11 +184,11 @@
         .select('line, equipment, component, status, fault, started_at, completed_at, updated_at')
         .order('updated_at', { ascending: false })
         .limit(100);
-      if (!error && Array.isArray(data)) {
-        remoteMaintenanceCache = data;
-      }
-    } catch (err) {
-      // Quiet fallback to local storage
+      if (error) throw error;
+      if (!Array.isArray(data)) throw new Error('Supabase returned invalid maintenance data.');
+      remoteMaintenanceCache = data;
+    } catch (error) {
+      console.warn('Could not load shared maintenance alerts; using browser data.', error);
     } finally {
       isFetchingRemote = false;
     }
