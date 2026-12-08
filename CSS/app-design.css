@@ -652,13 +652,28 @@ tbody tr:hover {
 }
 
 .chart,
-.chart-wrap {
+.chart-wrap,
+.chart-box,
+.chart-container {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chart canvas,
-.chart-wrap canvas {
+.chart-wrap canvas,
+.chart-box canvas,
+.chart-container canvas {
+  display: block;
   max-width: 100%;
+}
+
+.grid > *,
+.chart-grid > *,
+.charts-grid > *,
+.chart-card,
+.chart-container {
+  min-width: 0;
 }
 
 footer {

@@ -24,6 +24,9 @@
     .size-breakdown{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.size-breakdown h3{margin:0 0 10px;color:#fff;font-size:.86rem}.size-breakdown p{margin:0 0 10px;color:var(--muted);font-size:.76rem}.size-grid{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:8px}.size-header,.size-cell{color:#a9bbcf;font-size:.7rem;font-weight:700}.size-header{padding:5px 0;text-transform:uppercase;letter-spacing:.05em}.size-cell label{display:block;padding:9px 0;color:#fff}.size-cell input{width:100%;background:#0b131e;border:1px solid #29435d;border-radius:6px;color:var(--text);padding:9px;font:inherit}
     @media(max-width:900px){.size-grid{grid-template-columns:100px repeat(4,minmax(90px,1fr));min-width:560px}}
   </style>
+  <style>
+    .size-grid-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  </style>
   <link rel="stylesheet" href="../CSS/app-header.css">
   <link rel="stylesheet" href="../CSS/app-design.css">
   <script src="../JavaScript/app-design.js" defer></script>
@@ -127,7 +130,7 @@
       <div class="field"><label for="puc">PUC</label><input id="puc" type="text" placeholder="PUC reference"></div>
       <div class="field"><label for="sampleSize">Sample size</label><input id="sampleSize" type="number" min="1" step="1" placeholder="Optional"></div>
     </div>
-    <div class="size-breakdown"><h3>Internal test results per size</h3><p>Enter the Count, Brix, Pressure, and Color result for each size. The available sizes change with the selected crop category.</p><div class="size-grid" id="sizeBreakdownGrid"></div></div>
+    <div class="size-breakdown"><h3>Internal test results per size</h3><p>Enter the Count, Brix, Pressure, and Color result for each size. The available sizes change with the selected crop category.</p><div class="size-grid-scroll"><div class="size-grid" id="sizeBreakdownGrid"></div></div></div>
     <div class="actions"><button class="btn btn-primary" id="saveBtn" type="button">Save QC result</button><button class="btn" id="uploadBtn" type="button">Upload CSV / Excel</button><input id="fileInput" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden><button class="btn btn-danger" id="clearBtn" type="button">Clear all records</button></div>
     <div class="hint">Upload headers supported: date, crop, variety, lot, supplier, puc, brix, pressure, color, sampleSize, sizeCount. Size Count accepts values such as AA, A, 2A, or 48. Crop values can be Stone Fruit, Soft Citrus, or Hard Citrus.</div>
   </section>

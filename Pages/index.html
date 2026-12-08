@@ -53,6 +53,11 @@
     .line-current-metrics strong{display:block;margin-top:4px;color:#fff;font-size:.82rem;overflow-wrap:anywhere}
     @media(max-width:420px){.line-current-data{grid-template-columns:repeat(2,minmax(0,1fr))}.line-current-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:900px){.app>.content>header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:14px}.app>.content>header>.menu-button{grid-column:1;grid-row:1;align-self:start}.app>.content>header>.title{grid-column:2;grid-row:1;min-width:0}.app>.content>header>.title h1{font-size:clamp(1rem,4vw,1.3rem);line-height:1.25;overflow-wrap:anywhere}.app>.content>header>.controls{grid-column:1/-1;grid-row:2;width:100%;margin:0}}
+    .grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+    .grid>.card{min-width:0}
+    .chart{width:100%;min-width:0}
+    .meta{flex-wrap:wrap;gap:6px 14px}
+    @media(max-width:600px){.content{padding:14px}.grid{gap:14px}.chart{height:220px}.utilization-gauge{width:min(150px,100%)}.bin-entry>*{min-width:0}.today-total{flex:1 1 130px}.history-link{margin-left:0}}
   </style>
   <link rel="stylesheet" href="../CSS/app-design.css">
   <script src="../JavaScript/app-design.js" defer></script>
