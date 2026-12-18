@@ -492,6 +492,10 @@ create table if not exists public.maintenance_history (
   updated_at timestamptz not null default now()
 );
 
+create index if not exists maintenance_history_started_at_idx on public.maintenance_history (started_at desc);
+create index if not exists maintenance_history_equipment_started_at_idx on public.maintenance_history (equipment, started_at desc);
+create index if not exists maintenance_history_reported_by_idx on public.maintenance_history (reported_by);
+
 create table if not exists public.app_state (
   id uuid primary key default gen_random_uuid(),
   module_id text not null references public.modules(id) on delete cascade,
@@ -742,16 +746,24 @@ create policy staffing_wage_settings_manager_update on public.staffing_wage_sett
   for update to authenticated using (public.has_permission('staffing', 'delete'))
   with check (public.has_permission('staffing', 'delete'));
 
+grant select, insert, update, delete on public.maintenance_history to authenticated;
+
 drop policy if exists maintenance_history_read on public.maintenance_history;
 create policy maintenance_history_read on public.maintenance_history
-  for select to authenticated using (public.has_permission('maintenance', 'view'));
+  for select to authenticated using ((select public.has_permission('maintenance', 'view')));
 drop policy if exists maintenance_history_insert on public.maintenance_history;
 create policy maintenance_history_insert on public.maintenance_history
-  for insert to authenticated with check (public.has_permission('maintenance', 'write'));
+  for insert to authenticated with check ((select public.has_permission('maintenance', 'write')));
 drop policy if exists maintenance_history_update on public.maintenance_history;
 create policy maintenance_history_update on public.maintenance_history
-  for update to authenticated using (public.has_permission('maintenance', 'write'))
-  with check (public.has_permission('maintenance', 'write'));
+  for update to authenticated using ((select public.has_permission('maintenance', 'write')))
+  with check ((select public.has_permission('maintenance', 'write')));
+drop policy if exists maintenance_history_delete on public.maintenance_history;
+create policy maintenance_history_delete on public.maintenance_history
+  for delete to authenticated using (
+    (select public.has_role('manager'))
+    and (select public.has_permission('maintenance', 'delete'))
+  );
 
 drop policy if exists app_state_read on public.app_state;
 create policy app_state_read on public.app_state
@@ -819,6 +831,7 @@ begin
   selected_module := case
     when tg_table_name like 'fuel_%' then 'fuel'
     when tg_table_name like 'packing_material_%' or tg_table_name in ('packing_materials', 'refundable_waste') then 'packing_material'
+    when tg_table_name = 'maintenance_history' then 'maintenance'
     else null
   end;
 
@@ -845,6 +858,8 @@ drop trigger if exists sales_audit on public.packing_material_sales;
 create trigger sales_audit after insert or update or delete on public.packing_material_sales for each row execute procedure public.write_audit_log();
 drop trigger if exists fuel_audit on public.fuel_entries;
 create trigger fuel_audit after insert or update or delete on public.fuel_entries for each row execute procedure public.write_audit_log();
+drop trigger if exists maintenance_history_delete_audit on public.maintenance_history;
+create trigger maintenance_history_delete_audit after delete on public.maintenance_history for each row execute procedure public.write_audit_log();
 
 -- ============================================================
 -- First-time setup reminder
