@@ -161,6 +161,40 @@
   text-align: center !important;
 }
 
+.maintenance-history-action-col[hidden] {
+  display: none;
+}
+
+.maintenance-history-delete-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(239, 71, 111, .45);
+  border-radius: 6px;
+  background: transparent;
+  color: #ff8da0;
+  font-size: .72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.maintenance-history-delete-btn:hover:not(:disabled) {
+  background: rgba(239, 71, 111, .16);
+  border-color: #ef476f;
+  color: #fff;
+}
+
+.maintenance-history-delete-btn:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+@media print {
+  .maintenance-history-action-col {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
   .maintenance-history-heading {
     align-items: flex-start;
