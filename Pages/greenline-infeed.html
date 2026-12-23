@@ -9,6 +9,7 @@
 <script src="../JavaScript/supabase-auth.js"></script>
 <script src="../JavaScript/maintenance-sync.js"></script>
 <script src="../JavaScript/maintenance-history-table.js"></script>
+<script src="../JavaScript/maintenance-fullscreen.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -549,7 +550,13 @@
     <div class="legend-item"><div class="legend-swatch" style="background:#e2e8f0"></div> Tunnels / Elevator</div>
   </div>
 
-  <div class="canvas-wrap" id="canvas">
+  <section class="maintenance-board-frame" data-board-frame>
+    <div class="maintenance-board-toolbar">
+      <span class="maintenance-board-title">Greenline Infeed Layout</span>
+      <button class="maintenance-fullscreen-btn" type="button" data-fullscreen-toggle aria-pressed="false">⛶ View Full Screen</button>
+    </div>
+    <div class="maintenance-board-viewport" data-board-viewport>
+      <div class="canvas-wrap" id="canvas">
     <!-- Spreader -->
     <div class="comp c-blue" id="spreader" data-id="spreader">SPREADER</div>
 
@@ -610,7 +617,9 @@
 
     <!-- Green marker -->
     <div class="comp" id="green-marker" data-id="green-marker" title="Marker"></div>
-  </div>
+      </div>
+    </div>
+  </section>
 
   <p class="hint">Click any component to view its maintenance status</p>
 

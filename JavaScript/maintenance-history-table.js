@@ -170,7 +170,7 @@
 
   const initialize = () => {
     if (document.querySelector('[data-maintenance-history-table]')) return;
-    const anchor = document.querySelector('.layout-wrapper, .board-wrap');
+    const anchor = document.querySelector('[data-board-frame], .layout-wrapper, .board-wrap, .canvas-wrap');
     if (!anchor) return;
 
     const panel = document.createElement('section');
