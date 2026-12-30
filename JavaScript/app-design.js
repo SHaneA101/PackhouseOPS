@@ -1,6 +1,9 @@
 (() => {
   const root = document.documentElement
+  root.dataset.screen = location.pathname.split('/').pop().replace('.html', '') || 'index'
   const iconPaths = {
+    settings: '<circle cx="7" cy="7" r="3"/><circle cx="16" cy="17" r="3"/><path d="M2 7h2m6 0h12M2 17h11m6 0h3"/>',
+    scan: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M2 12h20"/><circle cx="12" cy="12" r="4"/>',
     dashboard: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>',
     quality: '<path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>',
     instruction: '<path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h6M9 17h6"/>',
@@ -52,6 +55,9 @@
   function iconFor(element) {
     const href = element.getAttribute('href') || element.dataset.href || ''
     const label = element.textContent.toLowerCase()
+    if (href.includes('system') || label.includes('settings')) return 'settings'
+    if (href.includes('fruit-intelligence') || href.includes('orphea')) return 'scan'
+    if (href.includes('packers')) return 'people'
     if (href.includes('qc') || /\bquality\b|\bqc\b/.test(label)) return 'quality'
     if (href.includes('instruction') || label.includes('instruction')) return 'instruction'
     if (href.includes('packing-material') || href.includes('carton-waste') || label.includes('stock')) return 'package'
@@ -163,13 +169,13 @@
     button.addEventListener('click', () => {
       applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')
     })
-    const actions = header.querySelector('.top-actions')
+    const actions = header.querySelector('.top-actions, .header-actions')
     ;(actions || header).append(button)
   }
 
-  let savedTheme = 'dark'
+  let savedTheme = 'light'
   try {
-    savedTheme = localStorage.getItem('packhouseTheme') || 'dark'
+    savedTheme = localStorage.getItem('packhouseTheme') || 'light'
   } catch (error) {
     console.warn('Unable to read the saved appearance preference:', error)
   }

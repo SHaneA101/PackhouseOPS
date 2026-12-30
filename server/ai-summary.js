@@ -99,6 +99,24 @@ export function allowSummaryRequest(request) {
   return true
 }
 
+export async function canViewProductivity(authorization) {
+  async function check(name, params) {
+    const response = await fetch(supabaseUrl + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: supabaseAnonKey, authorization, 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!response.ok) throw Error('Permission check failed')
+    return response.json()
+  }
+  const [dashboard, restricted] = await Promise.all([
+    check('has_permission', {required_module:'dashboard', required_action:'view'}),
+    check('has_role', {required_role:'maintenance_reports'}),
+  ])
+  return dashboard === true && restricted === false
+}
+
 export async function verifySummaryRequest(request) {
   const authorization = request.headers.authorization || ''
   const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1]

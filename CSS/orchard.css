@@ -1,0 +1,138 @@
+/* A single fixed layer keeps the orchard still behind scrolling content. */
+@media screen {
+  html {
+    isolation: isolate;
+    --orchard: url("../images/orchard.png");
+    --veil: rgb(246 250 242 / 59%);
+    --glass: rgb(255 255 255 / 80%);
+    --glass-edge: rgb(255 255 255 / 76%);
+  }
+  html[data-theme="dark"], html:has(#root > .app[data-theme="dark"]) {
+    --veil: rgb(5 24 21 / 66%);
+    --glass: rgb(15 39 33 / 84%);
+    --glass-edge: rgb(219 245 227 / 16%);
+  }
+  /* Packing instructions retain black lettering in both themes. */
+  html[data-screen="packing-instruction"] .page-shell { --glass: rgb(248 253 249 / 93%) }
+  html::before {
+    content: "";
+    position: fixed;
+    inset: -10px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(var(--veil),var(--veil)), var(--orchard) center 41% / cover no-repeat;
+    filter: blur(2px);
+  }
+  html:root body:not(.access-page),
+  html:root body :is(.app,.app-shell,.dashboard-container,.main-content,.app > .content,.page-shell),
+  html:root #root > .app[data-theme] { background: transparent !important }
+  html:root body :is(.app,.app-shell) > .sidebar {
+    background: rgb(10 54 43 / 94%) !important;
+  }
+  html:root body :is(.card,.chart-card,.panel,.stat-card,.content-box,.log-panel,.report-card,
+    .status-card,.table-section,.history-panel,.page-shell > .topbar,.app > .content > header,
+    .app-shell .main-content > .topbar,.dashboard-container .section,.page-shell > .page-header),
+  html:root body > :is(.top,.topbar,header:not(.bg-slate-900)),
+  html:root #root .app :is(header,.stats > div,.panel,.card) {
+    background-color: var(--glass);
+    border-color: var(--glass-edge);
+    box-shadow: 0 6px 22px rgb(9 39 29 / 7%), inset 0 1px var(--glass-edge);
+  }
+  html:root body :is(.app > .content > header,.page-shell > .topbar),
+  html:root body > :is(.top,.topbar,header:not(.bg-slate-900)) {
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  html:root body :is(.app > .content > header,.app-shell .topbar,.page-shell > .topbar,.page-shell > .page-header),
+  html:root body > :is(.top,.topbar) { backdrop-filter: blur(16px) }
+  html:root :is(.app,.app-shell) .line-current { background-color: var(--glass) }
+  html:has(.access-page)::before { filter: blur(2px); --veil: rgb(10 40 29 / 14%) }
+  html:root body.access-page {
+    background: transparent;
+    grid-template-columns: minmax(520px, 46%) 1fr;
+    padding: clamp(18px,4vw,70px);
+  }
+  .access-page .access-art { order: 1; background: none; margin: 0 }
+  .access-page .auth-shell {
+    background: rgb(254 255 249 / 91%);
+    backdrop-filter: blur(20px);
+    border: 1px solid #ffffffbd;
+    border-radius: 26px;
+    box-shadow: 0 24px 64px #06251b38;
+    width: min(100%, 524px);
+    padding: clamp(28px, 3.6vw, 54px);
+  }
+  .access-page .access-form { margin-top: clamp(26px,5vh,55px) }
+  @media (max-width: 780px) {
+    html:root body.access-page { display: block; padding: 16px }
+    .access-page .access-art { height: 15svh }
+    .access-page .auth-shell { padding: 24px 20px }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    html:root::before { display: none }
+    html:root body { --glass: var(--surface, white) }
+    .access-page .auth-shell { background: #fff }
+  }
+}
+
+/* Keep the report and its controls legible against the orchard in either theme. */
+#productionReportApp {
+  color-scheme: light;
+  --ink: #000;
+  --muted-ink: #000;
+  --surface: #fff;
+  --surface-muted: #e5efe8;
+  --line: #cad8d0;
+  --panel-line: var(--line);
+  --brand-soft: #dff3df;
+  --glass: rgb(251 255 250 / 90%);
+  --glass-edge: rgb(255 255 255 / 78%);
+}
+#productionReportApp,
+#productionReportApp * { color: #000 !important }
+#productionReportApp .report-paper { background: #fff }
+@media screen {
+  #productionReportApp :is(.status-card,.history-panel,.table-section,.topbar) {
+    background: var(--glass);
+    border-color: var(--glass-edge);
+  }
+  #productionReportApp :is(.history-table,.table-section) th { background: var(--surface-muted) }
+  #productionReportApp :is(.open-report-label,.badge,.open-button,.status-pill) {
+    background: var(--brand-soft);
+    border: 1px solid var(--line);
+  }
+  #productionReportApp .status-pill.historical { background: #ffedc7 }
+  #productionReportApp .back-link { background: #fff; border-color: var(--line) }
+  #productionReportApp .print-button { background: #c8ef81; border-color: #99c654 }
+  #productionReportApp :is(.print-button,.open-button):hover { background: #b1e55b }
+  body[data-line] .topbar { flex-wrap: wrap; gap: 10px }
+  body[data-line] .topbar > div { flex-wrap: wrap }
+  body[data-line] .report-frame:not(.full-view) {
+    background: var(--glass);
+    border-color: var(--glass-edge);
+  }
+  body[data-line] .full-view {
+    background: linear-gradient(var(--veil),var(--veil)), var(--orchard) center 41% / cover no-repeat;
+  }
+  body[data-line] .full-view .report-view-toolbar {
+    color: var(--ink);
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #productionReportApp { --glass: #fff }
+    body[data-line] .full-view { background: var(--page-bg) }
+  }
+}
+@media print {
+  html:has(body[data-line]), body[data-line] { background: white; color: black; color-scheme: light }
+  body[data-line] .full-view { position: static; overflow: visible; height: auto; padding: 0; background: white }
+  body[data-line] .report-view-toolbar { display: none !important }
+  body[data-line] .report-paper .bar { print-color-adjust: exact }
+}
+
+@media screen and (max-width: 980px) {
+  body[data-line] :is(.report-table-block,.report-header > div,.chart-container,.status-card) { min-width: 0; overflow-wrap: anywhere }
+  body[data-line] :is(.report-table-scroll,.size-chart-block) { max-width: 100%; overflow-x: auto }
+  body[data-line] .brand-block { max-width: 100%; font-size: clamp(1.4rem, 7vw, 2.3rem) }
+}

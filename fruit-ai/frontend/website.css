@@ -1,0 +1,19 @@
+.web-learn{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px;align-items:start}
+.web-stack{display:grid;gap:16px;min-width:0}
+.web-learn .panel{margin:0;min-width:0;overflow-wrap:anywhere}
+.web-learn h3,.web-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.web-learn h3 svg,.web-learn a{color:var(--green)}
+.web-learn p,.web-learn small{display:block;line-height:1.55;color:var(--muted);margin:10px 0;font-size:13px}
+.web-learn label{display:block;font-size:13px;color:var(--text);margin:16px 0 12px}
+.web-learn input,.web-learn textarea,.web-learn select{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:11px 12px;margin-top:7px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;font:inherit;line-height:1.55}
+.web-learn textarea{resize:vertical}
+.web-learn button:disabled{opacity:.55;cursor:default}
+.web-learn .web-row button,.web-learn form button{font-size:13px}
+.web-learn article{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.web-photo{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:8px;background:var(--bg);margin-bottom:14px}
+.web-status{color:var(--green);font-size:14px;padding:12px;background:var(--bg);border-radius:8px;margin-top:14px}
+.web-status.failed{background:#fff0df;color:#7b3500}
+@media(max-width:1050px){.web-learn{grid-template-columns:minmax(0,1fr)}}
+
+
+.web-learn .web-example{display:block;background:none;color:var(--green);padding:0;border:0;font-size:13px;text-decoration:underline;margin-top:14px;cursor:pointer}

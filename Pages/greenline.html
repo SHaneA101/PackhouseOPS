@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="af">
 <head>
+  <script src="../JavaScript/app-loading.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packhouse Operations - Greenline Reports</title>
@@ -26,7 +27,7 @@
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
 
     .page-shell { max-width: 1200px; margin: 0 auto; }
-    
+
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px;
@@ -34,7 +35,7 @@
     .back-link { color: var(--cyan); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
     .back-link:hover { text-decoration: underline; }
     .line-title { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
-    
+
     .print-button {
       background: #075985; border: 1px solid var(--blue); border-radius: 6px;
       color: #fff; padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
@@ -49,7 +50,7 @@
     .status-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
     .status-card span { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .status-card strong { display: block; margin-top: 4px; font-size: 1.2rem; color: #fff; }
-    
+
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px; background: rgba(34,197,94,0.1);
       color: var(--success); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-top: 4px;
@@ -66,13 +67,15 @@
       border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 20px;
     }
     .brand-block { font-size: 2rem; font-weight: 900; letter-spacing: 2px; color: #0f172a; }
-    
+
     .report-meta, .grower-meta { font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
     .report-meta div, .grower-meta div { display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 2px; }
     .report-meta span, .grower-meta span { color: #64748b; font-weight: 500; }
-    
+
     .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0; }
     .chart-container { position: relative; height: 300px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; min-height: 260px; }
+    .charts-grid .chart-container { display: flex; flex-direction: column; }
+    .chart-plot { position: relative; flex: 1; min-height: 0; }
     .size-chart { grid-column: 1 / -1; }
     .chart-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 10px; text-align: center; }
 
@@ -83,7 +86,7 @@
     .report-view-frame.full-view .report-view-toolbar { position: sticky; z-index: 1; top: -10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1200px; margin: -10px auto 10px; padding: 10px 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
     .report-view-frame.full-view .report-paper { max-width: 1200px; margin: 0 auto; }
     body.report-full-view-open { overflow: hidden; }
-    
+
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
@@ -104,6 +107,10 @@
     }
   </style>
   <link rel="stylesheet" href="../CSS/app-header.css">
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="../CSS/workspace.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <link rel="stylesheet" href="../CSS/orchard.css">
 </head>
 <body data-line="greenline">
 
@@ -183,12 +190,12 @@
       const app = document.getElementById('productionReportApp');
       const report = activeReport;
       const history = report.history || [];
-      
+
       const selectedRun = history.find(run => run.runId === selectedRunId);
       const current = selectedRun
         ? (selectedRunDetails || { ...(report.current || {}), runId: selectedRun.runId, lot: 'N/A', grower: selectedRun.grower, puc: selectedRun.puc, variety: selectedRun.variety, orchard: selectedRun.orchard, totalBins: selectedRun.bins, totalWeight: selectedRun.weight, sizingDate: selectedRun.date, startSizing: selectedRun.date && selectedRun.start ? `${selectedRun.date}T${selectedRun.start}` : null, endSizing: selectedRun.date && selectedRun.end ? `${selectedRun.date}T${selectedRun.end}` : null })
         : (report.current || {});
-      
+
       const isHistorical = Boolean(selectedRun);
       const statusText = isHistorical ? selectedRun.status : report.status;
       app.innerHTML = `
@@ -247,15 +254,15 @@
           <div class="charts-grid">
             <div class="chart-container">
               <div class="chart-title">Quality Distribution (%)</div>
-              <canvas id="qualityChart"></canvas>
+              <div class="chart-plot"><canvas id="qualityChart"></canvas></div>
             </div>
             <div class="chart-container">
               <div class="chart-title">Colour Distribution (%)</div>
-              <canvas id="colourChart"></canvas>
+              <div class="chart-plot"><canvas id="colourChart"></canvas></div>
             </div>
             <div class="chart-container size-chart">
               <div class="chart-title">% Weight/ Size</div>
-              <canvas id="sizeChart"></canvas>
+              <div class="chart-plot"><canvas id="sizeChart"></canvas></div>
             </div>
           </div>
         </div>
@@ -301,6 +308,9 @@
     if (colChartInstance) colChartInstance.destroy();
     if (sizeChartInstance) sizeChartInstance.destroy();
     if (typeof Chart === 'undefined') return;
+    // Chart text is drawn on a white sheet even when the app is dark.
+    const chartText = '#000';
+    const plugins = { legend: { labels: { color: chartText } } };
     const quality = currentData.quality || [];
     const colour = currentData.colour || [];
     const size = currentData.size || [];
@@ -314,7 +324,7 @@
     backgroundColor: ['#22c55e', '#f59e0b', '#ef4444']
     }]
     },
-    options: { responsive: true, maintainAspectRatio: false }
+    options: { responsive: true, maintainAspectRatio: false, plugins }
     });
     const cCtx = document.getElementById('colourChart').getContext('2d');
     colChartInstance = new Chart(cCtx, {
@@ -327,7 +337,10 @@
     backgroundColor: '#0088ff'
     }]
     },
-    options: { responsive: true, maintainAspectRatio: false }
+    options: {
+      responsive: true, maintainAspectRatio: false, plugins,
+      scales: { x: { ticks: { color: chartText } }, y: { ticks: { color: chartText } } }
+    }
     });
     const sizeCtx = document.getElementById('sizeChart').getContext('2d');
     sizeChartInstance = new Chart(sizeCtx, {
@@ -343,12 +356,13 @@
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      plugins,
       scales: {
-        x: { title: { display: true, text: 'Calibres' } },
+        x: { ticks: { color: chartText }, title: { display: true, color: chartText, text: 'Calibres' } },
         y: {
           beginAtZero: true,
-          title: { display: true, text: '% Weight' },
-          ticks: { callback: value => `${value}%` }
+          title: { display: true, color: chartText, text: '% Weight' },
+          ticks: { color: chartText, callback: value => `${value}%` }
         }
       }
     }

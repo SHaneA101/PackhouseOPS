@@ -1,4 +1,7 @@
 import http from 'node:http'
+import { currentGuide } from './train-guide.js'
+import { handleProductivity } from './productivity.js'
+import { handleFruit } from './fruit-ai.js'
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,10 +12,15 @@ import { getPaltrackConfig } from './paltrack.config.js'
 import { handleProductionRequest } from './production-report.js'
 import {
   allowSummaryRequest,
+  canViewProductivity,
   generatePerformanceSummary,
   reserveProductionSession,
   verifySummaryRequest,
 } from './ai-summary.js'
+import {
+  allowQcExtractRequest,
+  extractQcSheetFromImage,
+} from './qc-image-extract.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const port = Number(process.env.PORT ?? 3000)
@@ -133,7 +141,7 @@ function corsHeaders(origin = '') {
 
   return {
     'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -149,9 +157,16 @@ function json(response, status, body) {
   response.end(JSON.stringify(body))
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = 12 * 1024 * 1024) {
   let body = ''
-  for await (const chunk of request) body += chunk
+  let bytes = 0
+  for await (const chunk of request) {
+    bytes += chunk.length
+    if (bytes > maxBytes) {
+      throw Object.assign(new Error('Request body exceeds maximum allowed size.'), { status: 413 })
+    }
+    body += chunk
+  }
   try {
     return JSON.parse(body)
   } catch {
@@ -773,6 +788,23 @@ async function requestHandler(request, response) {
     return
   }
 
+  if (url.pathname === '/assets/packhouse-guide.json' && request.method === 'GET') {
+    try {
+      return json(response, 200, currentGuide())
+    } catch (error) {
+      console.error('Guide refresh failed', error.message)
+      // Fall through to the last packaged guide while files are being updated.
+    }
+  }
+
+  if (url.pathname === '/api/packer-dashboard/productivity' && request.method === 'GET') {
+    return handleProductivity(request, response, json, packerPerformance, canViewProductivity)
+  }
+
+  if (url.pathname.startsWith('/api/fruit-ai/')) {
+    return handleFruit(request, response, url, json, corsHeaders(request.headers.origin))
+  }
+
   if (url.pathname === '/health' && request.method === 'GET') {
     return json(response, 200, {
       ok: true,
@@ -1065,6 +1097,32 @@ async function requestHandler(request, response) {
     return
   }
 
+  if (url.pathname === '/api/qc/extract-image' && request.method === 'POST') {
+    if (!allowQcExtractRequest(request)) {
+      return json(response, 429, { error: 'Too many QC image requests. Please wait a minute and try again.' })
+    }
+    let authenticated
+    try {
+      authenticated = await verifySummaryRequest(request)
+    } catch (error) {
+      console.error('QC image extraction session verification failed:', error)
+      return json(response, 503, { error: 'Could not verify your sign-in. Please try again.' })
+    }
+    if (!authenticated) {
+      return json(response, 401, { error: 'Sign in to extract QC sheet images.' })
+    }
+    try {
+      const body = await readJson(request, 12 * 1024 * 1024)
+      const result = await extractQcSheetFromImage(body?.imageDataUrl, body?.fileName)
+      return json(response, 200, result)
+    } catch (error) {
+      console.error('QC image extraction failed:', error)
+      return json(response, error.status ?? 502, {
+        error: error.message ?? 'Could not extract QC report data from the uploaded image.',
+      })
+    }
+  }
+
   if (url.pathname === '/api/utilization') {
     try {
       return json(response, 200, { lines: await utilization(), fetchedAt: new Date().toISOString() })
@@ -1090,6 +1148,8 @@ async function requestHandler(request, response) {
 
   const requested = url.pathname === '/' ? '/Pages/index.html' : url.pathname
   const filePath = normalize(join(root, requested))
+  if (/(^|[\\/])\.env(?:[.:]|$)/i.test(filePath)) return json(response, 404, { error: 'Not found' })
+  if (/(^|[\\/])fruit-ai[\\/](backend|frontend)[\\/]/i.test(filePath)) return json(response, 404, { error: 'Not found' })
   if (!filePath.startsWith(root)) return json(response, 403, { error: 'Forbidden' })
   try {
     let content = await readFile(filePath)
@@ -1104,7 +1164,7 @@ async function requestHandler(request, response) {
         html.includes('/CSS/app-design.css') ? '' : '<link rel="stylesheet" href="/CSS/app-design.css">',
         html.includes('/JavaScript/app-design.js') ? '' : '<script src="/JavaScript/app-design.js" defer></script>',
       ].filter(Boolean).join('\n')
-      if (designAssets) html = html.replace(/<\/head>/i, `${designAssets}\n</head>`)
+      if (designAssets && !filePath.endsWith("fruit-intelligence.html")) html = html.replace(/<\/head>/i, `${designAssets}\n</head>`)
       if (!isAuthPage) {
         html = html.replace(/<head(\s[^>]*)?>/i, '$&\n<script src="/JavaScript/app-access.js"></script>')
       }

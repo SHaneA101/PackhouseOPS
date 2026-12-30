@@ -1,0 +1,12 @@
+.protocol{display:grid;gap:16px;font-size:13px}
+.protocol a{color:var(--green);text-underline-offset:3px}
+.protocol-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin:12px 0}
+.protocol-fields>div{background:var(--panel2);padding:14px;border-radius:10px}
+.protocol-fields strong[data-attention=true]{color:#ff995f}
+.protocol .protocol-special{display:flex;gap:9px;align-items:center}
+.protocol .protocol-special input{width:auto;margin:0;accent-color:var(--green)}
+.protocol-step{display:grid;grid-template-columns:minmax(0,1fr) 135px;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.protocol-step p{margin:6px 0 0}
+.protocol textarea{display:block;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;width:100%;margin:8px 0;padding:10px;font:inherit}
+.protocol-hint summary{cursor:pointer;color:var(--green)}
+@media(max-width:620px){.protocol-step{grid-template-columns:1fr;gap:6px}}

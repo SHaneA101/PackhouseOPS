@@ -1,0 +1,178 @@
+/* The workspace rail stays evergreen in both appearances. */
+@media screen {
+  :root[data-theme] body, :root[data-theme] :is(button, input, select, textarea) {
+    font-family: "DM Sans", "Segoe UI", sans-serif;
+  }
+  :root[data-theme] body:not(.access-page) { background-color: var(--page-bg); color: var(--ink) }
+  :root[data-theme] body .sidebar {
+    background: #103c31 !important;
+    border-right-color: #244e40 !important;
+    color: #f6fff8;
+    scrollbar-color: #40705e transparent;
+  }
+  .sidebar .brand {
+    display: grid !important;
+    grid-template-columns: 38px minmax(0,1fr);
+    column-gap: 10px;
+    align-items: center;
+    text-align: left;
+    padding: 0 4px 20px !important;
+    border-color: #ffffff24 !important;
+  }
+  .sidebar .brand::before {
+    content: "";
+    width: 38px;
+    height: 38px;
+    grid-row: 1 / 3;
+    background: url("../images/packhouse-mark.svg") center / contain no-repeat;
+  }
+  .sidebar .brand .brand-mark, .sidebar .nav a > span:not(.app-nav-icon) { display: none !important }
+  .sidebar .brand strong { color: #fff !important; font-size: 14px !important; letter-spacing: .01em !important; white-space: nowrap }
+  .sidebar .brand :is(span,small) { color: #b0cdc0 !important; font-size: 10px; letter-spacing: .06em }
+  .sidebar :is(.sidebar-label,.nav-title) { color: #a3c6b7 !important; font-size: 10px; letter-spacing: .14em }
+  :root[data-theme] .sidebar :is(.nav a,.nav-link,.nav-dropdown-toggle,.line-button,.nav-sub-link) {
+    color: #deeee6 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    border-radius: 10px;
+    font-weight: 520;
+    gap: 10px;
+    transition: background-color .15s ease;
+  }
+  :root[data-theme] .sidebar :is(.nav a,.nav-link,.nav-dropdown-toggle,.line-button,.nav-sub-link):hover {
+    background: #235443 !important;
+    color: white !important;
+  }
+  :root[data-theme] .sidebar :is(.nav a,.nav-link,.nav-dropdown-toggle,.line-button,.nav-sub-link):is(.active,[aria-current=page]) {
+    color: #103c31 !important;
+    background: #c8ef81 !important;
+    font-weight: 700;
+  }
+  .sidebar :is(.nav a,.nav-link,.nav-dropdown-toggle,.line-button,.nav-sub-link) span { color: inherit !important }
+  .sidebar .app-nav-icon { background: transparent !important; flex-shrink: 0 }
+  .sidebar .app-nav-icon svg { width: 18px; height: 18px; stroke-width: 1.75 }
+  .sidebar .nav-submenu { border-color: #ffffff36; background: transparent }
+  :root[data-theme] :is(.title,.page-header,.topbar,body > .top,body > header) h1 {
+    color: var(--ink);
+    font-weight: 720;
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
+    letter-spacing: -.045em;
+    text-transform: none;
+    line-height: 1.18;
+  }
+  :root[data-theme] :is(.title,.page-header,.topbar) p { color: var(--muted-ink) }
+  :root[data-theme] :is(.app,.app-shell) :is(.card,.panel,.chart-card,.line-current,.stat-card) {
+    border-color: var(--line);
+    border-radius: 16px;
+    box-shadow: 0 2px 4px #0a342606, 0 8px 22px #0a342605;
+  }
+  :root[data-theme] :is(.card,.panel,.chart-card) h2 { letter-spacing: -.02em }
+  :is(.line-current,.metric,.stat,table) { font-variant-numeric: tabular-nums }
+  :root[data-theme] .line-current-heading h3 { display: flex; align-items: center; gap: 8px; font-size: 17px; color: var(--ink) }
+  .line-current-heading h3::before { content: ""; width: 5px; height: 19px; background: #28ae74; border-radius: 4px }
+  .line-current:nth-child(2) h3::before { background: #409be7 }
+  .line-current:nth-child(3) h3::before { background: #777cef }
+  :root[data-theme] .line-current-data > div { background: var(--surface-muted); border: none; border-radius: 9px; padding: 10px }
+  :root[data-theme] :is(.line-current-data,.line-current-metrics) span { color: var(--muted-ink); font-size: 11px; font-weight: 560 }
+  :root[data-theme] :is(.line-current-data,.line-current-metrics) strong { color: var(--ink); font-size: 15px }
+  :root[data-theme] :is(.save-button,.print-button,.stock-on-hand-button,.controls .primary,.btn-primary) {
+    background: var(--brand); border-color: var(--brand); color: var(--surface); border-radius: 10px;
+  }
+  :root[data-theme] :is(.save-button,.print-button,.stock-on-hand-button,.controls .primary,.btn-primary):hover { background: var(--brand-strong) }
+  :root[data-theme] :is(.theme-toggle,.app-theme-toggle) { color: var(--ink); background: var(--surface); border-color: var(--line); border-radius: 10px }
+  :root[data-theme] .logout-button { background: var(--surface); color: var(--danger); border-color: var(--line) }
+  :root[data-theme] :is(.connection-badge,#status.status) { font-size: 10px; padding: 6px 10px; letter-spacing: .06em }
+  :root:is([data-screen=terms],[data-screen=privacy]) .page {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 18px; padding: clamp(20px,5vw,56px);
+  }
+  :root:is([data-screen=terms],[data-screen=privacy]) .page :is(h1,h2,h3) { color: var(--ink); letter-spacing: -.035em }
+  :root:is([data-screen=terms],[data-screen=privacy]) .page :is(a,.brand) { color: var(--brand) }
+}
+
+@media screen {
+  :root[data-theme] .app :is(.workspace,.dashboard) > .card { min-width: 0 }
+  .app .table-wrap { max-width: 100%; overflow-x: auto }
+  .app-shell .sidebar .user-card :is(b,small) { color: #def1e9 !important }
+  .app-shell .sidebar .season-card b { color: var(--ink) !important }
+  .app-shell .main-content .topbar .back { border: 1px solid var(--line) !important; background: var(--surface); border-radius: 9px; color: var(--brand) }
+  :root[data-theme] :is(.dashboard-container,.app) :is(.section-title,.panel-title h3,.page-heading h2,.section h2,.summary-value,.stat-value,.log-panel h2) {
+    color: var(--ink); border-color: var(--line);
+  }
+  :root[data-theme] :is(.app,.dashboard-container) :is(.summary-note,.trend,.footer-note,.fault-meta,.field label,.card label) { color: var(--muted-ink) }
+  :root[data-theme] :is(.app,.dashboard-container) :is(.filter,.btn-chip,.btn-show-all,.btn-camera,.production-usage-refresh,.btn-secondary) {
+    color: var(--ink); background: var(--surface); border-color: var(--line);
+  }
+  :root[data-theme] :is(.app,.dashboard-container,.top) :is(.filter.active,.button.primary,.button-primary,button.primary,.btn-submit,.btn-add,.tab-btn.active,.today-button) {
+    background: var(--brand); color: var(--surface); border-color: var(--brand);
+  }
+  :root[data-theme] .app-shell .button.primary { background: var(--brand) !important; color: var(--surface) !important }
+  :root[data-theme] .sidebar :is(.menu-item,.sidebar-foot,.sidebar-search-hint,.category-link,.user-chip) { color: #deeee6; background: transparent }
+  :root[data-theme] .sidebar :is(.menu-item,.category-link):is(.active,:hover) { background: #c8ef81; color: #103c31 }
+  .sidebar .menu-item .icon { display: none }
+  :root[data-screen=degreening] .navbar { background: #103c31; border-color: #ffffff24 }
+  :root[data-screen=degreening] .navbar .logo-img { border-radius: 10px }
+  :root[data-screen=degreening] :is(.section,.log-panel,.modal-box) { background: var(--surface); border-color: var(--line); color: var(--ink); border-radius: 14px }
+  :root[data-screen=degreening] .dashboard-container :is(td,th) { color: var(--ink); background: var(--surface-raised); border-color: var(--line) }
+  :root[data-screen=packing-instruction] .page-header .app-theme-toggle { background: white; color: black }
+  :root[data-screen=packing-instruction] .page-header { border-bottom-color: #74ad8b }
+  :root[data-screen=packing-instruction] .page-shell :is(.btn-primary,.btn-add) { background: #c8ef81 !important; border-color: #a5d461 !important; border-radius: 10px }
+  :root[data-screen=greenline-infeed] :is(.app-back,.finger-label) { background: var(--surface); color: var(--ink) }
+  :root[data-screen=history] .summary-value.blue { color: var(--brand) }
+  :root[data-screen=history] .summary-value.green { color: var(--success) }
+  :root[data-screen=history] .summary-value.orange { color: var(--warning) }
+  :root[data-theme=light] .app .content :is(h2,h3,.card strong,.card label) { color: var(--ink) }
+  :root[data-theme=light] .app .content :is(.fault-meta,.footer-note) span { color: var(--muted-ink) }
+}
+@media screen and (max-width: 700px) {
+  .app-shell .main-content > .topbar { max-width: 100vw; box-sizing: border-box; flex-wrap: wrap }
+  .app .live-heading { flex-direction: column; align-items: flex-start; gap: 6px }
+  .app .live-heading h2 { font-size: 21px }
+  .app .line-current-data > div { min-width: 0 }
+}
+
+@media screen {
+  :root[data-theme] .top-actions .user-chip,
+  :root[data-theme] .app :is(.stat-card strong,.production-usage-filters label,.form-group label,.drop-zone strong,.drop-zone span),
+  :root[data-theme] .app-shell .breadcrumb b,
+  :root[data-screen=degreening] #last-refresh { color: var(--ink) !important }
+  :root[data-theme] :is(.summary-card,.production-usage-metric,.report-card,.thread-panel,.chat-compose,.thread-header,.chat-header,.thread-item,.chat-message,.drop-zone) {
+    background: var(--surface-raised); color: var(--ink); border-color: var(--line);
+  }
+  :root[data-screen=reports] :is(.chat-messages,.thread-item.active,.chat-message.me) { background: var(--surface-muted); color: var(--ink) }
+  :root[data-screen=reports] :is(.chat-message .text,.thread-item strong,.chat-header h3) { color: var(--ink) }
+  :root[data-screen=history] :is(.today-button,.control-button),
+  :root:is([data-screen=line-checks],[data-screen=line-faults]) .content :is(.tab-btn,.checklist-row,.btn:not(.btn-primary,.btn-danger)) {
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 10px;
+  }
+  :root[data-screen=line-checks] .content .tab-btn {
+    display: inline-flex; padding: .55rem 1.1rem; text-decoration: none; font-size: .85rem; font-weight: 650;
+  }
+  :root[data-screen=line-checks] .content .checklist-text { color: var(--ink) }
+  :root[data-screen=line-checks] .content .checklist-row:is(:hover,:has(input:checked)),
+  :root[data-screen=line-checks] .content a.tab-btn[href="line-checks.html"],
+  :root[data-screen=line-faults] .content .tab-btn.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand) }
+  :root[data-screen=line-faults] .content :is(h2,h2 span) { color: var(--ink) !important }
+  :root:is([data-screen=line-faults],[data-screen=line-checks],[data-screen=history],[data-screen=reports]) :is(input:not([type=checkbox]),textarea,select) {
+    background: var(--surface); color: var(--ink); border-color: var(--line);
+  }
+  :root[data-screen=file] header { background: #103c31; color: #fff }
+  :root[data-screen=file][data-theme] body > header h1 { color: #fff }
+  :root[data-screen=file] .active-tab { background: #106349 }
+  :root[data-screen=file] .bg-white { background: var(--surface); color: var(--ink) }
+}
+
+@media screen {
+  :root[data-theme] .maintenance-all-clear {
+    background: var(--brand-soft); border-color: var(--line); color: var(--brand-strong);
+    border-radius: 12px; gap: 12px; flex-wrap: wrap;
+  }
+  :root[data-theme] .maintenance-all-clear :is(a,strong),
+  :root[data-theme] #staffingSummaryCard .history-link { color: var(--brand-strong); font-weight: 650 }
+  #staffingSummaryCard .live-heading h2 { color: var(--ink) !important }
+  #staffingSummaryCard .live-summary small { color: var(--muted-ink) }
+  #staffingSummaryCard .meta { gap: 12px; flex-wrap: wrap }
+}
+@media screen and (max-width: 520px) {
+  #staffingSummaryCard .live-summary { grid-template-columns: minmax(0,1fr) !important }
+}

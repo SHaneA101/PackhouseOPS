@@ -30,7 +30,7 @@ window.PACKHOUSE_API_BASE_URL = window.PACKHOUSE_API_BASE_URL || (
   let apiBase = ''
   if (baseValue) {
     try {
-      const parsed = new URL(baseValue, window.location.origin)
+      const parsed = new URL(baseValue, isLocalFileFrontend ? localFileApiBaseUrl : window.location.origin)
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
         apiBase = parsed.toString().replace(/\/$/, '')
       }
@@ -44,7 +44,7 @@ window.PACKHOUSE_API_BASE_URL = window.PACKHOUSE_API_BASE_URL || (
   if (!apiBase || typeof window.fetch !== 'function') return
 
   const rewriteUrl = value => {
-    const url = new URL(String(value), window.location.origin)
+    const url = new URL(String(value), isLocalFileFrontend ? localFileApiBaseUrl : window.location.origin)
     if (!url.pathname.startsWith('/api/')) return value
     return `${apiBase}${url.pathname}${url.search}${url.hash}`
   }

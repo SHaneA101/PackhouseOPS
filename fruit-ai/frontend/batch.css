@@ -1,0 +1,34 @@
+.batch{font-size:12px;line-height:1.5}
+.batch h3,.batch .panel h3{margin:0 0 5px;font-size:15px}
+.batch p{margin:5px 0 12px;font-size:12px;color:var(--muted)}
+.batch .batch-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.batch-tools>:first-child:not(button){margin-right:auto}
+.batch-settings{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:center}
+.batch-settings label:not(.threshold){display:inline-block;margin-right:10px}
+.batch .panel label select{margin:4px 0}
+.batch .panel label.threshold input{padding:0;margin:5px 0}
+.batch .batch-settings [aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.batch-metrics,.batch-facts,.batch-grades{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.batch-metrics>div,.batch-facts>div,.batch-grades span{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:15px}
+.batch-metrics small,.batch-metrics span,.batch td small,.batch-tools small{color:var(--muted);font-size:11px;display:block}
+.batch-metrics b{display:block;font:800 24px Manrope;margin:4px 0}
+.batch-facts{grid-template-columns:repeat(3,1fr)}
+.batch-facts>div,.batch-grades span{background:var(--panel2);padding:10px}
+.batch-facts b{display:block;font-size:15px}
+.batch-grades{grid-template-columns:repeat(5,1fr);margin-top:10px}
+.batch-alert{padding:8px 12px;border-left:3px solid #ffae62;background:var(--panel2);margin-bottom:12px}
+.batch summary{cursor:pointer;color:var(--green)}
+.batch table{width:100%;border-collapse:collapse;text-align:left;font-size:11px}
+.batch td,.batch th{padding:10px 6px;border-bottom:1px solid var(--line)}
+.batch th{color:var(--muted)}
+.batch-table,.batch details{overflow:auto}
+.batch-table table{min-width:730px}
+.batch-link{background:none;display:flex;align-items:center;gap:9px;text-align:left;color:var(--green);cursor:pointer;border:0;padding:2px}
+.batch-link img{width:96px;height:34px;object-fit:contain;background:#030911;border-radius:4px}
+.batch-link small{overflow-wrap:anywhere;max-width:180px}
+.batch progress{accent-color:var(--green)}
+.batch-tools input{max-width:160px}
+@media(max-width:1050px){.batch-metrics{grid-template-columns:1fr 1fr}.batch-settings,.batch-facts{grid-template-columns:1fr}.batch-grades{grid-template-columns:1fr 1fr}}
+
+
+.grade-tabs button[aria-pressed=true]{color:var(--green);background:var(--panel2);border-color:var(--line)}

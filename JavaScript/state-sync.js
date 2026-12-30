@@ -17,6 +17,13 @@
   }));
   const signature = value => JSON.stringify(value ?? null);
 
+  const refresh = () => {
+    if (config.module === 'qc') {
+      window.renderTable?.();
+      document.getElementById('chartGroup')?.dispatchEvent(new Event('change'));
+    } else if (AUTO_REFRESH_ENABLED) location.reload();
+  };
+
   const syncState = async () => {
     const supabase = await window.packhouseSupabaseReady;
     const { data: { user } } = await supabase.auth.getUser();
@@ -33,7 +40,7 @@
       if (remoteRows?.length) {
         config.keys.forEach(key => { if (remote[key] !== undefined) localStorage.setItem(key, JSON.stringify(remote[key])); });
         sessionStorage.setItem(snapshotKey, JSON.stringify(remote));
-        if (AUTO_REFRESH_ENABLED) location.reload();
+        refresh();
         return;
       }
       sessionStorage.setItem(snapshotKey, JSON.stringify(local));
@@ -45,10 +52,11 @@
     if (remoteChanged && !localChanged) {
       config.keys.forEach(key => { if (remote[key] !== undefined) localStorage.setItem(key, JSON.stringify(remote[key])); });
       sessionStorage.setItem(snapshotKey, JSON.stringify(remote));
-      if (AUTO_REFRESH_ENABLED) location.reload();
+      refresh();
       return;
     }
 
+    if (config.module === 'qc' && !localChanged && remoteRows?.length) return;
     const rows = config.keys.filter(key => local[key] !== null).map(key => ({
       module_id: config.module,
       state_key: key,
@@ -62,11 +70,34 @@
     }
   };
 
-  const start = () => {
-    syncState().catch(error => console.warn('Shared app state sync unavailable.', error));
-    window.setInterval(() => syncState().catch(error => console.warn('Shared app state sync unavailable.', error)), 5000);
+  // Serialize polling with sheet commits so an older poll cannot undo a save.
+  let pending = Promise.resolve();
+  const enqueue = task => {
+    const next = pending.then(task);
+    pending = next.catch(() => {});
+    return next;
   };
-  window.packhouseSyncNow = syncState;
+  if (config.module === 'qc') {
+    window.commitQcSheet = result => enqueue(async () => {
+      await syncState();
+      const client = await window.packhouseSupabaseReady;
+      const { data, error } = await client.rpc('save_qc_sheet', { result });
+      if (error) throw error;
+      if (!Array.isArray(data) || !data.some(row => row.id === result.id)) {
+        throw new Error('Supabase did not confirm this result.');
+      }
+      const key = config.keys[0];
+      localStorage.setItem(key, JSON.stringify(data));
+      sessionStorage.setItem('packhouseStateSnapshot:qc', JSON.stringify({ [key]: data }));
+      refresh();
+    });
+  }
+  const sync = () => config.module === 'qc' ? enqueue(syncState) : syncState();
+  const start = () => {
+    sync().catch(error => console.warn('Shared app state sync unavailable.', error));
+    window.setInterval(() => sync().catch(error => console.warn('Shared app state sync unavailable.', error)), 5000);
+  };
+  window.packhouseSyncNow = sync;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

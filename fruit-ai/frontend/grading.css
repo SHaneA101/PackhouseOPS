@@ -1,0 +1,59 @@
+﻿.grading,.grade-live{font-size:12px;line-height:1.5}
+.grading [data-q="1"],.grade-live [data-q="1"]{--q:#75df9b}
+.grading [data-q="2"],.grade-live [data-q="2"]{--q:#65c7fc}
+.grading [data-q="3"],.grade-live [data-q="3"]{--q:#ffd467}
+.grading [data-q="4"],.grade-live [data-q="4"]{--q:#ff9862}
+.grading [data-q="5"],.grade-live [data-q="5"]{--q:#ff7a89}
+.grade-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(325px,1fr);gap:16px;align-items:start}
+.grade-layout>div{min-width:0}
+.grading .panel p,.grade-live p{font-size:12px;line-height:1.55}
+.grade-line,.grade-tools,.grade-tabs,.grade-result,.grade-hit,.grade-live{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grade-line,.grade-hit{justify-content:space-between}
+.grade-line h3{margin:0}
+.grade-tag{border:1px solid var(--line);border-radius:20px;padding:4px 10px;background:var(--panel2);font-weight:700;color:var(--green)}
+.grade-tabs{gap:5px;background:var(--panel);width:fit-content;border:1px solid var(--line);padding:4px;border-radius:10px;margin-bottom:16px}
+.grade-tabs button,.grade-records button{background:none;border:1px solid transparent;cursor:pointer;color:var(--muted);padding:9px 14px;border-radius:7px;font-weight:700;display:flex;align-items:center;gap:7px}
+.grading button[aria-pressed=true]{color:var(--green);background:var(--panel2);border-color:var(--line)}
+.grade-fields,.grade-samples{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.grading .panel label{font-size:11px;font-weight:600}
+.grading .panel label input,.grading .panel label select,.grade-table input{padding:8px 9px;margin:4px 0 0;min-width:0;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.grade-table{overflow:auto}
+.grade-table table{width:100%;border-collapse:collapse;min-width:420px}
+.grade-table th{font-weight:600;text-align:left;padding:6px 4px}
+.grade-table th:first-child{width:29%}
+.grade-table thead th[data-q]{color:var(--q);background:#14243a;text-align:center}
+.grade-table td{padding:4px}
+.grade-table tbody tr{border-bottom:1px solid var(--line)}
+.grade-table tbody tr:hover{background:var(--panel2)}
+.grade-table input{margin:0;padding:8px 3px;text-align:center;min-width:55px;appearance:textfield}
+.grade-table input::-webkit-inner-spin-button{appearance:none}
+.grading input:focus{outline:1px solid var(--green)}
+.grade-tools{gap:5px;margin-top:14px}
+.grade-tools button,.grading .grade-file{margin:0;padding:9px 11px}
+.grading .panel label.grade-file{position:relative;overflow:hidden;color:var(--text);cursor:pointer}
+.grading .panel label.grade-file input{position:absolute;inset:0;margin:0;padding:0;opacity:0;height:100%;cursor:pointer}
+.grade-file:focus-within{outline:2px solid var(--green)}
+.grade-result{flex-wrap:nowrap;background:var(--panel2);border-radius:10px;padding:14px;gap:14px}
+.grade-stamp{display:grid;place-items:center;min-width:60px;min-height:60px;padding:9px;font-size:21px;font-weight:800;background:var(--q,#d8e1ef);color:#071621;border-radius:9px}
+.grade-result small,.grade-result strong,.grade-result span{display:block;overflow-wrap:anywhere}
+.grade-result small,.grade-result span{color:var(--muted);font-size:11px}
+.grade-result strong{font-size:14px;margin:3px 0}
+.grade-live{gap:16px}.grade-live>div{min-width:0;overflow-wrap:anywhere}
+.grade-live>div{flex:1 1 260px}
+.grade-live summary{color:var(--green);cursor:pointer}
+.grade-live p{margin:5px 0}
+.grade-samples{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.grade-id{overflow-wrap:anywhere}
+.grade-hit{border-top:1px solid var(--line);padding:6px}
+.grade-hit b{background:var(--q);color:#071621;border-radius:5px;padding:2px 7px}
+.grade-message{color:var(--green);margin-top:10px}
+.grade-match{margin:8px 0}.grade-match b{font:800 23px Manrope;margin-right:6px}
+.grade-bars{margin:16px 0}.grade-bars>div{display:grid;grid-template-columns:24px auto 28px;align-items:center;gap:10px;margin:6px 0}
+.grade-bars span,.grade-bars i{display:block;border-radius:10px;height:8px;background:var(--panel2)}
+.grade-bars i{background:var(--q)}
+.grade-records{max-height:190px;overflow:auto}
+.grade-records button{width:100%;font-size:10px;justify-content:space-between;padding:7px 4px;border-bottom:1px solid var(--line)}
+.grade-records button:hover{background:var(--panel2);color:var(--text)}
+.grade-records span{overflow-wrap:anywhere;text-align:left}.grade-records b{white-space:nowrap}
+@media(max-width:1120px){.grade-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.grade-fields{grid-template-columns:1fr}.grade-tabs button{padding:7px}}

@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="../JavaScript/app-loading.js"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Packhouse Ops - Quality Control</title>
   <script>
     try {
-      document.documentElement.dataset.theme = localStorage.getItem('packhouseTheme') || 'dark';
+      document.documentElement.dataset.theme = localStorage.getItem('packhouseTheme') || 'light';
     } catch (error) {
       console.warn('Unable to read the saved appearance preference:', error);
     }
@@ -17,7 +18,9 @@
 <script src="../JavaScript/supabase-config.js"></script>
 
 <script src="../JavaScript/supabase-auth.js"></script>
+  <script src="../JavaScript/api-config.js"></script>
   <script src="../JavaScript/state-sync.js"></script>
+  <script src="../JavaScript/qc-image-upload.js" defer></script>
   <style>
     :root{--bg:#0b131e;--card:#121e2d;--border:#1a2d42;--cyan:#00f2ff;--blue:#0088ff;--green:#22c55e;--amber:#f59e0b;--red:#ef476f;--muted:#64748b;--text:#e0f2fe}
     *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font-family:Segoe UI,-apple-system,BlinkMacSystemFont,Roboto,sans-serif;min-height:100vh}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:22px}.back{color:var(--cyan);text-decoration:none;font-size:.85rem}.back:hover{text-decoration:underline}h1{margin:0;color:#fff;font-size:1.45rem;text-transform:uppercase;letter-spacing:1px}.sub{color:var(--muted);font-size:.85rem;margin-top:5px}.badge{border:1px solid var(--cyan);border-radius:20px;color:var(--cyan);padding:6px 12px;font-size:.72rem}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;box-shadow:0 8px 24px #0006}.stat label{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}.stat strong{display:block;color:#fff;font-size:1.6rem;margin-top:6px}.stat small{color:var(--muted)}.panel{margin-bottom:16px}.panel h2{margin:0;color:#fff;font-size:1rem;letter-spacing:.04em}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field label{display:block;color:#a9bbcf;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;background:#0b131e;border:1px solid #29435d;border-radius:6px;color:var(--text);padding:10px;font:inherit}.field input:focus,.field select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px #00f2ff22}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btn{border:1px solid #29435d;border-radius:6px;padding:9px 14px;color:var(--text);background:#16283b;cursor:pointer;font:inherit}.btn:hover{border-color:var(--cyan)}.btn-primary{background:#075985;border-color:var(--blue)}.btn-danger{background:#7f1d35;border-color:var(--red)}.hint{color:var(--muted);font-size:.76rem;margin-top:10px}.chart-wrap{height:350px;position:relative}.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.filters .field{min-width:150px}.print-button{border:1px solid var(--cyan);border-radius:6px;padding:8px 12px;background:#12334b;color:#fff;cursor:pointer;font:inherit}.print-button:hover{background:#164766}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;font-size:.8rem}th{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em}td{color:#cfe5f5}.empty{text-align:center;color:var(--muted);padding:25px}.delete{background:none;border:0;color:#fb7185;font-size:1.1rem;cursor:pointer}.status{color:var(--muted);font-size:.78rem}.status.success{color:var(--green)}.status.error{color:var(--red)}@media(max-width:900px){.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){body{padding:16px}.top{align-items:flex-start;flex-direction:column;gap:12px}.form-grid{grid-template-columns:1fr}.chart-wrap{height:280px}}@media print{body{background:#fff;color:#111;padding:12mm}.top{border-bottom:1px solid #bbb}.back,.badge,.actions,.hint,.grid,.table-wrap,.print-button,.status{display:none!important}.card{box-shadow:none;border:1px solid #bbb;background:#fff}.panel{display:block!important}.panel-head h2,.panel-head label{color:#111}.chart-wrap{height:180mm}.filters{display:none}.chart-wrap canvas{max-width:100%}}
@@ -28,8 +31,8 @@
     .size-grid-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   </style>
   <link rel="stylesheet" href="../CSS/app-header.css">
-  <link rel="stylesheet" href="../CSS/app-design.css">
-  <script src="../JavaScript/app-design.js" defer></script>
+
+
   <style>
     :root {
       --panel: var(--surface);
@@ -109,10 +112,72 @@
     .delete {
       color: var(--danger);
     }
+
+    .qc-extract-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    .qc-sheet-preview {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-raised);
+    }
+
+    .qc-report-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .qc-raw-wrap {
+      overflow: auto;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .qc-raw-wrap table {
+      min-width: 760px;
+    }
+
+    .qc-raw-input {
+      width: 82px;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface-raised);
+      color: var(--ink);
+      font: inherit;
+      font-size: .78rem;
+    }
+
+    .qc-fruit-num {
+      color: var(--muted-ink);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .qc-extract-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="../CSS/workspace.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <link rel="stylesheet" href="../CSS/orchard.css">
 </head>
 <body>
-  <div class="top"><div><a class="back" href="index.html">← Back to dashboard</a><h1>Quality Control</h1><div class="sub">QC results and trend tracking for fruit maturity and quality</div></div><span class="badge">QC LOG</span></div>
+  <div class="top"><div><a class="back" href="index.html">← Back to dashboard</a><h1>Quality Control</h1><div class="sub">QC results and trend tracking for fruit maturity and quality</div></div><a class="btn" href="fruit-intelligence.html#Live%20Inspection">Inspect fruit with PACK OS</a></div>
 
   <section class="grid">
     <div class="card stat"><label>Samples recorded</label><strong id="sampleCount">0</strong><small>All crop categories</small></div>
@@ -131,8 +196,50 @@
       <div class="field"><label for="sampleSize">Sample size</label><input id="sampleSize" type="number" min="1" step="1" placeholder="Optional"></div>
     </div>
     <div class="size-breakdown"><h3>Internal test results per size</h3><p>Enter the Count, Brix, Pressure, and Color result for each size. The available sizes change with the selected crop category.</p><div class="size-grid-scroll"><div class="size-grid" id="sizeBreakdownGrid"></div></div></div>
-    <div class="actions"><button class="btn btn-primary" id="saveBtn" type="button">Save QC result</button><button class="btn" id="uploadBtn" type="button">Upload CSV / Excel</button><input id="fileInput" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden><button class="btn btn-danger" id="clearBtn" type="button">Clear all records</button></div>
-    <div class="hint">Upload headers supported: date, crop, variety, lot, supplier, puc, brix, pressure, color, sampleSize, sizeCount. Size Count accepts values such as AA, A, 2A, or 48. Crop values can be Stone Fruit, Soft Citrus, or Hard Citrus.</div>
+    <div id="qcApplied" hidden><span id="qcAppliedName"></span> <button type="button" class="btn" id="detachSheet">Detach sheet</button></div>
+    <div class="actions"><button class="btn btn-primary" id="saveBtn" type="button">Save QC result</button><button class="btn" id="uploadImageBtn" type="button">Upload Sheet Image</button><input id="imageInput" type="file" accept="image/*" multiple hidden><button class="btn" id="manualSheetBtn" type="button">10-Fruit Sheet Calculator</button><button class="btn" id="uploadBtn" type="button">Upload CSV / Excel</button><input id="fileInput" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden><button class="btn btn-danger" id="clearBtn" type="button">Clear all records</button></div>
+    <div class="hint">PACK OS reads QC sheets on this device. Use a straight, well-lit photo with visible size headings and numbered rows. Check handwritten Brix and pressure readings before saving — or upload CSV / Excel (`date, crop, variety, lot, supplier, puc, brix, pressure, color, sampleSize, sizeCount`).</div>
+  </section>
+
+  <dialog id="qcPhotoDialog"><form method="dialog"><button class="btn">Close</button></form><img alt="Saved QC sheet" style="max-width:85vw;max-height:80vh"></dialog>
+  <section class="card panel" id="qcImagePanel" hidden>
+    <div class="panel-head">
+      <h2>Extracted QC Sheet Report &amp; Count Averages</h2>
+      <div class="actions" style="margin-top:0">
+        <button class="btn" id="applyExtractedBtn" type="button">Apply to QC form</button>
+        <button class="btn btn-primary" id="saveExtractedBtn" type="button">Save to QC results</button>
+        <button class="btn" id="dismissExtractedBtn" type="button">Close</button>
+      </div>
+    </div>
+    <div id="qcSheetStatus" class="hint" role="status"></div>
+    <div class="qc-report-tabs" id="qcReportTabs"></div>
+    <div class="qc-extract-grid">
+      <img id="qcSheetPreview" class="qc-sheet-preview" alt="Uploaded QC sheet preview" hidden>
+      <div>
+        <div class="form-grid">
+          <div class="field"><label for="extDate">Date</label><input id="extDate" type="date"></div>
+          <div class="field"><label for="extCrop">Crop category</label><select id="extCrop"><option>Stone Fruit</option><option>Soft Citrus</option><option>Hard Citrus</option></select></div>
+          <div class="field"><label for="extProducer">Producer</label><input id="extProducer" type="text"></div>
+          <div class="field"><label for="extCode">Code / PUC</label><input id="extCode" type="text"></div>
+          <div class="field"><label for="extVariety">Variety</label><input id="extVariety" type="text"></div>
+          <div class="field"><label for="extOrchard">Orchard</label><input id="extOrchard" type="text"></div>
+          <div class="field"><label for="extReceiver">Receiver nr.</label><input id="extReceiver" type="text"></div>
+          <div class="field"><label for="extNotes">Notes / Issues</label><input id="extNotes" type="text"></div>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr><th>Count</th><th>Brix fruit</th><th>Avg Brix (°Bx)</th><th>Pressure fruit</th><th>Avg Pressure</th></tr>
+            </thead>
+            <tbody id="qcCountSummaryBody">
+              <tr><td colspan="5" class="empty">Upload a sheet image to extract count averages.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="hint">10-fruit readings per count (edit any cell to adjust; Pressure cells accept two readings separated by `/`, e.g. `6 / 7`). Averages update automatically.</div>
+    <div class="qc-raw-wrap" id="qcRawGridHost"></div>
   </section>
 
   <section class="card panel"><div class="panel-head"><h2>QC trend chart</h2><div class="filters"><div class="field"><label for="chartCrop">Crop</label><select id="chartCrop"><option value="">All crops</option><option>Stone Fruit</option><option>Soft Citrus</option><option>Hard Citrus</option></select></div><div class="field"><label for="chartGroup">Chart per</label><select id="chartGroup"><option value="puc">PUC</option><option value="lot">Supplier / Lot</option></select></div><div class="field"><label for="chartGroupValue">Select value</label><select id="chartGroupValue"><option value="">All values</option></select></div><button class="print-button" id="exportQcBtn" type="button">Export chart PNG</button><button class="print-button" id="printQcBtn" type="button">Print chart</button></div></div><div class="hint">Pressure is shown as bars and Brix as a line. Select a PUC or Supplier/Lot to export or print that chart only.</div><div class="chart-wrap"><canvas id="qcChart"></canvas></div></section>
@@ -142,6 +249,7 @@
   <script>
     const STORAGE_KEY='packhouseQcResults';let chart=null;
     const SIZE_OPTIONS={'Stone Fruit':['4A','AAA','AA','A','B','C','D','E'],'Soft Citrus':['4X','1XXX','1XX','1X','1','2','3','4','5','6'],'Hard Citrus':['56','64','75','88','100','113','138','162','189','216']};
+    window.SIZE_OPTIONS=SIZE_OPTIONS;
     const $=(id)=>document.getElementById(id);
     function renderSizeBreakdown(values={}){const crop=$('cropType').value;const sizes=SIZE_OPTIONS[crop]||[];const header='<div class="size-header">Size</div><div class="size-header">Count</div><div class="size-header">Brix</div><div class="size-header">Pressure</div><div class="size-header">Color</div>';const rows=sizes.map(size=>{const key=size.replace(/[^a-z0-9]/gi,'').toLowerCase();const result=values[size]||{};return `<div class="size-cell"><label>${size}</label></div><div class="size-cell"><input id="${key}-count" type="number" min="0" step="1" placeholder="Count" value="${result.count??''}"></div><div class="size-cell"><input id="${key}-brix" type="number" min="0" step="0.1" placeholder="°Bx" value="${result.brix??''}"></div><div class="size-cell"><input id="${key}-pressure" type="number" min="0" step="0.1" placeholder="Pressure" value="${result.pressure??''}"></div><div class="size-cell"><input id="${key}-color" type="text" placeholder="Color" value="${result.color??''}"></div>`}).join('');$('sizeBreakdownGrid').innerHTML=header+rows}
     function collectSizeBreakdown(){const crop=$('cropType').value;return Object.fromEntries((SIZE_OPTIONS[crop]||[]).map(size=>{const key=size.replace(/[^a-z0-9]/gi,'').toLowerCase();const result={count:$(`${key}-count`)?.value||'',brix:$(`${key}-brix`)?.value||'',pressure:$(`${key}-pressure`)?.value||'',color:$(`${key}-color`)?.value||''};return [size,result]}).filter(([,result])=>Object.values(result).some(value=>value!=='')))}
@@ -152,8 +260,8 @@
     function normalizeRow(row){const clean={};Object.entries(row).forEach(([key,value])=>{clean[String(key).toLowerCase().replace(/[\s_/-]+/g,'')]=value});const crop=clean.crop||clean.croptype||clean.category||'Stone Fruit';const rawSizeCount=clean.sizecount??clean.size??clean.count??clean.fruitcount??'';const uploadedSizes=Object.fromEntries((SIZE_OPTIONS[crop]||[]).map(size=>[size,clean[size.replace(/[^a-z0-9]/gi,'').toLowerCase()]??'']).filter(([,value])=>value!==''));return{id:`${Date.now()}-${Math.random().toString(16).slice(2)}`,date:dateValue(clean.date||clean.sampledate||clean.day),crop,variety:clean.variety||clean.cultivar||'',lot:clean.lot||clean.supplier||clean.lotno||'',brix:numberValue(clean.brix||clean.brixdegree||clean.sugar),pressure:numberValue(clean.pressure||clean.firmness),color:clean.color||clean.colour||'',sampleSize:numberValue(clean.samplesize||clean.samples||clean.quantity),sizeCount:String(rawSizeCount).trim(),sizeBreakdown:row.sizeBreakdown||uploadedSizes}}
     function validRow(row){return row.brix!==null||row.pressure!==null||row.color||row.sizeCount}
     function setStatus(text,type=''){const el=$('uploadStatus');el.textContent=text;el.className=`status ${type}`}
-    function saveManual(){const row=normalizeRow({date:$('sampleDate').value,crop:$('cropType').value,variety:$('variety').value,lot:$('lot').value,sampleSize:$('sampleSize').value,sizeBreakdown:collectSizeBreakdown()});if(!Object.keys(row.sizeBreakdown).length){setStatus('Enter at least one size count or QC result before saving','error');return}writeResults([...readResults(),row]);renderTable();clearForm();setStatus('QC result saved','success')}
-    function clearForm(){$('variety').value='';$('lot').value='';$('sampleSize').value='';renderSizeBreakdown()}
+    function saveManual(){const row=normalizeRow({date:$('sampleDate').value,crop:$('cropType').value,variety:$('variety').value,lot:$('lot').value,sampleSize:$('sampleSize').value,sizeBreakdown:collectSizeBreakdown()});if(!Object.keys(row.sizeBreakdown).length){setStatus('Enter at least one size count or QC result before saving','error');return}if(window.saveAppliedQcSheet?.(row))return;writeResults([...readResults(),row]);renderTable();clearForm();setStatus('QC result saved','success')}
+    function clearForm(){$('variety').value='';$('lot').value='';if($('puc'))$('puc').value='';$('sampleSize').value='';renderSizeBreakdown()}
     function parseCsv(text){const lines=text.split(/\r?\n/).filter(line=>line.trim());if(lines.length<2)return[];const parse=(line)=>{const values=[];let value='',quoted=false;for(const char of line){if(char==='"')quoted=!quoted;else if(char===','&&!quoted){values.push(value.trim());value=''}else value+=char}values.push(value.trim());return values};const headers=parse(lines[0]);return lines.slice(1).map(line=>Object.fromEntries(headers.map((header,index)=>[header,parse(line)[index]??''])))}
     function importRows(rows){const normalized=rows.map(normalizeRow).filter(validRow);if(!normalized.length){setStatus('No valid QC rows found','error');return}writeResults([...readResults(),...normalized]);renderTable();setStatus(`${normalized.length} QC result(s) uploaded`,'success')}
     function uploadFile(file){if(!file)return;const reader=new FileReader();reader.onload=(event)=>{try{if(file.name.toLowerCase().endsWith('.csv'))importRows(parseCsv(String(event.target.result||'')));else{if(!window.XLSX){setStatus('Excel importer unavailable','error');return}const workbook=XLSX.read(new Uint8Array(event.target.result),{type:'array',cellDates:true});const sheet=workbook.Sheets[workbook.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(sheet,{defval:''}))}}catch(error){setStatus('Could not read the uploaded file','error')}};if(file.name.toLowerCase().endsWith('.csv'))reader.readAsText(file);else reader.readAsArrayBuffer(file)}
@@ -200,8 +308,9 @@
       });
     }
     new MutationObserver(renderChart).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-    function formatSizeBreakdown(values){return Object.entries(values||{}).filter(([,value])=>value!=='').map(([size,value])=>`${size}: ${value}`).join(' · ')||'—'}
-    function renderTable(){const rows=readResults().sort((a,b)=>b.date.localeCompare(a.date));$('recordStatus').textContent=`${rows.length} record${rows.length===1?'':'s'}`;$('sampleCount').textContent=rows.length;const brix=rows.flatMap(row=>measurementValues(row,'brix'));$('averageBrix').textContent=brix.length?`${(brix.reduce((sum,value)=>sum+value,0)/brix.length).toFixed(1)} °Bx`:'—';const latest=rows[0];const latestBrix=latest?measurementValues(latest,'brix')[0]:null;const latestPressure=latest?measurementValues(latest,'pressure')[0]:null;$('latestResult').textContent=latest?(latestBrix!==null?`${latestBrix} °Bx`:latestPressure!==null?`${latestPressure} pressure`:formatSizeBreakdown(latest.sizeBreakdown)):'—';$('latestResultDate').textContent=latest?`${latest.crop} · ${latest.date}`:'No data yet';$('resultsBody').innerHTML=rows.length?rows.map(row=>`<tr><td>${row.date}</td><td>${row.crop}</td><td>${row.variety||'—'}</td><td>${row.lot||'—'}</td><td>${measurementValues(row,'brix').join(', ')||'—'}</td><td>${measurementValues(row,'pressure').join(', ')||'—'}</td><td>${Object.values(row.sizeBreakdown||{}).map(result=>result.color).filter(Boolean).join(', ')||'—'}</td><td>${row.sampleSize??'—'}</td><td>${formatSizeBreakdown(row.sizeBreakdown)}</td><td><button class="delete" type="button" data-id="${row.id}" aria-label="Delete QC result">×</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No QC results recorded yet.</td></tr>';renderChart()}
+    function formatSizeBreakdown(values){return Object.entries(values||{}).filter(([,value])=>value!==''&&value!==null).map(([size,value])=>{if(value&&typeof value==='object'){const parts=[];if(value.count)parts.push(`${value.count} fruit`);if(value.brix!=='')parts.push(`${value.brix} °Bx`);if(value.pressure!=='')parts.push(`${value.pressure} press`);if(value.color)parts.push(value.color);return parts.length?`${size}: ${parts.join(', ')}`:''}return `${size}: ${value}`}).filter(Boolean).join(' · ')||'—'}
+    function escapeQcText(value){const span=document.createElement('span');span.textContent=String(value);return span.innerHTML}
+    function renderTable(){const rows=readResults().sort((a,b)=>b.date.localeCompare(a.date));$('recordStatus').textContent=`${rows.length} record${rows.length===1?'':'s'}`;$('sampleCount').textContent=rows.length;const brix=rows.flatMap(row=>measurementValues(row,'brix'));$('averageBrix').textContent=brix.length?`${(brix.reduce((sum,value)=>sum+value,0)/brix.length).toFixed(1)} °Bx`:'—';const latest=rows[0];const latestBrix=latest?measurementValues(latest,'brix')[0]:null;const latestPressure=latest?measurementValues(latest,'pressure')[0]:null;$('latestResult').textContent=latest?(latestBrix!==null?`${latestBrix} °Bx`:latestPressure!==null?`${latestPressure} pressure`:formatSizeBreakdown(latest.sizeBreakdown)):'—';$('latestResultDate').textContent=latest?`${latest.crop} · ${latest.date}`:'No data yet';$('resultsBody').innerHTML=rows.length?rows.map(row=>`<tr><td>${escapeQcText(row.date)}</td><td>${escapeQcText(row.crop)}</td><td>${escapeQcText(row.variety)||'—'}</td><td>${escapeQcText(row.lot)||'—'}</td><td>${measurementValues(row,'brix').join(', ')||'—'}</td><td>${measurementValues(row,'pressure').join(', ')||'—'}</td><td>${Object.values(row.sizeBreakdown||{}).map(result=>result.color).filter(Boolean).join(', ')||'—'}</td><td>${row.sampleSize??'—'}</td><td>${escapeQcText(formatSizeBreakdown(row.sizeBreakdown))}</td><td>${row.sheetPath ? '<button class="btn qc-photo" type="button">Photo</button>' : ''}<button class="delete" type="button" data-id="${row.id}" aria-label="Delete QC result">×</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No QC results recorded yet.</td></tr>';renderChart()}
     $('saveBtn').addEventListener('click',saveManual);$('uploadBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',event=>{uploadFile(event.target.files[0]);event.target.value=''});$('cropType').addEventListener('change',()=>renderSizeBreakdown());$('chartCrop').addEventListener('change',renderChart);$('printQcBtn').addEventListener('click',()=>window.print());$('clearBtn').addEventListener('click',()=>{if(readResults().length&&confirm('Clear all QC results?')){writeResults([]);renderTable();setStatus('All QC records cleared','success')}});$('resultsBody').addEventListener('click',event=>{const button=event.target.closest('.delete');if(!button)return;writeResults(readResults().filter(row=>row.id!==button.dataset.id));renderTable()});$('sampleDate').value=new Date().toISOString().slice(0,10);renderSizeBreakdown();renderTable();
   </script>
   <script>
@@ -222,6 +331,7 @@
       saveManual=function(){
         const row=normalizeRow({date:document.getElementById('sampleDate').value,crop:document.getElementById('cropType').value,variety:document.getElementById('variety').value,puc:document.getElementById('puc').value,lot:document.getElementById('lot').value,sampleSize:document.getElementById('sampleSize').value,sizeBreakdown:collectSizeBreakdown()});
         if(!Object.keys(row.sizeBreakdown).length){setStatus('Enter at least one size count or QC result before saving','error');return}
+        if(window.saveAppliedQcSheet?.(row))return;
         writeResults(readResults().concat(row));renderTable();clearForm();setStatus('QC result saved','success');
       };
       document.getElementById('saveBtn').replaceWith(document.getElementById('saveBtn').cloneNode(true));

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="../JavaScript/app-loading.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Equipment Faults & Photos — Packhouse Operations</title>
-  <link rel="icon" type="image/png" href="../images/logonman.png">
+  <link rel="icon" type="image/svg+xml" href="../images/packhouse-mark.svg">
   <link rel="stylesheet" href="../CSS/app-sticky.css">
   <link rel="stylesheet" href="../CSS/app-header.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -659,13 +660,17 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="../CSS/workspace.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <link rel="stylesheet" href="../CSS/orchard.css">
 </head>
 <body>
   <div class="app">
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar">
       <div class="brand">
-        <img src="../images/logonman.png" alt="Citrus superhero logo">
+
         <strong>PACKHOUSE OPS</strong>
         <span>Live Packhouse Data</span>
       </div>
@@ -749,8 +754,8 @@
       <div class="faults-wrap">
         <!-- Navigation Hub linking Line Checks -->
         <div class="nav-tabs-bar">
-          <a href="line-checks.html" class="tab-btn">📋 Line Checklist & Sign-off</a>
-          <a href="line-faults.html" class="tab-btn active">📷 Equipment Faults & Photo Upload</a>
+          <a href="line-checks.html" class="tab-btn">Line Checklist & Sign-off</a>
+          <a href="line-faults.html" class="tab-btn active">Equipment Faults & Photo Upload</a>
           <a href="maintenance-history.html" class="tab-btn">🕒 Maintenance History</a>
         </div>
 
@@ -833,7 +838,7 @@
           <div style="display:flex;gap:.6rem;margin-top:.75rem;flex-wrap:wrap">
             <button type="button" class="btn btn-camera" onclick="document.getElementById('cameraInput').click()">📸 Take Photo (Camera)</button>
             <button type="button" class="btn" onclick="document.getElementById('fileInput').click()">📁 Browse Files</button>
-            <button type="button" class="btn" style="border-color:#475569;color:#94a3b8;" onclick="clearPhotos()">Clear Photos</button>
+            <button type="button" class="btn" onclick="clearPhotos()">Clear Photos</button>
           </div>
 
           <div class="preview-row" id="reportPreviews"></div>

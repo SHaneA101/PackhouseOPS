@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="../JavaScript/app-loading.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Packhouse OPS · Degreening</title>
   <link rel="stylesheet" href="../CSS/degreening.css">
-  <link rel="icon" type="image/png" href="../images/logonman.png">
+  <link rel="icon" type="image/svg+xml" href="../images/packhouse-mark.svg">
 
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="../CSS/workspace.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <link rel="stylesheet" href="../CSS/orchard.css">
 </head>
 <body>
 
@@ -14,7 +19,7 @@
 <nav class="navbar">
   <div class="navbar-container">
       <div class="navbar-logo">
-        <img src="../images/logonman.png" alt="" class="logo-img">
+        <img src="../images/packhouse-mark.svg" alt="" class="logo-img">
         <span>PACKHOUSE OPS</span>
       </div>
     <div class="navbar-menu">
@@ -39,12 +44,12 @@
   <!-- Main -->
   <main class="main-content">
     <div class="page-header">
-      <h1>🌿 Degreening Management</h1>
+      <h1>Degreening Management</h1>
       <p>Monitor and manage all degreening rooms — ethylene levels, temperature, humidity and Bin status.</p>
       <div class="header-actions">
         <button class="btn-add" onclick="openModal()">＋ Load Room</button>
         <button class="btn-secondary" onclick="refreshAll()">⟳ Refresh All</button>
-        <span id="last-refresh" style="font-size:0.78rem;color:var(--text-muted);">Last refreshed: just now</span>
+        <span id="last-refresh" style="font-size:0.78rem;color:var(--muted-ink);">Last refreshed: just now</span>
       </div>
     </div>
 
@@ -56,13 +61,13 @@
 
     <!-- Event Log -->
     <div class="log-panel">
-      <h2>📋 Event Log</h2>
+      <h2>Event Log</h2>
       <ul class="log-list" id="event-log"></ul>
     </div>
 
     <!-- History Table -->
     <div class="section">
-      <h2>📁 Completed Runs – Last 7 Days</h2>
+      <h2>Completed Runs – Last 7 Days</h2>
       <div class="table-container">
         <table id="history-table">
           <thead>

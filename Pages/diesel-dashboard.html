@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="../JavaScript/app-loading.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Packhouse Ops - Diesel & Paraffin</title>
@@ -28,13 +29,8 @@
     .brand strong { display: block; color: #fff; font-size: 1rem; letter-spacing: 1px; }
     .brand span, .nav-title { color: var(--cyan); font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; }
     .nav-title { color: var(--muted); padding: 0 12px 8px; font-size: .68rem; }
-    .nav-link, .nav-sub-link { display: block; color: #a9bbcf; text-decoration: none; padding: 10px 12px; border-radius: 6px; font-size: .84rem; margin-bottom: 3px; }
-    .nav-link:hover, .nav-link.active, .nav-sub-link:hover, .nav-sub-link.active { background: rgba(0,242,255,.1); color: var(--cyan); }
-    .nav-dropdown { margin-bottom: 4px; }
-    .nav-dropdown-toggle { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; color: #9fb0c4; cursor: pointer; padding: 11px 12px; border-radius: 6px; font-size: .85rem; text-align: left; }
-    .nav-dropdown-toggle:hover { background: rgba(0,242,255,.1); color: var(--cyan); }
-    .nav-submenu { display: none; list-style: none; padding: 0; margin: 6px 0 0 14px; }
-    .nav-dropdown.open .nav-submenu { display: block; }
+    .nav-link { display: block; color: #a9bbcf; text-decoration: none; padding: 10px 12px; border-radius: 6px; font-size: .84rem; margin-bottom: 3px; }
+    .nav-link:hover, .nav-link.active { background: rgba(0,242,255,.1); color: var(--cyan); }
     .content { flex: 1; min-width: 0; padding: 24px; }
     .page-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
     h1, h2, p { margin-top: 0; } h1 { margin-bottom: 6px; color: #fff; font-size: 1.45rem; letter-spacing: 1px; text-transform: uppercase; } h2 { margin-bottom: 0; color: #fff; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; } .subtitle { color: var(--muted); font-size: .85rem; margin-bottom: 0; }
@@ -73,30 +69,18 @@
   <link rel="stylesheet" href="../CSS/app-sticky.css">
   <link rel="stylesheet" href="../CSS/app-header.css">
   <script src="../JavaScript/app-sidebar.js" defer></script>
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="../CSS/workspace.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <link rel="stylesheet" href="../CSS/orchard.css">
 </head>
 <body>
   <div class="app">
     <aside class="sidebar">
       <div class="brand"><strong>PACKHOUSE OPS</strong><span>Live Packhouse control</span></div>
       <div class="nav-title">Navigation</div>
-      <a class="nav-link" href="index.html">▦ Dashboard</a>
-      <div class="nav-dropdown open">
-        <button class="nav-dropdown-toggle" type="button"><span>♧ Farmers</span><span>›</span></button>
-        <ul class="nav-submenu"><li><a class="nav-sub-link" href="farmerdashboard.html">• Farmer Dashboard</a></li><li><a class="nav-sub-link" href="reports.html">• Communications</a></li></ul>
-      </div>
-      <div class="nav-dropdown open">
-        <button class="nav-dropdown-toggle" type="button"><span>⚙ Maintenance</span><span>›</span></button>
-        <ul class="nav-submenu"><li><a class="nav-sub-link" href="maf-rhoda-sizer-greenline.html">• Greenline Sizer</a></li><li><a class="nav-sub-link" href="greenline-infeed.html">• Greenline Infeed</a></li><li><a class="nav-sub-link" href="blueline-infeed.html">• Blueline Infeed</a></li><li><a class="nav-sub-link" href="blueline-sizer.html">• Blueline Sizer</a></li></ul>
-      </div>
-      <div class="nav-dropdown open">
-        <button class="nav-dropdown-toggle" type="button"><span>📦 Packing Material</span><span>›</span></button>
-        <ul class="nav-submenu"><li><a class="nav-sub-link" href="packing-material.html">• Stock Dashboard</a></li></ul>
-      </div>
-      <div class="nav-dropdown open">
-        <button class="nav-dropdown-toggle active" type="button"><span>⛽ Fuel</span><span>›</span></button>
-        <ul class="nav-submenu"><li><a class="nav-sub-link active" href="diesel-dashboard.html">• Diesel Dashboard</a></li></ul>
-      </div>
-      <a class="nav-link" href="history.html">▤ History</a>
+      <a class="nav-link" href="index.html">Dashboard</a>
+      <a class="nav-link active" href="diesel-dashboard.html" aria-current="page">Diesel</a>
     </aside>
 
     <main class="content">
@@ -322,7 +306,6 @@
       if (pendingReset === 'all' && !confirm('Reset all fuel tanks to 0 litres?')) return;
       performReset(pendingReset);
     });
-    document.querySelectorAll('.nav-dropdown-toggle').forEach((toggle) => toggle.addEventListener('click', () => toggle.parentElement.classList.toggle('open')));
     render();
     (async () => {
       try {

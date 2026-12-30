@@ -24,6 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Refresh PACK OS workflows from this release
+        run: node server/train-guide.js
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

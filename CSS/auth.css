@@ -1,0 +1,55 @@
+body.access-page {
+  color-scheme: light;
+  --cyan: #096249;
+  background: #fbfcf7;
+  color: #12382e;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.access-page * { box-sizing: border-box }
+.access-art { margin: 16px; border-radius: 24px; background: #123e30 url("../images/orchard.png") center / cover }
+.auth-shell {
+  width: min(410px, 86%);
+  margin: auto;
+  padding: 44px 0;
+}
+.auth-shell:has(#registerForm) { width: min(490px, 88%) }
+.access-brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 750; letter-spacing: -.04em }
+.access-form { margin: clamp(36px, 8vh, 90px) 0 28px }
+.access-form h1 { font-size: clamp(34px, 3.3vw, 48px); font-weight: 680; line-height: 1.12; letter-spacing: -.055em; margin: 0 }
+.access-form .intro { margin: 12px 0 32px; color: #536a61; font-size: 15px }
+.access-form .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px }
+.access-form .full { grid-column: 1/-1 }
+.access-form .field { position: relative; margin-bottom: 20px }
+.access-form label { display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px }
+.access-form input:is([type], [name]) {
+  width: 100%; height: 50px; padding: 0 15px; border: 1px solid #cad6cd;
+  border-radius: 11px; color: #12382e; background: white; font-size: 16px;
+}
+.access-form input::placeholder { color: #75867e }
+.access-form .password-field input[name] { padding-right: 48px }
+.access-form input:focus { outline: 3px solid #cfead7; border-color: #147557 }
+.access-form svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+.access-form button { display: flex; align-items: center; justify-content: center; border: none; cursor: pointer }
+.access-form .password-toggle { position: absolute; right: 3px; bottom: 3px; padding: 0; width: 44px; height: 44px; color: #536a61; background: transparent; box-shadow: none }
+.password-toggle:not([aria-pressed=true]) .slash { display: none }
+.access-form button.submit { width: 100%; height: 52px; background: #0c503d; color: white; font-size: 16px; font-weight: 650; border-radius: 11px; gap: 12px; margin-top: 10px }
+.access-form button.submit:hover { background: #073629 }
+.access-form .message:not(:empty) { background: #edf1e4; padding: 14px; margin-top: 14px; border-radius: 10px; font-size: 14px }
+.auth-shell a { color: var(--cyan); font-weight: 650; text-decoration: none }
+.auth-shell a:hover { text-decoration: underline }
+.auth-shell .switch { text-align: center; color: #536a61; font-size: 14px; margin-top: 24px }
+.auth-shell .back { display: block; border-top: 1px solid #dde5dc; padding-top: 24px; text-align: center; color: #536a61; font-size: 13px }
+@media(max-width: 780px) {
+  body.access-page { display: block }
+  .access-art { height: clamp(120px, 23svh, 230px); margin: 10px; border-radius: 18px; background-position: center 42% }
+  .auth-shell { padding: 18px 0 30px }
+  .access-brand { font-size: 18px }
+  .access-brand img { width: 36px; height: 36px }
+  .access-form { margin-top: 28px }
+  .access-form .intro { margin-bottom: 20px }
+}
+@media(max-width: 500px) { .access-form .fields { display: block } }

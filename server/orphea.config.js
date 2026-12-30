@@ -28,7 +28,7 @@ loadLocalEnvironment()
 
 export const orpheaConfig = {
   provider: 'mssql',
-  pollSeconds: Number(process.env.ORPHEA_POLL_SECONDS ?? 60),
+  pollSeconds: Number(process.env.ORPHEA_POLL_SECONDS ?? 10),
   connection: {
     server: process.env.ORPHEA_SERVER ?? '',
     database: process.env.ORPHEA_DATABASE ?? '',
@@ -41,7 +41,7 @@ export const orpheaConfig = {
   },
   lines: {
     groenlyn: {
-      currentQuery: `SELECT TOP 1 L.Numero_bon_apport as run_id, L.Numero_lot as lot, A.Code_adherent as puc, A.Code_adherent AS puc, A.Nom_adherent AS grower, NULL as variety, L.Code_parcelle as orchard, L.Debut_calibrage as start_sizing, L.Fin_calibrage as end_sizing, ISNULL(SUM(LAR.Poids), 0) as total_weight, ISNULL(SUM(LAR.Nb_fruit), 0) as total_fruit, COUNT(DISTINCT PR.Numero_palox) as total_bins FROM dbo.Lotapport L LEFT JOIN dbo.Parcelle PAR ON PAR.Code_parcelle = L.Code_parcelle LEFT JOIN dbo.Adherent A ON A.Code_adherent = PAR.Code_adherent LEFT JOIN dbo.Lotapportresultat LAR ON LAR.Numero_lot = L.Numero_lot LEFT JOIN dbo.Paloxresultat PR ON PR.Numero_lot = L.Numero_lot WHERE L.Numero_lot = {{lotNumeric}} GROUP BY L.Numero_bon_apport, L.Numero_lot, A.Code_adherent, A.Nom_adherent, L.Code_parcelle, L.Debut_calibrage, L.Fin_calibrage ORDER BY L.Numero_lot DESC`,
+      currentQuery: `SELECT TOP 1 L.Numero_bon_apport as run_id, L.Numero_lot as lot, A.Code_adherent AS puc, A.Nom_adherent AS grower, NULL as variety, L.Code_parcelle as orchard, L.Debut_calibrage as start_sizing, L.Fin_calibrage as end_sizing, ISNULL(SUM(LAR.Poids), 0) as total_weight, ISNULL(SUM(LAR.Nb_fruit), 0) as total_fruit, COUNT(DISTINCT PR.Numero_palox) as total_bins FROM dbo.Lotapport L LEFT JOIN dbo.Parcelle PAR ON PAR.Code_parcelle = L.Code_parcelle LEFT JOIN dbo.Adherent A ON A.Code_adherent = PAR.Code_adherent LEFT JOIN dbo.Lotapportresultat LAR ON LAR.Numero_lot = L.Numero_lot LEFT JOIN dbo.Paloxresultat PR ON PR.Numero_lot = L.Numero_lot WHERE L.Numero_lot = {{lotNumeric}} GROUP BY L.Numero_bon_apport, L.Numero_lot, A.Code_adherent, A.Nom_adherent, L.Code_parcelle, L.Debut_calibrage, L.Fin_calibrage ORDER BY L.Numero_lot DESC`,
 
       historyQuery: `SELECT TOP 20 L.Numero_lot as lot, L.Numero_bon_apport as run_id, L.Debut_calibrage as started, A.Code_adherent as puc, A.Code_adherent AS puc, A.Nom_adherent AS grower, NULL as variety, L.Code_parcelle as orchard, COUNT(DISTINCT PR.Numero_palox) as bins, ISNULL(SUM(LAR.Poids), 0) as weight FROM dbo.Lotapport L LEFT JOIN dbo.Parcelle PAR ON PAR.Code_parcelle = L.Code_parcelle LEFT JOIN dbo.Adherent A ON A.Code_adherent = PAR.Code_adherent LEFT JOIN dbo.Lotapportresultat LAR ON LAR.Numero_lot = L.Numero_lot LEFT JOIN dbo.Paloxresultat PR ON PR.Numero_lot = L.Numero_lot GROUP BY L.Numero_lot, L.Numero_bon_apport, L.Debut_calibrage, A.Code_adherent, A.Nom_adherent, L.Code_parcelle ORDER BY L.Numero_lot DESC`,
 

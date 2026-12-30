@@ -7,6 +7,7 @@
 
     'use strict';
 
+    const packingAlertsUrl = new URL('packing-alerts.js', document.currentScript.src);
     const LOGIN_PAGE = window.location.pathname.toLowerCase().includes('/packerdashboard/')
         ? '../Pages/login.html'
         : 'login.html';
@@ -738,6 +739,13 @@
             displayUser(
                 session.user
             );
+
+            if (!isPublicAuthPage && !document.getElementById('packingAlertsScript')) {
+                const alerts = document.createElement('script');
+                alerts.id = 'packingAlertsScript';
+                alerts.src = packingAlertsUrl.href;
+                document.head.append(alerts);
+            }
 
         }
 

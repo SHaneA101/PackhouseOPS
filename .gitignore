@@ -17,3 +17,8 @@ AI_AGENT/
 .vscode/
 .github/skills/
 api.txt
+
+# Private PACK OS reference data and Python caches
+fruit-ai/frontend/rubySun.json
+__pycache__/
+*.pyc

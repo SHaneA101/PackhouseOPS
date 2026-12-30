@@ -85,6 +85,7 @@
       if (error) throw error
 
       if (restricted) {
+        root.dataset.maintenanceOnly = 'true'
         const currentPath = window.location.pathname === '/'
           ? '/Pages/index.html'
           : window.location.pathname

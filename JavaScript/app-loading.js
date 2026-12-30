@@ -1,4 +1,24 @@
 (() => {
+  const sheet = document.createElement('link')
+  sheet.rel = 'stylesheet'
+  sheet.href = new URL('../CSS/app-loading.css', document.currentScript.src).href
+  document.head.append(sheet)
+
+  const guideUrl = new URL('packhouse-guide.js', document.currentScript.src)
+  function loadGuide() {
+    if (document.documentElement.dataset.accessChecking) return
+    accessObserver.disconnect()
+    if (document.documentElement.dataset.accessBlocked || document.documentElement.dataset.maintenanceOnly) return
+    if (!/\/(login|register|privacy|terms)\.html$/i.test(location.pathname)) {
+      import(guideUrl.href).catch(error => console.warn('Guide unavailable:', error.message))
+    }
+  }
+  const accessObserver = new MutationObserver(loadGuide)
+  document.addEventListener('DOMContentLoaded', () => {
+    accessObserver.observe(document.documentElement, { attributes:true, attributeFilter:['data-access-checking'] })
+    loadGuide()
+  }, {once:true})
+
   const nativeFetch = window.fetch.bind(window)
   const actionStates = new WeakMap()
   let pendingInitialRequests = 0
@@ -6,54 +26,53 @@
   let initialLoadingFinished = pageLoaded
   let recentAction = null
   let hideTimer
+  let showTimer
   let pageIndicator
+  let deadline
 
   function isDataRequest(input) {
     try {
       const requestUrl = input instanceof Request ? input.url : input
       const url = new URL(requestUrl, window.location.href)
-      return (url.origin === window.location.origin && url.pathname.startsWith('/api/'))
+      return url.pathname.startsWith('/api/')
         || /\/(rest|auth|functions|storage)\/v1\//.test(url.pathname)
     } catch {
       return false
     }
   }
 
-  function getPageRegion() {
-    return document.querySelector('main, .main-content, .content, .app-shell, form') || document.body
-  }
-
   function showPageIndicator() {
-    if (!pageIndicator) {
-      pageIndicator = document.createElement('div')
-      pageIndicator.className = 'app-loading-status'
-      pageIndicator.setAttribute('role', 'status')
-      pageIndicator.setAttribute('aria-live', 'polite')
-      pageIndicator.innerHTML = '<span class="app-loading-spinner" aria-hidden="true"></span><span>Loading page data…</span>'
+    if (initialLoadingFinished || !pendingInitialRequests || pageIndicator) return
+    document.documentElement.setAttribute('data-app-loading', '')
+    pageIndicator = document.createElement('div')
+    pageIndicator.className = 'app-loading-status'
+    pageIndicator.setAttribute('role', 'status')
+    pageIndicator.textContent = 'Loading page data'
+    const mount = () => {
+      if (!initialLoadingFinished) document.body.append(pageIndicator)
     }
-
-    const region = getPageRegion()
-    if (!region) {
-      document.addEventListener('DOMContentLoaded', showPageIndicator, { once: true })
-      return
-    }
-    if (pageIndicator.parentElement !== region) region.prepend(pageIndicator)
-    pageIndicator.hidden = false
+    if (document.body) mount()
+    else document.addEventListener('DOMContentLoaded', mount, { once: true })
+    // A long-running request must not keep usable content masked indefinitely.
+    deadline = setTimeout(finishInitialLoading, 12000)
   }
 
-  function hidePageIndicator() {
-    if (pageIndicator) pageIndicator.hidden = true
+  function finishInitialLoading() {
+    initialLoadingFinished = true
+    clearTimeout(showTimer)
+    clearTimeout(deadline)
+    clearTimeout(hideTimer)
+    document.documentElement.removeAttribute('data-app-loading')
+    pageIndicator?.remove()
   }
 
   function finishInitialLoadingWhenReady() {
-    if (!pageLoaded || pendingInitialRequests > 0) return
-    clearTimeout(hideTimer)
-    hideTimer = setTimeout(() => {
-      if (pageLoaded && pendingInitialRequests === 0) {
-        initialLoadingFinished = true
-        hidePageIndicator()
-      }
-    }, 180)
+    if (initialLoadingFinished || pendingInitialRequests > 0) return
+    clearTimeout(showTimer)
+    if (pageLoaded) {
+      clearTimeout(hideTimer)
+      hideTimer = setTimeout(finishInitialLoading, 120)
+    }
   }
 
   function beginActionLoading(target) {
@@ -61,17 +80,13 @@
 
     let state = actionStates.get(target)
     if (!state) {
-      const spinner = document.createElement('span')
-      spinner.className = 'app-loading-spinner app-loading-spinner-small'
-      spinner.setAttribute('aria-hidden', 'true')
       state = {
         count: 0,
-        spinner,
+        timer: setTimeout(() => target.setAttribute('data-app-action-loading', ''), 120),
         hadAriaBusy: target.hasAttribute('aria-busy'),
         previousAriaBusy: target.getAttribute('aria-busy'),
       }
       actionStates.set(target, state)
-      target.append(spinner)
     }
 
     state.count += 1
@@ -79,7 +94,8 @@
     return () => {
       state.count -= 1
       if (state.count > 0) return
-      state.spinner.remove()
+      clearTimeout(state.timer)
+      target.removeAttribute('data-app-action-loading')
       if (state.hadAriaBusy) {
         target.setAttribute('aria-busy', state.previousAriaBusy)
       } else {
@@ -123,12 +139,12 @@
     clearTimeout(hideTimer)
     const tracksInitialLoad = !initialLoadingFinished
     if (tracksInitialLoad) {
-      pendingInitialRequests += 1
-      showPageIndicator()
+      if (++pendingInitialRequests === 1 && !pageIndicator) {
+        showTimer = setTimeout(showPageIndicator, 140)
+      }
     }
 
-    const action = !tracksInitialLoad
-      && recentAction
+    const action = recentAction
       && recentAction.expiresAt >= Date.now()
       ? recentAction.target
       : null

@@ -2,9 +2,9 @@
   "provider": "mssql",
   "pollSeconds": 180,
   "connection": {
-    "server": "192.168.2.221",
+    "server": "192.168.0.170",
     "database": "productionv50",
-    "user": "client",
+    "user": "packos_ro",
     "password": "client",
     "port": 1433,
     "encrypt": false

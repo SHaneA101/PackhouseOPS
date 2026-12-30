@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "train:guide": "node server/train-guide.js",
+    "build:fruit": "npm --prefix fruit-ai/frontend run build"
   },
   "dependencies": {
     "firebase": "^12.19.0",

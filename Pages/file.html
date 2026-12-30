@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="../JavaScript/app-loading.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Packer & Line Performance Monitor</title>
@@ -12,6 +13,10 @@
             color: white;
         }
     </style>
+  <link rel="stylesheet" href="../CSS/app-design.css">
+  <link rel="stylesheet" href="../CSS/workspace.css">
+  <script src="../JavaScript/app-design.js" defer></script>
+  <link rel="stylesheet" href="../CSS/orchard.css">
 </head>
 <body class="bg-gray-100 font-sans text-gray-800">
 
@@ -157,11 +162,11 @@
         // Handles changing dashboard metrics depending on tab selections
         function changeTimeframe(timeframe) {
             currentActiveView = timeframe;
-            
+
             // Adjust visual tab styling
             const btnWeekly = document.getElementById('btn-weekly');
             const btnMonthly = document.getElementById('btn-monthly');
-            
+
             if(timeframe === 'weekly') {
                 btnWeekly.className = "px-4 py-2 rounded-md font-medium text-sm transition active-tab";
                 btnMonthly.className = "px-4 py-2 rounded-md font-medium text-sm transition text-gray-400 hover:text-white";
@@ -183,7 +188,7 @@
             document.getElementById('kpi-active-packers').innerText = dataset.kpis.activePackers;
             document.getElementById('kpi-avg-packer').innerText = dataset.kpis.avgPacker;
             document.getElementById('kpi-avg-day').innerText = dataset.kpis.avgDay;
-            
+
             const labelText = view === 'weekly' ? 'Current active week' : 'Current active month';
             document.getElementById('kpi-timeframe-label-1').innerText = labelText;
             document.getElementById('kpi-timeframe-label-2').innerText = dataset.kpis.subtitle;
@@ -191,7 +196,7 @@
             // 2. Render Line Efficiency Progress Elements
             const lineContainer = document.getElementById('line-container');
             lineContainer.innerHTML = '';
-            
+
             dataset.lines.forEach(line => {
                 const percentage = Math.min(Math.round((line.cartons / line.goal) * 100), 100);
                 const lineHTML = `
@@ -247,12 +252,12 @@
         function filterPackers() {
             const query = document.getElementById('table-search').value.toLowerCase().trim();
             const fullDataset = factoryData[currentActiveView].packers;
-            
+
             const filtered = fullDataset.filter(packer => 
                 packer.name.toLowerCase().includes(query) || 
                 packer.id.includes(query)
             );
-            
+
             renderTableRows(filtered);
         }
     </script>
