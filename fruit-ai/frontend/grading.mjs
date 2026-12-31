@@ -36,6 +36,9 @@ export function validate(profile,template){
   if(!r||r.index!==base.index||r.name!==base.name||!Array.isArray(r.limits)||r.limits.length!==4)
    throw Error('The defect list differs from the selected profile.');
   if(profile.source==='ai'&&r.index===STEM)return;
+  if(profile.source==='ai'&&r.confidence!==undefined&&
+     (!Number.isInteger(r.confidence)||r.confidence<5||r.confidence>95))
+   throw Error(r.name+' confidence must be a whole percentage from 5 to 95.');
   let previous=0;
   for(const value of r.limits){
    if(value===null)continue;
@@ -85,13 +88,18 @@ export function assess(profile,record){
   hits.filter(h=>h.grade===grade).map(h=>h.name).join(' + ')};
 }
 
+export function meetsConfidence(profile,d){
+ const rule=d.class_id===STEM?null:profile.rules.find(r=>r.index===d.class_id);
+ return d.confidence>=(rule?.confidence??profile.confidence)/100;
+}
+
 export function assessAI(profile,detections){
  const values=profile.rules.map(()=>0);
  let count=0;
- const qualifying=detections.filter(d=>d.class_id!==STEM||d.confidence>=profile.confidence/100);
+ const qualifying=detections.filter(d=>d.class_id!==STEM||meetsConfidence(profile,d));
  for(const d of gradingEvidence(qualifying)){
   if(!Number.isFinite(d.confidence)||d.confidence<0||d.confidence>1)return review('Invalid confidence.');
-  if(d.confidence<profile.confidence/100)continue;
+  if(!meetsConfidence(profile,d))continue;
   count++;
   if(d.class_id===0)continue;
   const index=profile.rules.findIndex(r=>r.index===d.class_id);

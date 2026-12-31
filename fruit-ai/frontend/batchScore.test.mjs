@@ -22,3 +22,13 @@ test('absence of evidence never becomes an automatic healthy grade',()=>{
  assert.equal(r.ai.grade,null);assert.equal(r.inferred,null);
  assert.equal(score([r]).positive,0);
 });
+
+test('batch grades and matching use the same defect confidence minimums',()=>{
+ const p=structuredClone(profile);
+ p.rules[0].confidence=20;
+ p.rules[1].confidence=80;
+ const row=comparePhoto({...sample,detections:[{...d,confidence:.2},{...d,class_id:2}]},p);
+ assert.equal(row.ai.grade,2);
+ assert.equal(score([row]).tp,1);
+ assert.equal(score([row]).predictions,1);
+});

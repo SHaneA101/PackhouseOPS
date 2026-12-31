@@ -117,7 +117,7 @@ export default function WebsiteLearning({fruit,refresh,openDataset}){
           <small>{draft.text.length.toLocaleString()} characters</small>
         </div>
         {operation==='Training guide'&&status}
-        <small>Reviewed text is shared with QC users across projects. It does not change the fruit detector.</small>
+        <small>Reviewed text is shared with managers across projects. It does not change the fruit detector.</small>
       </section>
       <section className="panel">
         <h3><ImagePlus size={18}/> Fruit photos</h3>

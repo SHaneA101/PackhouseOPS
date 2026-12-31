@@ -44,6 +44,7 @@ const workflows=[
   ['fruit-intelligence#Model Registry','Model Registry','Compare registered versions and validation scores. Promote only an independently verified model.'],
   ['fruit-intelligence#Live Inspection','Live Inspection','Choose a fruit project with an active model. Inspect a fruit photo or compare a batch and review the predicted defects.'],
   ['fruit-intelligence#Grading Engine','Grading Engine','Compare quality grades and thresholds, or replay Ruby Sun GlobalScan measurements.'],
+  ['fruit-intelligence#AI Sensitivity','AI Sensitivity','Adjust minimum confidence per defect and save the grading rules for this browser.'],
   ['fruit-intelligence#Knowledge Centre','Knowledge Centre','Review defect examples and reference material for training and annotation.']
 ]
 const excluded = new Set(['login.html','register.html','terms.html','privacy.html'])

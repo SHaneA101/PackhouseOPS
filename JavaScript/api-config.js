@@ -46,6 +46,9 @@ window.PACKHOUSE_API_BASE_URL = window.PACKHOUSE_API_BASE_URL || (
   const rewriteUrl = value => {
     const url = new URL(String(value), isLocalFileFrontend ? localFileApiBaseUrl : window.location.origin)
     if (!url.pathname.startsWith('/api/')) return value
+    if (window.packhouseFruitWorkstation === true && url.pathname.startsWith('/api/fruit-ai/')) {
+      return `${localFileApiBaseUrl}${url.pathname}${url.search}`
+    }
     return `${apiBase}${url.pathname}${url.search}${url.hash}`
   }
 

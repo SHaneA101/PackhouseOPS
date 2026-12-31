@@ -54,3 +54,20 @@ test('DOUBLES retains existing AI profiles and requires review until configured'
  upgraded.rules.at(-1).limits[2]=1;
  assert.equal(assessAI(upgraded,[detection]).grade,4);
 });
+
+test('per-defect minimums survive export and apply inclusively without changing other classes',()=>{
+ const p=structuredClone(ai);
+ p.rules[0].confidence=20;
+ p.rules[1].confidence=70;
+ const saved=validate(JSON.parse(JSON.stringify(p)),ai);
+ const grade=(class_id,confidence)=>assessAI(saved,[{class_id,confidence,xyxy:[0,0,10,10]}]).grade;
+ assert.equal(grade(1,.2),2);
+ assert.equal(grade(2,.69),null);
+ assert.equal(grade(2,.7),3);
+ assert.equal(grade(3,.34),null);
+ assert.equal(grade(0,.35),1);
+ for(const bad of [4,96,7.5,null,'35']){
+  p.rules[0].confidence=bad;
+  assert.throws(()=>validate(p,ai),/confidence/);
+ }
+});

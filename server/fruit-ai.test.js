@@ -24,29 +24,28 @@ test('AI gateway rejects anonymous requests and non-public service paths',async(
   }
 })
 
-test('Training, annotations and promotion require QC write permission',async t=>{
+test('only managers can access images, training, model changes and website learning',async t=>{
   const actions=[]
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    assert.ok(url.endsWith('/rest/v1/rpc/has_role'))
+    assert.equal(opts.headers.authorization,'Bearer noaccess')
     actions.push(JSON.parse(opts.body))
     return Response.json(false)
   })
-  for(const [method,path] of [['POST','training'],['PUT','images/4/annotations'],['POST','models/1/promote']]){
-    const result=await handleFruit({method,headers:{authorization:'Bearer noaccess'}},null,{pathname:'/api/fruit-ai/api/'+path},(_,status)=>status,{})
+  for(const [method,path] of [
+    ['GET','files/batches/rubySun.json'],['GET','api/images'],['GET','api/models'],
+    ['POST','api/predict'],['POST','api/training'],['PUT','api/images/4/annotations'],
+    ['POST','api/models/1/promote'],['POST','api/learning/search'],['POST','api/learning/train']
+  ]){
+    const result=await handleFruit({method,headers:{authorization:'Bearer noaccess'}},null,
+      {pathname:'/api/fruit-ai/'+path},(_,status)=>status,{})
     assert.equal(result,403)
   }
-  assert.deepEqual(actions,Array(3).fill({required_module:'qc',required_action:'write'}))
+  assert.deepEqual(actions,Array(9).fill({required_role:'manager'}))
 })
 
-test('Website learning distinguishes search and editing permissions',async t=>{
-  const actions=[]
-  t.mock.method(globalThis,'fetch',async(url,opts)=>{
-    actions.push(JSON.parse(opts.body).required_action)
-    return Response.json(false)
-  })
-  for(const route of ['search','preview','train','photo','remove']){
-    const result=await handleFruit({method:'POST',headers:{authorization:'Bearer test-roles'}},null,
-      {pathname:'/api/fruit-ai/api/learning/'+route},(_,status)=>status,{})
-    assert.equal(result,403)
-  }
-  assert.deepEqual(actions,['view','write','write','write','write'])
+test('an unavailable role check denies access before starting Python',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.json({error:'unavailable'},{status:503}))
+  assert.equal(await handleFruit({method:'POST',headers:{authorization:'Bearer unavailable'}},null,
+    {pathname:'/api/fruit-ai/api/training'},(_,status)=>status,{}),403)
 })

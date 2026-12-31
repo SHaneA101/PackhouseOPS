@@ -51,8 +51,9 @@ export function InspectionGrade({fruit,classes,result,displayThreshold,fileName,
   <Result result={outcome} caption={'AI estimate · '+p.name} unit="px²"/>
   {fruit==='plum'&&<ReferenceGrade fileName={fileName} library={library}/>}
   <div><b>Human review required</b>
-   <p>{result.maskMessage?'Largest masked area':'Largest box'} per defect class · {p.confidence}% grading minimum.
-    {displayThreshold!==p.confidence?' The preview slider changes visibility only.':''} Check for defects the model may miss.</p>
+   <p>{result.maskMessage?'Largest masked area':'Largest box'} per defect class · {p.confidence}% default grading minimum.
+    {p.rules.filter(r=>r.index!==STEM&&r.confidence!==undefined).map(r=><span key={r.index}> {title(r.name)} {r.confidence}%.</span>)}
+    {displayThreshold!==p.confidence||p.rules.some(r=>r.confidence!==undefined)?' The preview slider changes visibility only.':''} Check for defects the model may miss.</p>
    {outcome.hits.length>0&&<details><summary>Grade breakdown</summary>
     {outcome.hits.map(h=><p key={h.name}>{h.name} · {fmt(h.value)} px² · {grade(h.grade)}</p>)}</details>}
   </div>
@@ -86,7 +87,39 @@ function Replay({profile,choose}){
  </section>
 }
 
-function Editor({base,goLive}){
+function Sensitivity({profile,change,save,invalid,dirty,message}){
+ function setMinimum(index,value){
+  change({rules:profile.rules.map(rule=>{
+   if(rule.index!==index)return rule;
+   const next={...rule};
+   if(value===profile.confidence)delete next.confidence;
+   else next.confidence=value;
+   return next;
+  })});
+ }
+ return <section className="panel sensitivity">
+  <div className="grade-line"><h3>AI Sensitivity</h3><span className="grade-tag">Default {profile.confidence}%</span></div>
+  <p>+ requires more confidence. &minus; accepts lower confidence. Each press changes the minimum by 5 percentage points. Model scores stay unchanged.</p>
+  {profile.rules.filter(r=>r.index!==STEM).map(r=>{
+   const name=title(r.name),value=r.confidence??profile.confidence;
+   return <div className="sensitivity-row" key={r.index}>
+    <div className="grade-line"><b>{name}</b>
+     {r.confidence!==undefined&&<button className="reset-min" aria-label={'Use default for '+name} onClick={()=>setMinimum(r.index,profile.confidence)}>Use default</button>}
+    </div>
+    <div className="confidence-meter">
+     <button aria-label={'Decrease '+name+' minimum confidence'} disabled={value<=5} onClick={()=>setMinimum(r.index,Math.max(5,value-5))}>&minus;</button>
+     <input aria-label={name+' minimum confidence'} aria-valuetext={value+'%'} type="range" min="5" max="95" value={value} onChange={e=>setMinimum(r.index,+e.target.value)}/>
+     <button aria-label={'Increase '+name+' minimum confidence'} disabled={value>=95} onClick={()=>setMinimum(r.index,Math.min(95,value+5))}>+</button>
+     <strong>{value}%</strong>
+    </div>
+   </div>
+  })}
+  <div className="grade-tools"><button className="primary" disabled={!!invalid||!dirty} onClick={save}>Save rules</button>
+   <span role="status">{invalid||message||(dirty?'Unsaved changes':'')}</span></div>
+ </section>
+}
+
+function Editor({base,goLive,sensitivity}){
  const machine=base.source==='machine';
  const initial=()=>{
   try{return {profile:loadProfile(base),error:''}}
@@ -131,7 +164,7 @@ function Editor({base,goLive}){
   }catch(e){notify('Import failed. '+e.message)}
  }
  const outcome=invalid?null:assess(profile,sample);
- return <div className="grade-layout">
+ return <div className={'grade-layout'+(sensitivity?' sensitivity-first':'')}>
   <div>
    <section className="panel grade-controls">
     <div className="grade-line"><h3>{machine?'Ruby Sun · GlobalScan':'AI inspection rules'}</h3>
@@ -142,7 +175,7 @@ function Editor({base,goLive}){
      <label>Profile name<input value={profile.name} maxLength={64} onChange={e=>change({name:e.target.value})}/></label>
      {machine?<label>Double fruit<select value={profile.double??''} onChange={e=>change({double:+e.target.value||null})}>
       <option value="">Review</option>{grades.map(q=><option value={q} key={q}>Q{q}</option>)}</select></label>:
-      <label>Grading confidence (%)<input type="number" min="5" max="95" value={profile.confidence} onChange={e=>change({confidence:e.target.value===''?'':+e.target.value})}/></label>}
+      <label>Default confidence (%)<input type="number" min="5" max="95" value={profile.confidence} onChange={e=>change({confidence:e.target.value===''?'':+e.target.value})}/></label>}
     </div>
     <p>Q1 is the starting grade. Enter the minimum {unit} for each downgrade. Blank skips a limit. The highest Q number wins. All values are inclusive.</p>
     <div className="grade-table"><table><thead><tr><th>Defect</th>
@@ -165,6 +198,7 @@ function Editor({base,goLive}){
    </section>
   </div>
   <div>
+   {!machine&&<Sensitivity {...{profile,change,save,invalid,dirty,message}}/>}
    <section className="panel grade-simulator">
     <div className="grade-line"><h3>Test a grade</h3><button className="secondary" onClick={()=>choose(blank())}>Clear</button></div>
     {outcome?<Result result={outcome} caption={sample.id?'Calculated · recorded '+grade(sample.recorded):'Simulation · '+unit} unit={unit}/>:<p role="alert">{invalid}</p>}
@@ -187,17 +221,17 @@ function Editor({base,goLive}){
  </div>
 }
 
-export default function Grading({fruit,classes,goLive,initialTab,...props}){
+export default function Grading({fruit,classes,goLive,initialTab,sensitivity,...props}){
  const [source,setSource]=useState(initialTab||(fruit==='plum'?'machine':'ai'));
 
  return <section className="grading">
-  <div className="grade-tabs">
+  {!sensitivity&&<div className="grade-tabs">
    {fruit==='plum'&&<button aria-pressed={source==='machine'} onClick={()=>setSource('machine')}>GlobalScan replay</button>}
    <button aria-pressed={source==='ai'} onClick={()=>setSource('ai')}><SlidersHorizontal size={15}/>Live AI rules</button>
    <button aria-pressed={source==='qualifier'} onClick={()=>setSource('qualifier')}>Human vs AI · Q1–Q5</button>
-  </div>
-  <div hidden={source!=='qualifier'}><Qualifier {...props} fruit={fruit} classes={classes} download={download} active={source==='qualifier'}/></div>
-  {fruit==='plum'&&<div hidden={source!=='machine'}><Editor base={machineProfile(archive)} goLive={goLive}/></div>}
-  <div hidden={source!=='ai'}><Editor base={exampleAI(fruit,classes)} goLive={goLive}/></div>
+  </div>}
+  <div hidden={sensitivity||source!=='qualifier'}><Qualifier {...props} fruit={fruit} classes={classes} download={download} active={!sensitivity&&source==='qualifier'}/></div>
+  {fruit==='plum'&&<div hidden={sensitivity||source!=='machine'}><Editor base={machineProfile(archive)} goLive={goLive}/></div>}
+  <div hidden={!sensitivity&&source!=='ai'}><Editor sensitivity={sensitivity} base={exampleAI(fruit,classes)} goLive={goLive}/></div>
  </section>
 }

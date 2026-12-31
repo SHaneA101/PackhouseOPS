@@ -1,5 +1,5 @@
-import {gradingEvidence,visibleEvidence} from './stem.mjs';
-import {assess,assessAI} from './grading.mjs';
+import {gradingEvidence} from './stem.mjs';
+import {assess,assessAI,meetsConfidence} from './grading.mjs';
 
 function labels(items){
  return [...new Set(items.map(d=>d.class_id).filter(n=>n>0))].sort((a,b)=>a-b);
@@ -32,7 +32,7 @@ function locationScore(row,visible){
 }
 
 export function comparePhoto(row,profile){
- const visible=visibleEvidence(row.detections||[],profile.confidence/100);
+ const visible=gradingEvidence((row.detections||[]).filter(d=>meetsConfidence(profile,d)));
  row={...row,marks:gradingEvidence(row.marks||[],row)};
  const predicted=labels(visible);
  const reference=row.reviewed?labels(row.marks):null;

@@ -56,7 +56,7 @@ function Report({batch,classes,base,preview,onOpen,library}){
       {exclude?'✓ ':''}Exclude model dataset captures</button>}
    </div>
    <div><Threshold value={threshold} onChange={change(setThreshold)}/>
-    <p>Comparison only · Saved grading rules stay unchanged.</p>
+    <p>Comparison only · Custom defect minimums stay fixed.</p>
     <button className="secondary" onClick={()=>change(setThreshold)(base.confidence)}>Saved {base.confidence}%</button>
     <button className="secondary" onClick={()=>change(setThreshold)(5)}>Explore 5%</button>
    </div>

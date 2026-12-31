@@ -1,6 +1,7 @@
 ﻿import {fetchProductivity,renderProductivity} from './guide-productivity.js'
 import {search,terms} from './guide-search.js'
 
+const manager=await window.packhouseIsManager?.().catch(()=>false)
 const base=new URL('../',import.meta.url)
 const host=document.createElement('div')
 host.id='packhouseGuide'
@@ -49,6 +50,7 @@ h3{font-size:14px;margin:16px 0 8px}
 <button hidden id="websiteSearch">Search websites</button>
 <div id="matches" aria-live="polite"></div>
 </dialog>`
+ui.getElementById('websites').hidden=!manager
 const dialog=ui.querySelector('dialog')
 const input=ui.querySelector('input')
 const list=ui.getElementById('matches')
@@ -105,7 +107,7 @@ async function searchWebsites(){
       method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
       body:JSON.stringify({query})
     })
-    if(!response.ok)throw Error(response.status===403?'QC view permission required.':'Website search unavailable.')
+    if(!response.ok)throw Error(response.status===403?'Manager access required.':'Website search unavailable.')
     const hits=await response.json()
     if(id!==searchId)return
     list.replaceChildren()
@@ -169,6 +171,7 @@ async function show(){
     const response=await fetch(new URL('assets/packhouse-guide.json',base),{cache:'no-store'})
     if(!response.ok)throw Error()
     model=await response.json()
+    if(!manager)model.docs=model.docs.filter(doc=>!doc.path.includes('fruit-intelligence.html'))
     if(mode==='workflows' && dialog.open)display()
   }catch{
     if(mode==='workflows')description.textContent=model?'Using the last loaded guide.':'Guide unavailable. Close and reopen to retry.'

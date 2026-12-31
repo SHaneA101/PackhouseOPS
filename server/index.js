@@ -1154,7 +1154,7 @@ async function requestHandler(request, response) {
   try {
     let content = await readFile(filePath)
     const isHtml = extname(filePath).toLowerCase() === '.html'
-    const isAuthPage = ['/Pages/login.html', '/Pages/register.html'].includes(url.pathname.toLowerCase())
+    const isAuthPage = ['/pages/login.html', '/pages/register.html'].includes(url.pathname.toLowerCase())
     if (isHtml) {
       let html = content.toString('utf8')
       if (!html.includes('/JavaScript/app-loading.js')) {

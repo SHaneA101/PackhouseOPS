@@ -57,3 +57,13 @@
 .grade-records span{overflow-wrap:anywhere;text-align:left}.grade-records b{white-space:nowrap}
 @media(max-width:1120px){.grade-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.grade-fields{grid-template-columns:1fr}.grade-tabs button{padding:7px}}
+.sensitivity{margin-bottom:16px}
+.sensitivity-first>div:last-child{order:-1}
+.sensitivity-row{border-top:1px solid var(--line);padding:8px 0}
+.confidence-meter{display:grid;grid-template-columns:30px 1fr 30px 40px;gap:9px;align-items:center;margin-top:4px}
+.confidence-meter input{min-width:0;width:100%;padding:0;margin:0;accent-color:var(--green);cursor:pointer}
+.confidence-meter strong{text-align:right;font-variant-numeric:tabular-nums;color:var(--green);font-size:14px}
+.confidence-meter button,.reset-min{cursor:pointer;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:0;height:30px;font-size:18px}
+.confidence-meter button:disabled{opacity:.4;cursor:default}
+.sensitivity button:hover:not(:disabled){border-color:var(--green)}
+.sensitivity .reset-min{height:auto;font-size:11px;color:var(--green);background:none;border:none}

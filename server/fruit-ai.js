@@ -39,22 +39,24 @@ export function startFruitService() {
   return service
 }
 
-const permissions = new Map()
-async function allowed(authorization, action) {
+// Coalesce concurrent photo requests without caching a revoked role.
+const pending = new Map()
+async function isManager(authorization) {
   if (!/^Bearer [^ ]+$/.test(authorization || '')) return false
-  const key = action + authorization
-  const now = Date.now()
-  for (const [id,expires] of permissions) if (expires <= now) permissions.delete(id)
-  if (permissions.has(key)) return true
+  if (pending.has(authorization)) return pending.get(authorization)
+  const check = checkRole(authorization).finally(() => pending.delete(authorization))
+  pending.set(authorization, check)
+  return check
+}
+
+async function checkRole(authorization) {
   const url = process.env.SUPABASE_URL || 'https://myxznzkizjochlcrjyqu.supabase.co'
   const apikey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_H8pyeFmgHqFjxJpACLdJMQ_hjV5ZhO9'
-  const res = await fetch(url+'/rest/v1/rpc/has_permission', {
+  const res = await fetch(url+'/rest/v1/rpc/has_role', {
     method:'POST', headers:{authorization,apikey,'Content-Type':'application/json'},
-    body:JSON.stringify({required_module:'qc',required_action:action}), signal:AbortSignal.timeout(8000)
+    body:JSON.stringify({required_role:'manager'}), signal:AbortSignal.timeout(8000)
   })
-  if (!res.ok || await res.json() !== true) return false
-  permissions.set(key, now+15000)
-  return true
+  return res.ok && await res.json() === true
 }
 
 const routes = {
@@ -65,11 +67,13 @@ const routes = {
 
 export async function handleFruit(request, response, url, json, cors) {
   const path = url.pathname.slice('/api/fruit-ai'.length)
+  if (request.method === 'GET' && path === '/capabilities') {
+    return json(response,200,{managerOnly:true})
+  }
   if (!routes[request.method]?.test(path)) return json(response,404,{detail:'Unknown AI endpoint.'})
-  const action = request.method==='GET' || ['/api/predict','/api/learning/search'].includes(path) ? 'view' : 'write'
   try {
     if (!request.headers.authorization) return json(response,401,{detail:'Sign in to use Fruit Intelligence.'})
-    if (!await allowed(request.headers.authorization,action)) return json(response,403,{detail:'QC '+action+' permission required.'})
+    if (!await isManager(request.headers.authorization)) return json(response,403,{detail:'Manager access required.'})
     const {base, secret} = await startFruitService()
     const headers = {'x-workspace-key':secret}
     const opts = {method:request.method, headers, redirect:'error',signal:AbortSignal.timeout(100000)}
@@ -91,6 +95,6 @@ export async function handleFruit(request, response, url, json, cors) {
     response.end(body)
   } catch (err) {
     console.error('Fruit Intelligence:',err.message)
-    json(response,503,{detail:'Fruit Intelligence unavailable. Check the local Python service and QC access.'})
+    json(response,503,{detail:'Fruit Intelligence unavailable. Check the local Python service and manager access.'})
   }
 }

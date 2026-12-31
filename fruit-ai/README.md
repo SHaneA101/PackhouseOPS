@@ -2,11 +2,17 @@
 
 Open **Fruit Intelligence** on the operations dashboard or **Inspect fruit with PACK OS** from QC. The QC sheet reader still handles paperwork. PACK OS takes fruit images and returns visual inspection suggestions. It does not measure Brix or pressure or control sorting equipment.
 
+## Production
+
+Open https://packhouse-operations.com/Pages/fruit-intelligence.html and select AI Training. The site checks for the manager-only gateway at api.packhouse-operations.com before connecting. Deploy this same revision on the Windows API host and restart Node to enable remote training. GitHub Pages publishes the browser app only.
+
+If the remote gateway is unavailable, a manager on the training PC can choose Connect to this workstation. Only use this option with the trusted Packhouse service running on localhost port 3000. Allow local network access if prompted. This selection lasts until the page reloads. Training runs on the selected backend and uses its own data folder.
+
 ## Local installation
 
 Run the existing Node app with `npm start`. Open `http://localhost:3000/Pages/fruit-intelligence.html`. Use the web server for the React module and the guide. Node launches the Python worker on a private loopback port when an authorized request first arrives. There is no separate Vite or Uvicorn server to start.
 
-The project uses its existing Supabase session and the existing has_permission RPC. QC view covers data and predictions. QC write covers uploads, annotation changes, training and promotion. The model registry and images live on the Windows machine. They are shared by clients of that backend. Use a single backend instance per data folder.
+Only users with the exact Supabase manager role can open PACK OS. The gateway checks has_role on every request, including reads, training and promotion. The model registry and images live on the Windows machine. They are shared by clients of that backend. Use a single backend instance per data folder.
 
 The sibling folder PACK-OS-AI-Fruit-Intelligence-MVP contains the supplied Phase3 distribution, whose README identifies it as Phase 4. The integrated workspace is in Packhouse-Data alongside that distribution. Keep this private folder outside the site and back it up before moving machines. It is a separate snapshot. Future changes in the source folders do not sync automatically.
 

@@ -33,9 +33,10 @@ function Report({report,preview,download}){
   {!report.stemRule&&<p role="alert">This saved report predates stem filtering. Run again to update the human reference grades.</p>}
   <div className="grade-line"><h3>Human vs AI · {rows.length} images</h3>
    <button className="secondary" onClick={exportScore}>Export CSV</button></div>
-  <p>{new Date(finished).toLocaleString()} · Model v{version} · {profile.name} · {profile.confidence}% confidence · {new Set(rows.map(r=>r.capture||r.id)).size} captures</p>
+  <p>{new Date(finished).toLocaleString()} · Model v{version} · {profile.name} · {profile.confidence}% default confidence · {new Set(rows.map(r=>r.capture||r.id)).size} captures</p>
   {report.rows.some(r=>r.detections)&&<div className="grade-tools">
    <Threshold value={confidence} onChange={adjust}/>
+   <p>Custom defect minimums stay fixed.</p>
    <button className="secondary" onClick={()=>adjust(report.profile.confidence)}>Reset to {report.profile.confidence}%</button>
    <span>Comparison only · Saved rules stay unchanged</span>
   </div>}
@@ -161,7 +162,7 @@ export default function Qualifier({fruit,library,models,classes,api,preview,down
      {models.filter(m=>m.id!==model?.id).map(m=><option key={m.id} value={m.id}>v{m.version}</option>)}
     </select></label>
    </div>
-   <p>{model?'Selected model v'+model.version:'Choose a trained model'} · {profile?.name} · {profile?.confidence}% minimum confidence · {reviewed.length} reviewed images</p>
+   <p>{model?'Selected model v'+model.version:'Choose a trained model'} · {profile?.name} · {profile?.confidence}% default confidence · {reviewed.length} reviewed images</p>
    <p>Select up to 50 images. Check the reference grades before running. Saved Live AI rules convert reviewed marks to Q grades using enclosing boxes and 16 px squares for dots. You can enter a human grade for this comparison. Empty reviews require one.</p>
    {profile&&!profile.rules.some(r=>r.limits[3]!=null)&&<p>No Q5 limit is enabled in Live AI rules. AI grades can only reach Q4 or lower.</p>}
    <div className="grade-line">
